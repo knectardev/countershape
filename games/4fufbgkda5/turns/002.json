@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "game": "4fufbgkda5",
+  "mode": "auto",
+  "n": 2,
+  "prev": "2ee36495ad3b0822834201b3564dd6c082eebba81138047e4c8ff8587e2a40b4",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "shape": {
+    "type": "triangle",
+    "x": 500,
+    "y": 640,
+    "r": 315,
+    "a": 45
+  },
+  "fn": {
+    "type": "color",
+    "pigment": "pink",
+    "style": "hatch"
+  },
+  "at": "2026-12-25T16:18:06.911Z",
+  "call": "bigger",
+  "answered": true,
+  "hash": "f40b289d09e1db2a498dc35eaf7bfb41227d22b81563800ef4aae190b87bd316"
+}
