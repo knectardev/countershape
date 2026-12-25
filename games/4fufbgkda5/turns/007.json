@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "game": "4fufbgkda5",
+  "mode": "auto",
+  "n": 7,
+  "prev": "d9fc30807fe3395a22fddf781703363d62bce92610af63cee28a5ba615d48a6a",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "shape": {
+    "type": "hexagon",
+    "x": 710,
+    "y": 300,
+    "r": 150,
+    "a": 0
+  },
+  "fn": {
+    "type": "rotate",
+    "count": 8,
+    "px": 500,
+    "py": 500
+  },
+  "at": "2026-12-25T16:18:34.415Z",
+  "sig": "ulxifCTStx2agHxvQoV56CCdxoFuPtCqdVYKgOoS2eX93f_Pq-yqBcRkyEv3TxtPBzxQTd1285dbfiTPV3KBgA",
+  "call": "smaller",
+  "answered": false,
+  "hash": "9244aa7040bc83fde526fff044addd8ad5e85dc71cca0c537455d71c13319627"
+}
