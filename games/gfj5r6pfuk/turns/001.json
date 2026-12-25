@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "game": "gfj5r6pfuk",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Test Player A",
+    "id": "90b16644d7",
+    "key": "BJYG-Dy1_DpuGfC-jDnBDap2wngMFwD0BJMIl4AXxanKsV98cZNWzfMhbtOZBVXU36I5-oYQlZUa5pGCRofZDwg"
+  },
+  "shape": {
+    "type": "hexagon",
+    "x": 500,
+    "y": 500,
+    "r": 300,
+    "a": 0
+  },
+  "fn": {
+    "type": "loop",
+    "count": 24,
+    "scale": 90,
+    "twist": 6,
+    "drift": 0
+  },
+  "at": "2026-12-25T16:19:10.736Z",
+  "sig": "p2RjKCo_LDaqCkrj2L1yRLdGjn-p89X86kG5QKvBXbK_NEukBqJYcmbNHKhHKYECTQLjLsdQiHtpKJY_ihQGeQ",
+  "call": null,
+  "answered": true,
+  "hash": "af1fe9ff23cf00a59341d360c896377f0a1347c68cc2ab41719ca3f94fc11d95"
+}
