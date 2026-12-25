@@ -28,7 +28,7 @@ If you change `lib/auto.js`, `lib/geometry.js` or the rules, older games may sto
 2. The function checks it, computes Auto's answer if needed, and pushes one commit per turn to `main`.
 3. Vercel rebuilds the site from that push.
 
-If two people draw at once, git accepts the first push and the other player sees the newer drawing. When you play Auto, your turn and its answer are two commits in one push, so they share one deployment.
+If two people draw at once, git accepts the first push and the other player sees the newer drawing. When you play Auto, your turn and its answer are two commits in one push, so they share one deployment. When turns arrive faster than Vercel can build, it may cancel a build and go straight to a newer one. That build holds every turn so far, and the commits are never skipped.
 
 ## Run it
 
