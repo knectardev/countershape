@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "game": "4fufbgkda5",
+  "mode": "auto",
+  "n": 10,
+  "prev": "26f35986de5c76184b654033532c99b1a7b9cb504cbc435f91532bfcbbd10e17",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "shape": {
+    "type": "line",
+    "x": 361,
+    "y": 311,
+    "r": 315,
+    "a": 330
+  },
+  "fn": {
+    "type": "loop",
+    "count": 20,
+    "scale": 93,
+    "twist": -5,
+    "drift": 8
+  },
+  "at": "2026-12-25T16:18:39.208Z",
+  "call": "center",
+  "answered": true,
+  "hash": "9a6051eda600ec8aad2f292beb624a501140753072c518bcd12c8229285f41e0"
+}
