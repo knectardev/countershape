@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "game": "4fufbgkda5",
+  "mode": "auto",
+  "n": 4,
+  "prev": "eb0c36c6d8f2f662a321561c1854f153969ca78fbab708233df09c5c7408c811",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "shape": {
+    "type": "wave",
+    "x": 310,
+    "y": 350,
+    "r": 113,
+    "a": 270
+  },
+  "fn": {
+    "type": "color",
+    "pigment": "violet",
+    "style": "flood"
+  },
+  "at": "2026-12-25T16:18:19.067Z",
+  "call": "inside",
+  "answered": true,
+  "hash": "6e9a48abcc0f38f4a4aa7a7c6654e3d28d22a02d1902a339cec284897ba2caa2"
+}
