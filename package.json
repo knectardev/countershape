@@ -1,0 +1,21 @@
+{
+  "name": "countershape",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A call-and-response drawing game where every turn is a signed git commit.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.0",
+    "isomorphic-git": "^1.45.16",
+    "ssh2": "^2.0.0"
+  }
+}

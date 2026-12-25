@@ -1,0 +1,83 @@
+import { autoTurn, playerTurn } from '../lib/ledger.js';
+import { renderSvg } from '../lib/render.js';
+import { GAME_ID, RuleError, TURNS, describe } from '../lib/rules.js';
+import { ConflictError, githubStore } from './github.js';
+import { localStore } from './local.js';
+
+// Vercel's free plan allows 100 deployments a day and every push makes one.
+const DAILY_LIMIT = Number(process.env.DAILY_TURNS ?? 90);
+const DAY = 86_400_000;
+
+let store;
+export function getStore() {
+  if (store) return store;
+  if (process.env.LOCAL_STORE) return (store = localStore(process.env.LOCAL_STORE));
+  const { GAME_REPO, GAME_DEPLOY_KEY } = process.env;
+  if (!GAME_REPO || !GAME_DEPLOY_KEY) throw new Error('GAME_REPO and GAME_DEPLOY_KEY are not set.');
+  return (store = githubStore({ repo: GAME_REPO, privateKey: Buffer.from(GAME_DEPLOY_KEY, 'base64').toString() }));
+}
+
+export function commitFor(turns) {
+  const turn = turns.at(-1);
+  const { game, n, author } = turn;
+  return {
+    author: { name: author.name, email: `${author.id}@players.countershape.invalid` },
+    message: [
+      `Turn ${n} by ${author.name}: ${describe(turn)}`, '',
+      `Game: ${game}`, `Turn: ${n} of ${TURNS}`, `Turn-Author: ${author.name}`, `Player-Id: ${author.id}`, `Turn-Hash: ${turn.hash}`, '',
+    ].join('\n'),
+    files: {
+      [`games/${game}/turns/${String(n).padStart(3, '0')}.json`]: `${JSON.stringify(turn, null, 2)}\n`,
+      [`games/${game}/drawing.svg`]: renderSvg(turns),
+    },
+  };
+}
+
+const planTurn = (input) => async (games) => {
+  const now = Date.now(), at = new Date(now).toISOString();
+  const before = Object.hasOwn(games, input?.game) ? games[input.game] : [];
+  if (input?.n !== before.length + 1) throw new ConflictError('The drawing moved on. Here is the latest version.');
+  const pushesToday = Object.values(games).flat().filter((t) => t.author.kind === 'player' && now - Date.parse(t.at) < DAY).length;
+  if (pushesToday >= DAILY_LIMIT) throw Object.assign(new RuleError('Today’s turns are used up. Every turn republishes the site, and the host allows a fixed number a day. Try again tomorrow.'), { status: 429 });
+
+  const mine = [...before, await playerTurn(input, before, at)];
+  const commits = [commitFor(mine)];
+  let turns = mine;
+  if (input.mode === 'auto' && mine.length < TURNS) {
+    turns = [...mine, await autoTurn(mine, at)];
+    commits.push(commitFor(turns));
+  }
+  return { commits, result: { turns } };
+};
+
+const reply = (status, body, headers = {}) => ({ status, body, headers: { 'Cache-Control': 'no-store', ...headers } });
+
+function explain(error) {
+  if (error instanceof RuleError) return reply(error.status ?? 422, { error: error.message });
+  if (error instanceof ConflictError) return reply(409, { error: error.message });
+  console.error(error);
+  return reply(502, { error: 'The turn could not reach the repository. Nothing was saved. Try again.' });
+}
+
+export async function takeTurn(input) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return reply(200, await getStore().update(planTurn(input)));
+    } catch (error) {
+      // Another game may have pushed in between. The plan runs again on the newest state.
+      if (error instanceof ConflictError && error.message.startsWith('Someone') && attempt < 3) continue;
+      return explain(error);
+    }
+  }
+}
+
+export async function showGame(id) {
+  if (!GAME_ID.test(id ?? '')) return reply(400, { error: 'That game address is not valid.' });
+  try {
+    const { games } = await getStore().read();
+    if (!Object.hasOwn(games, id)) return reply(404, { error: 'There is no drawing at this address yet.' });
+    return reply(200, { turns: games[id] }, { 'Cache-Control': 'public, max-age=0, s-maxage=2' });
+  } catch (error) {
+    return explain(error);
+  }
+}
