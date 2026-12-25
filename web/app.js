@@ -224,7 +224,8 @@ function drawDraft() {
     }
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = live && !game.placed ? `Press and drag to draw ${/^[aeiou]/.test(SHAPES[shape.type].noun) ? 'an' : 'a'} ${SHAPES[shape.type].noun}` : '';
+  const stuck = live && game.placed && fn.type === 'rotate' && Math.hypot(shape.x - fn.px, shape.y - fn.py) < 8;
+  $('hint').textContent = stuck ? 'The shape sits on its turning point. Move it to spread the copies.' : live && !game.placed ? `Press and drag to draw ${/^[aeiou]/.test(SHAPES[shape.type].noun) ? 'an' : 'a'} ${SHAPES[shape.type].noun}` : '';
   $('submit').disabled = !live || !game.placed;
   if (live) {
     const met = game.placed && call && answers(call, shape, game.turns);
@@ -290,7 +291,7 @@ function buildLedger() {
   const rows = game.turns.map((turn, i) => {
     const button = el('button', { type: 'button' });
     button.dataset.n = turn.n;
-    button.append(el('span', { className: 'n', textContent: turn.n }), el('span', {}, el('b', { textContent: turn.author.name }), ` ${describe(turn)}`));
+    button.append(el('span', { className: 'n', textContent: turn.n }), el('span', {}, el('b', { textContent: `${turn.author.name}:` }), ` ${describe(turn)}`));
     const details = el('dl', { hidden: true });
     const row = (term, value) => details.append(el('dt', { textContent: term }), el('dd', {}, value));
     row('Call', callText(turn.call, game.turns.slice(0, i)) + (turn.call ? (turn.answered ? ' Answered.' : ' Not answered.') : ''));

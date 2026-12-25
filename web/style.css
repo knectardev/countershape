@@ -47,13 +47,13 @@ figcaption { min-height: 3.2rem; padding: .6rem 1rem .8rem; border-top: 1px soli
 .thumbs strong, .thumbs span { display: block; } .thumbs strong { margin-top: .6rem; }
 .thumbs span { color: var(--soft); font-size: .9rem; }
 
-#game { display: grid; grid-template: "score board call" auto "score board panel" 1fr / minmax(15rem, 20rem) minmax(0, min(calc(100dvh - 5rem), 100%)) minmax(18rem, 23rem); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); justify-content: center; padding: .25rem clamp(1rem, 2vw, 2.5rem) 1.5rem; }
+#game { display: grid; grid-template: "score board call" auto "score board panel" 1fr / minmax(14rem, 20rem) min(100dvh - 5rem, 100vw - 40rem) minmax(17rem, 23rem); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); justify-content: center; padding: .25rem clamp(1rem, 2vw, 2.5rem) 1.5rem; }
 .call { grid-area: call; min-height: 8.4rem; } .board { grid-area: board; align-self: start; position: relative; } .panel { grid-area: panel; } .score { grid-area: score; }
 .call h1 { font-size: clamp(1.5rem, 2.2vw, 2rem); margin: .3rem 0 .4rem; }
 #turn-line { color: var(--pen); font-weight: 600; }
 #call-state { color: var(--soft); } #call-state.met { color: #14693f; font-weight: 600; }
 #canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
-#canvas.live { cursor: crosshair; }
+#canvas.live { cursor: crosshair; } #canvas:focus:not(:focus-visible) { outline: none; }
 .hint { position: absolute; inset: auto 0 1.25rem; text-align: center; pointer-events: none; color: var(--soft); } .hint:empty { display: none; }
 #overlay { pointer-events: none; }
 #layers g { transition: opacity .15s; } #layers.focus > g:not(.on) { opacity: .1; }
