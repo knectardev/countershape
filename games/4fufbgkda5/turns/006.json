@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "game": "4fufbgkda5",
+  "mode": "auto",
+  "n": 6,
+  "prev": "45ee693d3eb5193f44cc22f9e7a23ee7e9acea1c41eb3909a8b299790e235130",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "shape": {
+    "type": "hexagon",
+    "x": 417,
+    "y": 648,
+    "r": 246,
+    "a": 285
+  },
+  "fn": {
+    "type": "color",
+    "pigment": "sky",
+    "style": "flood"
+  },
+  "at": "2026-12-25T16:18:30.645Z",
+  "call": "cross",
+  "answered": true,
+  "hash": "d9fc30807fe3395a22fddf781703363d62bce92610af63cee28a5ba615d48a6a"
+}
