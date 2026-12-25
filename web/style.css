@@ -54,7 +54,7 @@ figcaption { min-height: 3.2rem; padding: .6rem 1rem .8rem; border-top: 1px soli
 #call-state { color: var(--soft); } #call-state.met { color: #14693f; font-weight: 600; }
 #canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 #canvas.live { cursor: crosshair; } #canvas:focus:not(:focus-visible) { outline: none; }
-.hint { position: absolute; inset: auto 0 1.25rem; text-align: center; pointer-events: none; color: var(--soft); } .hint:empty { display: none; }
+.hint { position: absolute; bottom: 1rem; left: 50%; translate: -50%; width: max-content; max-width: 92%; padding: .15rem .6rem; background: var(--sheet); text-align: center; pointer-events: none; color: var(--soft); } .hint:empty { display: none; }
 #overlay { pointer-events: none; }
 #layers g { transition: opacity .15s; } #layers.focus > g:not(.on) { opacity: .1; }
 .drawing path { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; animation: pen .55s ease-out forwards; }
@@ -78,7 +78,7 @@ input[type=range] { width: 100%; height: 1.75rem; accent-color: var(--pen); }
 #wait { display: grid; gap: .7rem; } #wait .row { display: flex; flex-wrap: wrap; gap: .5rem; }
 .panel .error, .publish { margin-top: .8rem; } .publish { color: var(--soft); min-height: 3em; }
 
-.score-head { display: flex; align-items: center; gap: .25rem; } .score-head h2 { flex: 1; }
+.score-head { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .25rem; } .score-head h2 { flex: 1; white-space: nowrap; }
 #ledger { list-style: none; padding: 0; margin-top: .4rem; }
 #ledger li { border-top: 1px solid var(--rule); }
 #ledger li.blank { padding: .45rem 0 .45rem 1.9rem; color: var(--soft); position: relative; } #ledger li.blank::before { content: attr(data-n); position: absolute; left: 0; }
