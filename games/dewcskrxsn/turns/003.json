@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "dewcskrxsn",
+  "mode": "duo",
+  "n": 3,
+  "prev": "e6217eb1c5cbd2878318f197be3f6072b2a033ac190a0eb26a2255a4527189fa",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "neighbors",
+    "grain": 1,
+    "roll": 39
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 70,
+    "points": [
+      [
+        732,
+        842
+      ],
+      [
+        690,
+        933
+      ],
+      [
+        574,
+        964
+      ],
+      [
+        453,
+        944
+      ],
+      [
+        341,
+        897
+      ],
+      [
+        263,
+        802
+      ],
+      [
+        188,
+        705
+      ],
+      [
+        141,
+        592
+      ],
+      [
+        95,
+        478
+      ],
+      [
+        71,
+        358
+      ],
+      [
+        83,
+        236
+      ],
+      [
+        119,
+        118
+      ],
+      [
+        225,
+        65
+      ],
+      [
+        347,
+        62
+      ],
+      [
+        470,
+        69
+      ],
+      [
+        593,
+        64
+      ],
+      [
+        716,
+        64
+      ],
+      [
+        837,
+        82
+      ],
+      [
+        936,
+        133
+      ],
+      [
+        904,
+        250
+      ],
+      [
+        848,
+        359
+      ],
+      [
+        778,
+        459
+      ],
+      [
+        764,
+        575
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:44:21.224Z",
+  "sig": "8KxdA0kJSYSag3slL-nuGWsQVyhkhA0W4gt7CoPDl7iCG52RKtlk5mCEqPSnBIUusww6GR2SxuSxb_h20z7UBw",
+  "call": "bud",
+  "answered": false,
+  "hash": "333947d0b5514b031d2bb9a087f2aa8705bade1d078b0d294e1c4f153f38ca3d"
+}
