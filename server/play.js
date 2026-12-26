@@ -1,6 +1,6 @@
 import { autoTurn, playerTurn } from '../lib/ledger.js';
-import { renderSvg } from '../lib/render.js';
-import { GAME_ID, RuleError, TURNS, describe } from '../lib/rules.js';
+import { renderDrawing } from '../lib/drawing.js';
+import { GAME_ID, RuleError, TURNS, VERSION, describe, growAll } from '../lib/rules.js';
 import { ConflictError, githubStore } from './github.js';
 import { localStore } from './local.js';
 
@@ -17,7 +17,7 @@ export function getStore() {
   return (store = githubStore({ repo: GAME_REPO, privateKey: Buffer.from(GAME_DEPLOY_KEY, 'base64').toString() }));
 }
 
-export function commitFor(turns) {
+export function commitFor(turns, state) {
   const turn = turns.at(-1);
   const { game, n, author } = turn;
   return {
@@ -28,7 +28,7 @@ export function commitFor(turns) {
     ].join('\n'),
     files: {
       [`games/${game}/turns/${String(n).padStart(3, '0')}.json`]: `${JSON.stringify(turn, null, 2)}\n`,
-      [`games/${game}/drawing.svg`]: renderSvg(turns),
+      [`games/${game}/drawing.svg`]: renderDrawing(turns, 'c', state),
     },
   };
 }
@@ -40,12 +40,15 @@ const planTurn = (input) => async (games) => {
   const pushesToday = Object.values(games).flat().filter((t) => t.author.kind === 'player' && now - Date.parse(t.at) < DAY).length;
   if (pushesToday >= DAILY_LIMIT) throw Object.assign(new RuleError('Today’s turns are used up. Every turn republishes the site, and the host allows a fixed number a day. Try again tomorrow.'), { status: 429 });
 
-  const mine = [...before, await playerTurn(input, before, at)];
-  const commits = [commitFor(mine)];
+  if (before[0] && before[0].v !== VERSION) throw new RuleError('This drawing was made with the first edition of the game. You can look at it, but it takes no new turns.');
+  let state = growAll(before);
+  const mine = [...before, await playerTurn(input, before, at, state)];
+  state = growAll(mine, state);
+  const commits = [commitFor(mine, state)];
   let turns = mine;
   if (input.mode === 'auto' && mine.length < TURNS) {
-    turns = [...mine, await autoTurn(mine, at)];
-    commits.push(commitFor(turns));
+    turns = [...mine, await autoTurn(mine, at, state)];
+    commits.push(commitFor(turns, growAll(turns, state)));
   }
   return { commits, result: { turns } };
 };

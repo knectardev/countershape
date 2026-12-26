@@ -113,7 +113,8 @@ export function githubStore({ repo, privateKey }) {
     const channel = await run(client, `git-upload-pack '${repo}.git'`);
     const head = await advertisedHead(channel);
     if (cached?.head === head) { channel.end(FLUSH); return cached; }
-    channel.write(pkt(`want ${head} no-progress agent=countershape\n`) + pkt('deepen 1\n') + FLUSH + pkt('done\n'));
+    // The newest commit only, and no finished drawings: turns are tiny, drawings are not.
+    channel.write(pkt(`want ${head} no-progress filter agent=countershape\n`) + pkt('deepen 1\n') + pkt('filter blob:limit=16k\n') + FLUSH + pkt('done\n'));
     while (await channel.line() !== null); // "shallow" lines
     const reply = await channel.line();
     if (reply !== 'NAK') throw new Error(`Unexpected reply from GitHub: ${reply}`);

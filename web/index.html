@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Countershape</title>
-<meta name="description" content="A call-and-response drawing game. One shape, one function, one signed turn at a time.">
+<meta name="description" content="A call-and-response drawing game. You draw a line, it grows, and the next player fills it.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -20,8 +20,8 @@
   <section class="intro">
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
-      <h1>Draw one shape. Get an answer.</h1>
-      <p>Each turn is one shape and one function: repeat, rotate, color or loop. The turn before yours sets the call. Twelve turns finish the drawing, and every turn is signed by whoever made it.</p>
+      <h1>Grow a drawing between two hands.</h1>
+      <p>Draw a line and it swells into a territory. The next player fills your territory, then grows one of their own. Twelve turns finish the drawing, and every line and filling carries the name of whoever made it.</p>
       <label for="name">Your name, shown on every turn you draw</label>
       <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
       <p class="error" id="name-error" role="alert"></p>
@@ -41,29 +41,38 @@
 <main id="game" hidden>
   <div class="call" aria-live="polite">
     <p id="turn-line"></p>
-    <h1 id="call"></h1>
+    <h1 id="call">Opening the drawing.</h1>
     <p id="call-state"></p>
   </div>
   <div class="sheet board" id="board">
     <svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
-      <rect width="1000" height="1000" fill="#fdfdfb"/>
-      <g id="layers"></g><g id="draft"></g><g id="overlay"></g>
+      <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
+      <g id="layers"></g><g id="overlay"></g>
     </svg>
     <p id="hint" class="hint"></p>
-    <p id="keys" class="sr">Press Enter to place the shape. Arrow keys move it, plus and minus resize it, and the square bracket keys turn it.</p>
+    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Arrow keys grow the line. Backspace shortens it.</p>
   </div>
   <div class="panel">
-    <form id="controls">
-      <fieldset><legend>Shape</legend><div id="shapes" class="shapes"></div></fieldset>
-      <fieldset><legend>Function</legend><div id="fns" class="fns"></div><div id="params"></div></fieldset>
-      <button class="primary" id="submit">Draw this turn</button>
+    <form id="controls" hidden>
+      <fieldset id="box-step"><legend>Markers for the whole drawing</legend><div id="boxes" class="boxes"></div></fieldset>
+      <fieldset id="fill-step"><legend id="fill-legend"></legend>
+        <div id="tissues" class="tiles"></div>
+        <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
+        <p id="rule-hint" class="fine"></p>
+        <div id="grain"></div>
+      </fieldset>
+      <fieldset id="line-step"><legend id="line-legend"></legend>
+        <div id="habits" class="tiles six"></div>
+        <div id="reach"></div>
+      </fieldset>
+      <button class="primary" id="submit">Play this turn</button>
     </form>
     <div id="wait" hidden></div>
     <p class="error" id="error" role="alert"></p>
     <p id="publish" class="publish" role="status"></p>
   </div>
   <section class="score" aria-labelledby="score-title">
-    <div class="score-head"><h2 id="score-title">Who drew what</h2><button id="replay" class="quiet">Replay</button><button id="download" class="quiet">Save SVG</button></div>
+    <div class="score-head"><h2 id="score-title">Who drew what</h2><div id="hands" class="hands"></div><button id="replay" class="quiet">Replay</button><button id="download" class="quiet">Save SVG</button></div>
     <ol id="ledger"></ol>
   </section>
 </main>

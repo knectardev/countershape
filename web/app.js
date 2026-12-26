@@ -1,13 +1,14 @@
-import { autoMove } from './lib/auto.js';
-import { SHAPES, SIZE, polar, shapePath } from './lib/geometry.js';
-import { auditGame, createKeys, publicKey, sha256, sign } from './lib/ledger.js';
-import { renderSvg, renderTurn } from './lib/render.js';
-import { CALLS, FUNCTIONS, PIGMENTS, TURNS, VERSION, answers, callFor, callText, cleanName, describe, ownEdge, restingFn, seatOf } from './lib/rules.js';
+import { BOXES, RULES } from './lib/color.js';
+import { renderDrawing } from './lib/drawing.js';
+import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
+import { HABITS } from './lib/habits.js';
+import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
+import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, growAll, growTurn, needsFill, needsLine, resting, seatOf } from './lib/rules.js';
+import { TISSUES } from './lib/tissue.js';
+import { frame, makeStage, sleep, still } from './stage.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const penVar = (seat) => (seat ? 'var(--red)' : 'var(--blue)');
 const possessive = (name) => `${name}’${/s$/i.test(name) ? '' : 's'}`;
 
@@ -40,36 +41,14 @@ async function api(path, body) {
   try {
     response = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
-    throw new Error('You appear to be offline. Your shape is still here, so try again.');
+    throw new Error('You appear to be offline. Your line is still here, so try again.');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error ?? 'The game did not answer. Try again.'), { status: response.status });
   return data;
 }
 
-// ---------- drawing ----------
-async function drawIn(group) {
-  if (calm.matches) return;
-  const paths = [...group.querySelectorAll(':scope > path')];
-  const step = Math.min(90, 900 / paths.length);
-  paths.forEach((p, i) => { p.setAttribute('pathLength', 1); p.style.animationDelay = `${i * step}ms`; });
-  group.classList.add('drawing');
-  await sleep(600 + paths.length * step);
-  group.classList.remove('drawing');
-  paths.forEach((p) => { p.removeAttribute('pathLength'); p.style.animationDelay = ''; });
-}
-function addLayer(parent, turn, scope) {
-  parent.insertAdjacentHTML('beforeend', renderTurn(turn, scope));
-  return parent.lastElementChild;
-}
-
 // ---------- home ----------
-async function sample() {
-  const turns = [{ n: 1, shape: { type: 'circle', x: 340, y: 400, r: 190, a: 0 }, fn: { type: 'rotate', count: 12, px: 500, py: 500 }, hash: await sha256('sample') }];
-  while (turns.length < TURNS) turns.push({ n: turns.length + 1, ...autoMove(turns), hash: await sha256(`sample${turns.length}`) });
-  return turns;
-}
-
 async function home() {
   $('home').hidden = false;
   $('name').value = names.get('me');
@@ -85,57 +64,55 @@ async function home() {
     location.href = `/?g=${id}&new=${event.submitter?.value ?? 'auto'}`;
   });
 
-  const games = await fetch('/data/games.json').then((r) => r.json()).catch(() => []);
-  $('thumbs').replaceChildren(...games.map((turns) => {
-    const [a, b] = [turns[0].author.name, turns[1]?.author.name];
-    const link = el('a', { href: `/?g=${turns[0].game}` });
-    link.innerHTML = `<div class="sheet">${renderSvg(turns, turns[0].game)}</div>`;
-    link.append(el('strong', { textContent: b ? `${a} and ${b}` : a }), el('span', { textContent: turns.length === TURNS ? 'Finished' : `${turns.length} of ${TURNS} turns` }));
+  const load = (name, or) => fetch(`/data/${name}.json`).then((r) => r.json()).catch(() => or);
+  const [games, show] = await Promise.all([load('games', []), load('hero', [])]);
+  $('thumbs').replaceChildren(...games.map(({ game, turns, names: [a, b] }) => {
+    const who = b ? `${a} and ${b}` : a;
+    const link = el('a', { href: `/?g=${game}` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
+    link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : `${turns} of ${TURNS} turns` }));
     return el('li', {}, link);
   }));
   if (!games.length) $('thumbs').replaceWith(el('p', { textContent: 'No drawings yet. The first turn you draw will appear here.' }));
   if (location.hash === '#gallery') $('gallery').scrollIntoView();
+  if (show.length) hero(show); else $('hero').closest('figure').hidden = true;
+}
 
-  const show = games.find((g) => g.length === TURNS) ?? await sample();
-  $('hero').innerHTML = renderSvg([], 'hero');
-  const svg = $('hero').firstElementChild;
+async function hero(turns) {
+  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="A finished drawing by ${turns[0].author.name} and ${turns[1].author.name}, growing turn by turn"><rect width="${SIZE}" height="${SIZE}" fill="${BOXES[turns[0].box].paper}"/><g></g></svg>`;
+  const stage = makeStage($('hero').querySelector('g'), 'hero');
+  const caption = (t) => $('hero-caption').replaceChildren(el('b', { textContent: `${t.n}. ${t.author.name} `, style: `color:${penVar(seatOf(t.n))}` }), describe(t));
+  let state;
+  if (still()) { state = growAll(turns); stage.show(turns, state.territories); return caption(turns.at(-1)); }
   for (;;) {
-    svg.querySelectorAll('g').forEach((g) => g.remove());
-    for (const turn of show) {
-      const who = turn.author?.name;
-      $('hero-caption').replaceChildren(el('b', { textContent: `${turn.n}. ${who ? `${who}: ` : ''}`, style: `color:${penVar(seatOf(turn.n))}` }), describe(turn));
-      await drawIn(addLayer(svg, turn, 'hero'));
-      if (!calm.matches) await sleep(650);
+    stage.clear();
+    for (const turn of turns) {
+      while (document.hidden) await sleep(500);
+      state = growAll(turns.slice(0, turn.n), state);
+      caption(turn);
+      await stage.play(turns, state.territories, turn.n);
+      await sleep(500);
     }
-    if (calm.matches) return;
-    await sleep(5000);
+    await sleep(6000);
   }
 }
 
 // ---------- game ----------
 const game = {
-  id: null, mode: 'auto', turns: [], me: null, guest: null, player: null, busy: false, commits: new Map(), repo: null,
-  shape: { type: 'circle', x: 500, y: 500, r: 150, a: 0 }, placed: false, fnType: 'rotate', pivot: 'center',
-  fns: {
-    repeat: { count: 5, gap: 60, dir: 0 }, rotate: { count: 8 },
-    color: { pigment: 'ochre', style: 'flood' }, loop: { count: 16, scale: 90, twist: 8, drift: 0 },
-  },
+  id: null, mode: 'auto', turns: [], states: [growAll([])], me: null, guest: null, busy: false, commits: new Map(), repo: null, first: null,
+  box: 'poster', fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, points: null, grown: null,
+};
+let stage;
+const state = () => game.states.at(-1);
+const setTurns = (turns) => {
+  game.turns = turns;
+  while (game.states.length <= turns.length) game.states.push(growAll(turns.slice(0, game.states.length), state()));
 };
 const last = () => game.turns.at(-1);
-
-function currentFn() {
-  const fn = { type: game.fnType, ...game.fns[game.fnType] };
-  if (fn.type === 'rotate') {
-    const [px, py] = { center: [500, 500], last: last() ? [last().shape.x, last().shape.y] : [500, 500], edge: ownEdge(game.shape) }[game.pivot];
-    Object.assign(fn, { px, py });
-  }
-  return fn;
-}
 
 // Decides who draws next, and whether that person is at this device.
 function whoseTurn() {
   const n = game.turns.length + 1;
-  if (n > TURNS) return { state: 'done' };
+  if (n > TURNS || game.first) return { state: 'done' };
   const seat = seatOf(n);
   const seated = game.turns.find((t) => seatOf(t.n) === seat);
   if (seated) {
@@ -159,142 +136,203 @@ function pressable(label, pressed, onPress, props = {}) {
 }
 const pressOnly = (box, button) => box.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', b === button));
 
-function buildShapes() {
-  $('shapes').replaceChildren(...Object.entries(SHAPES).map(([type, { label }]) => {
-    const button = pressable('', type === game.shape.type, () => { game.shape.type = type; pressOnly($('shapes'), button); drawDraft(); });
-    const a = { triangle: 270, star: 270, square: 45, line: 315, arc: 270 }[type] ?? 0;
-    button.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${shapePath({ type, x: 50, y: type === 'arc' ? 70 : 50, r: 40, a })}"/></svg>${label}`;
+
+// ---------- your turn ----------
+const canLine = () => canDraw() && needsLine(game.turns.length + 1);
+const line = () => (game.points ? { habit: game.habit, reach: game.reach, points: game.points } : null);
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+
+function tiles(box, set, rests, get, choose) {
+  box.replaceChildren(...Object.entries(set).map(([key, { label }]) => {
+    const off = key === rests;
+    const button = pressable([el('img', { src: `/icons/${key}.svg`, alt: '', width: 56, height: 56 }), el('span', { textContent: label })], key === get(), () => { choose(key); pressOnly(box, button); redraw(); }, { disabled: off, title: off ? 'The turn before used this, so it rests now.' : '' });
+    if (off) button.append(el('small', { textContent: 'rests' }));
     return button;
   }));
 }
-
-function buildFns() {
-  const resting = restingFn(game.turns);
-  if (game.fnType === resting) game.fnType = Object.keys(FUNCTIONS).find((t) => t !== resting);
-  $('fns').replaceChildren(...Object.entries(FUNCTIONS).map(([type, { label }]) => {
-    const rests = type === resting;
-    const button = pressable(rests ? [label, el('small', { textContent: 'rests' })] : label, type === game.fnType, () => {
-      game.fnType = type; pressOnly($('fns'), button); buildParams(); drawDraft();
-    }, { disabled: rests, title: rests ? 'The last turn used this, so it rests now.' : '' });
-    return button;
-  }));
-  buildParams();
+function slider(box, label, key, [min, max], from) {
+  const input = el('input', { type: 'range', min, max, value: from[key] });
+  input.addEventListener('input', () => { from[key] = Number(input.value); redraw(); });
+  box.replaceChildren(el('label', { className: 'slide' }, el('span', { textContent: label }), input));
 }
 
-function buildParams() {
-  const type = game.fnType, values = game.fns[type];
-  const slide = (key, label, min, max, unit = '', step = 1) => {
-    const out = el('output', { textContent: values[key] + unit });
-    const input = el('input', { type: 'range', min, max, step, value: values[key] });
-    input.addEventListener('input', () => { values[key] = Number(input.value); out.textContent = values[key] + unit; drawDraft(); });
-    return el('label', { className: 'slide' }, el('span', { textContent: label }), input, out);
-  };
-  const choice = (label, options, get, set) => {
-    const box = el('div', { className: 'choice', role: 'group', ariaLabel: label });
-    box.append(...options.map(([value, text, color]) => {
-      const button = pressable(color ? '' : text, get() === value, () => { set(value); pressOnly(box, button); drawDraft(); }, color ? { className: 'ink', title: text, ariaLabel: text } : {});
-      if (color) button.style.setProperty('--c', color);
+function buildControls(who) {
+  const n = game.turns.length + 1, rests = resting(game.turns), before = last();
+  $('box-step').hidden = n > 1;
+  $('fill-step').hidden = !needsFill(n);
+  $('line-step').hidden = !needsLine(n);
+  $('boxes').replaceChildren(...Object.entries(BOXES).map(([key, { label, colors, dark }]) => {
+    const swatch = el('span', { className: 'swatch', ariaHidden: true });
+    swatch.append(...[dark, ...colors.slice(0, 6)].map((c) => { const i = el('i'); i.style.background = c; return i; }));
+    const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); redraw(); });
+    return button;
+  }));
+  if (needsFill(n)) {
+    // Start from a filling that is allowed, so the open territory reacts at once.
+    game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES).filter((t) => t !== rests.tissue)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
+    $('fill-legend').textContent = `${needsLine(n) ? '1. ' : ''}Fill ${before.author.name === who.name ? 'your' : possessive(before.author.name)} ${HABITS[before.line.habit].noun}`;
+    tiles($('tissues'), TISSUES, rests.tissue, () => game.fill.tissue, (key) => { game.fill.tissue = key; });
+    const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
+    shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
+    $('tissues').append(shuffle);
+    const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
+    $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
+      const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; pressOnly($('rules'), button); hint(); redraw(); });
       return button;
     }));
-    return box;
+    hint();
+    slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
+  }
+  if (needsLine(n)) {
+    if (game.habit === rests.habit) game.habit = any(Object.keys(HABITS).filter((h) => h !== rests.habit));
+    $('line-legend').textContent = n === 1 ? 'How your line grows' : '2. Grow the next one';
+    tiles($('habits'), HABITS, rests.habit, () => game.habit, (key) => { game.habit = key; });
+    slider($('reach'), 'Wider', 'reach', LIMITS.reach, game);
+  }
+}
+
+// The turn as it would be sent, minus the signature.
+function draftTurn(who) {
+  const n = game.turns.length + 1;
+  return {
+    v: VERSION, game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
+    box: n === 1 ? game.box : null, fill: needsFill(n) ? { ...game.fill } : null, line: needsLine(n) ? line() : null,
   };
-  const cap = (s) => s[0].toUpperCase() + s.slice(1);
-  $('params').replaceChildren(...{
-    repeat: () => [slide('count', 'Copies', 2, 12), slide('gap', 'Spacing', 10, 400, '', 5), slide('dir', 'Direction', 0, 345, '°', 15)],
-    rotate: () => [slide('count', 'Positions', 2, 36), choice('Turn around', [['center', 'Canvas center'], ...(last() ? [['last', 'Last shape']] : []), ['edge', 'Own edge']], () => (!last() && game.pivot === 'last' ? (game.pivot = 'center') : game.pivot), (v) => { game.pivot = v; })],
-    color: () => [choice('Color', Object.entries(PIGMENTS).map(([k, c]) => [k, cap(k), c]), () => values.pigment, (v) => { values.pigment = v; }), choice('Style', FUNCTIONS.color.styles.map((s) => [s, cap(s)]), () => values.style, (v) => { values.style = v; })],
-    loop: () => [slide('count', 'Passes', 3, 40), slide('scale', 'Shrink to', 70, 98, '%'), slide('twist', 'Twist', -45, 45, '°'), slide('drift', 'Drift', 0, 60)],
-  }[type]());
+}
+
+let queued = false;
+function redraw() { // at most one preview per frame, however fast a slider moves
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; drawDraft(); });
 }
 
 function drawDraft() {
-  const live = canDraw();
-  $('canvas').classList.toggle('live', live);
-  const { shape } = game, fn = currentFn(), n = game.turns.length + 1;
-  const call = callFor(game.turns);
-  $('draft').innerHTML = live && game.placed ? renderTurn({ n, shape, fn }, 'draft') : '';
+  if (game.first || game.busy) return;
+  const who = whoseTurn(), live = who.state === 'draw', lined = canLine(), { body, territories } = state();
+  $('canvas').classList.toggle('live', lined);
+  $('paper').setAttribute('fill', BOXES[game.turns[0]?.box ?? game.box].paper);
+  if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; $('hint').textContent = ''; return; }
+
+  const turn = draftTurn(who), call = callFor(game.turns, state());
+  let problem = '', grown = null;
+  if (turn.line) {
+    const key = JSON.stringify([turn.n, turn.prev, turn.line]);
+    if (game.grown?.key !== key) game.grown = { key, t: growTurn(state(), turn.line, turn.n, turn.prev) };
+    grown = game.grown.t;
+    problem = checkLine(state(), grown, turn.line) ?? '';
+  }
+  stage.show([...game.turns, turn], grown ? [...territories, grown] : territories);
   let over = '';
-  if (live) {
-    const guide = call && CALLS[call].guide?.(last().shape);
-    if (guide) over += `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="#17203a" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round" opacity=".6"/>`;
-    if (game.placed) {
-      const [hx, hy] = polar(shape.x, shape.y, shape.r, shape.a);
-      if (fn.type === 'rotate') over += `<path d="M${fn.px - 14} ${fn.py}h28M${fn.px} ${fn.py - 14}v28" stroke="#17203a" stroke-width="3"/>`;
-      over += `<path d="M${shape.x} ${shape.y}L${hx} ${hy}" stroke="#17203a" stroke-width="1.5" stroke-dasharray="6 6"/><circle cx="${shape.x}" cy="${shape.y}" r="7" fill="#17203a"/><circle cx="${hx}" cy="${hy}" r="13" fill="#fdfdfb" stroke="#17203a" stroke-width="3"/>`;
-    }
+  const guide = lined && call && CALLS[call].guide?.(state());
+  if (guide) over += `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="#17203a" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/>`;
+  if (turn.line) {
+    const d = `M${curve(turn.line.points).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
+    over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  const stuck = live && game.placed && fn.type === 'rotate' && Math.hypot(shape.x - fn.px, shape.y - fn.py) < 8;
-  $('hint').textContent = stuck ? 'The shape sits on its turning point. Move it to spread the copies.' : live && !game.placed ? `Press and drag to draw ${/^[aeiou]/.test(SHAPES[shape.type].noun) ? 'an' : 'a'} ${SHAPES[shape.type].noun}` : '';
-  $('submit').disabled = !live || !game.placed;
-  if (live) {
-    const met = game.placed && call && answers(call, shape, game.turns);
-    $('call-state').textContent = !call ? '' : met ? 'This shape answers the call.' : game.placed ? 'Not answered yet. You can still draw it.' : 'You choose whether to answer it.';
-    $('call-state').className = met ? 'met' : '';
-  }
+  $('hint').textContent = problem || (lined && !turn.line ? (body ? 'Drag from the drawing into open paper' : 'Press and drag to draw a line') : '');
+  $('submit').disabled = Boolean(problem) || (lined && !turn.line);
+  const met = turn.line && call && answers(call, turn.line, state());
+  $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
+  $('call-state').className = met ? 'met' : '';
+}
+
+const rim = () => { const s = state(); return (s.rim ??= loops(s.body, 0, 400).flat().filter((p) => p.every((v) => v > 4 && v < SIZE - 4))); };
+// Turns a freehand stroke into the few whole-number points a turn stores, joined to the drawing.
+function place(path) {
+  const { body } = state();
+  let pts = path;
+  if (body && sample(body, ...pts[0]) > LIMITS.near - 6 && rim().length) pts = [rim().reduce((a, b) => (dist(a, pts[0]) < dist(b, pts[0]) ? a : b)), ...pts];
+  const total = length(pts);
+  if (total < 14) pts = [pts[0], [pts[0][0] + (pts[0][0] > SIZE / 2 ? -40 : 40), pts[0][1]]];
+  game.points = resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, LIMITS.points - 2)).map((p) => p.map((v) => clamp(Math.round(v), 0, SIZE)));
 }
 
 function bindCanvas() {
   const svg = $('canvas');
-  let grab = null;
-  const point = (e) => { const b = svg.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * SIZE, ((e.clientY - b.top) / b.height) * SIZE]; };
-  const limit = (v, min, max) => Math.min(max, Math.max(min, Math.round(v)));
+  let stroke = null, pointer = null;
+  const point = (e) => { const b = svg.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * SIZE, ((e.clientY - b.top) / b.height) * SIZE].map((v) => clamp(v, 0, SIZE)); };
+  const ghost = () => {
+    const d = `M${stroke.map((p) => p.map(Math.round).join(' ')).join('L')}${stroke.length < 2 ? 'h.1' : ''}`;
+    $('overlay').innerHTML = `<path class="spine" d="${d}" stroke="var(--pen)" stroke-width="${game.reach * 1.5}" opacity=".16"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
+  };
   svg.addEventListener('pointerdown', (e) => {
-    if (!canDraw() || e.button) return;
-    const [x, y] = point(e), s = game.shape;
-    const reach = (28 * SIZE) / svg.getBoundingClientRect().width;
-    const near = ([px, py]) => Math.hypot(px - x, py - y) < reach;
-    if (game.placed && near(polar(s.x, s.y, s.r, s.a))) grab = 'edge';
-    else if (game.placed && near([s.x, s.y])) grab = 'middle';
-    else { grab = 'new'; Object.assign(s, { x: limit(x, 0, SIZE), y: limit(y, 0, SIZE) }); game.placed = true; }
-    svg.setPointerCapture(e.pointerId);
+    if (!canLine() || e.button || stroke) return;
+    stroke = [point(e)];
+    pointer = e.pointerId;
+    svg.setPointerCapture(pointer);
+    game.points = null;
     drawDraft();
+    $('hint').textContent = '';
+    ghost();
   });
   svg.addEventListener('pointermove', (e) => {
-    if (!grab) return;
-    const [x, y] = point(e), s = game.shape;
-    if (grab === 'middle') Object.assign(s, { x: limit(x, 0, SIZE), y: limit(y, 0, SIZE) });
-    else {
-      const d = Math.hypot(x - s.x, y - s.y);
-      if (grab === 'new' && d < 12) return; // a tap keeps the last size
-      grab = 'edge';
-      s.r = limit(d, 10, 500);
-      s.a = (Math.round((Math.atan2(y - s.y, x - s.x) * 180) / Math.PI / 5) * 5 + 360) % 360;
-    }
-    drawDraft();
+    if (!stroke || e.pointerId !== pointer) return;
+    const p = point(e);
+    if (dist(p, stroke.at(-1)) < 5) return;
+    stroke.push(p);
+    ghost();
   });
-  for (const type of ['pointerup', 'pointercancel']) svg.addEventListener(type, () => { grab = null; });
-  svg.addEventListener('keydown', (e) => {
-    if (!canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
-    const s = game.shape, by = e.shiftKey ? 50 : 10;
-    const act = {
-      ArrowLeft: () => { s.x = limit(s.x - by, 0, SIZE); }, ArrowRight: () => { s.x = limit(s.x + by, 0, SIZE); },
-      ArrowUp: () => { s.y = limit(s.y - by, 0, SIZE); }, ArrowDown: () => { s.y = limit(s.y + by, 0, SIZE); },
-      '+': () => { s.r = limit(s.r + 10, 10, 500); }, '=': () => { s.r = limit(s.r + 10, 10, 500); }, '-': () => { s.r = limit(s.r - 10, 10, 500); },
-      ']': () => { s.a = (s.a + 5) % 360; }, '[': () => { s.a = (s.a + 355) % 360; }, Enter: () => {}, ' ': () => {},
-    }[e.key];
-    if (!act) return;
-    e.preventDefault();
-    if (game.placed) act();
-    game.placed = true;
+  const finish = (e) => {
+    if (!stroke || e.pointerId !== pointer) return;
+    if (canLine()) place(stroke);
+    stroke = null;
     drawDraft();
+  };
+  for (const type of ['pointerup', 'pointercancel']) svg.addEventListener(type, finish);
+
+  let spot = 0;
+  svg.addEventListener('keydown', (e) => {
+    if (!canLine() || e.ctrlKey || e.metaKey || e.altKey) return;
+    const by = e.shiftKey ? 80 : 40, move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key];
+    const start = () => {
+      const around = state().body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
+      const p = around[Math.floor(((spot++ * 0.382) % 1) * around.length)].map(Math.round);
+      return [p, [p[0], clamp(p[1] + 6, 0, SIZE)]];
+    };
+    if (e.key === 'Enter' || e.key === ' ') game.points = start();
+    else if (e.key === 'Backspace') game.points = game.points?.length > 2 ? game.points.slice(0, -1) : null;
+    else if (move) {
+      game.points ??= start();
+      if (game.points.length >= LIMITS.points) return e.preventDefault();
+      const p = game.points.at(-1), q = [0, 1].map((i) => clamp(p[i] + move[i], 0, SIZE));
+      if (dist(p, q) > 0) game.points = [...game.points, q];
+    } else return;
+    e.preventDefault();
+    redraw();
   });
 }
 
 function buildLedger() {
   const open = $('ledger').querySelector('[aria-expanded=true]')?.dataset.n;
-  const focus = (n) => {
-    $('layers').classList.toggle('focus', Boolean(n));
-    $('layers').querySelectorAll('g[data-turn]').forEach((g) => g.classList.toggle('on', g.dataset.turn === String(n)));
+  const focus = (match) => {
+    $('layers').classList.toggle('focus', Boolean(match));
+    $('layers').querySelectorAll('g[data-turn]').forEach((g) => g.classList.toggle('on', Boolean(match?.(Number(g.dataset.turn)))));
   };
-  const pinned = () => $('ledger').querySelector('[aria-expanded=true]')?.dataset.n;
+  const only = (n) => (n ? (m) => m === Number(n) : null);
+  const pinned = () => {
+    const hand = $('hands').querySelector('[aria-pressed=true]');
+    return hand ? (n) => seatOf(n) === Number(hand.value) : only($('ledger').querySelector('[aria-expanded=true]')?.dataset.n);
+  };
+  const say = game.first?.describe ?? describe;
+  const pressed = $('hands').querySelector('[aria-pressed=true]')?.value;
+  $('hands').replaceChildren(...[0, 1].filter((seat) => game.turns[seat]).map((seat) => {
+    const button = pressable(`Only ${game.turns[seat].author.name}`, String(seat) === pressed, () => {
+      const on = button.getAttribute('aria-pressed') !== 'true';
+      pressOnly($('hands'), on ? button : null);
+      focus(pinned());
+    }, { value: seat });
+    button.style.setProperty('--who', penVar(seat));
+    return button;
+  }));
   const rows = game.turns.map((turn, i) => {
     const button = el('button', { type: 'button' });
     button.dataset.n = turn.n;
-    button.append(el('span', { className: 'n', textContent: turn.n }), el('span', {}, el('b', { textContent: `${turn.author.name}:` }), ` ${describe(turn)}`));
+    button.append(el('span', { className: 'n', textContent: turn.n }), el('span', {}, el('b', { textContent: turn.author.name }), ` ${say(turn)}`));
     const details = el('dl', { hidden: true });
     const row = (term, value) => details.append(el('dt', { textContent: term }), el('dd', {}, value));
-    row('Call', callText(turn.call, game.turns.slice(0, i)) + (turn.call ? (turn.answered ? ' Answered.' : ' Not answered.') : ''));
+    row('Call', (game.first ? game.first.call(game.turns, i) : callText(turn.call, turn.n, game.states[i])) + (turn.call ? (turn.answered ? ' Answered.' : ' Not answered.') : ''));
     row('Player ID', turn.author.kind === 'auto' ? 'Software, replayable from the turn before' : turn.author.id);
     row('Drawn', new Date(turn.at).toLocaleString());
     row('Turn hash', turn.hash.slice(0, 16));
@@ -309,9 +347,10 @@ function buildLedger() {
       const next = button.getAttribute('aria-expanded') !== 'true';
       $('ledger').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-expanded', false); b.nextElementSibling.hidden = true; });
       set(next);
-      focus(next ? turn.n : null);
+      pressOnly($('hands'), null);
+      focus(pinned());
     });
-    button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') focus(turn.n); });
+    button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') focus(only(turn.n)); });
     button.addEventListener('pointerleave', () => focus(pinned()));
     const li = el('li', {}, button, details);
     li.style.setProperty('--who', penVar(seatOf(turn.n)));
@@ -381,13 +420,13 @@ function refresh() {
     invite: `Turn ${n} of ${TURNS}: second player`, join: `Turn ${n} of ${TURNS}: second player`, done: `${TURNS} turns`,
   }[turn.state];
   $('call').textContent = {
-    draw: callText(callFor(game.turns), game.turns), wait: `Waiting for ${turn.name} to answer.`,
-    invite: 'Invite someone to answer.', join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your answer.`, done: 'The drawing is finished.',
+    draw: turn.state === 'draw' ? callText(callFor(game.turns, state()), n, state()) : '', wait: `Waiting for ${turn.name} to answer.`,
+    invite: 'Invite someone to answer.', join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your answer.`, done: game.first ? 'A drawing from the first edition of the game.' : 'The drawing is finished.',
   }[turn.state];
   if (turn.state !== 'draw') $('call-state').textContent = '';
   $('controls').hidden = turn.state !== 'draw';
   $('wait').hidden = turn.state === 'draw';
-  if (turn.state === 'draw') buildFns(); else buildWait(turn);
+  if (turn.state === 'draw') buildControls(turn); else buildWait(turn);
   buildLedger();
   drawDraft();
 }
@@ -397,24 +436,26 @@ async function receive(turns) {
   const fresh = turns.slice(game.turns.length);
   if (!fresh.length) return;
   game.busy = true;
+  $('overlay').innerHTML = $('hint').textContent = '';
+  $('controls').hidden = true;
+  $('wait').hidden = false;
+  $('wait').replaceChildren(el('p', { textContent: 'Growing the new turn.' }));
   for (const turn of fresh) {
-    game.turns = [...game.turns, turn];
-    $('draft').innerHTML = $('overlay').innerHTML = '';
+    const mine = game.optimistic === turn.n;
     if (turn.author.kind === 'auto') {
       $('game').style.setProperty('--pen', penVar(1));
       $('turn-line').textContent = `Turn ${turn.n} of ${TURNS}: Auto`;
-      $('call').textContent = callText(turn.call, game.turns.slice(0, -1));
+      $('call').textContent = callText(turn.call, turn.n, state());
       $('call-state').textContent = '';
-      await sleep(calm.matches ? 0 : 700);
+      await sleep(still() ? 0 : 500);
     }
-    const mine = game.optimistic === turn.n;
-    $('layers').querySelector('[data-pending]')?.remove();
-    const layer = addLayer($('layers'), turn, 'game');
+    setTurns([...game.turns, turn]);
+    $('paper').setAttribute('fill', BOXES[game.turns[0].box].paper);
     buildLedger();
-    if (!mine) await drawIn(layer);
+    if (mine) stage.show(game.turns, state().territories); else await stage.play(game.turns, state().territories, turn.n);
   }
   game.optimistic = null;
-  game.placed = false;
+  game.points = game.grown = null;
   game.busy = false;
   refresh();
 }
@@ -437,18 +478,13 @@ async function trackPublish(sha, n) {
 async function submit(event) {
   event.preventDefault();
   const who = whoseTurn();
-  if (game.busy || who.state !== 'draw' || !game.placed) return;
+  if (game.busy || who.state !== 'draw' || $('submit').disabled) return;
   showError('');
-  const n = game.turns.length + 1;
-  const turn = {
-    v: VERSION, game: game.id, mode: game.mode, n, prev: last()?.hash ?? '',
-    author: { name: who.name, key: who.player.key }, shape: { ...game.shape }, fn: currentFn(),
-  };
+  const turn = draftTurn(who), { n } = turn;
+  if (needsLine(n) && !turn.line) return;
   game.busy = true;
   game.optimistic = n;
-  $('draft').innerHTML = $('overlay').innerHTML = '';
-  const pending = addLayer($('layers'), turn, 'pending');
-  pending.dataset.pending = '';
+  $('overlay').innerHTML = '';
   $('submit').disabled = true;
   $('submit').textContent = 'Saving your turn';
   try {
@@ -459,14 +495,13 @@ async function submit(event) {
     trackPublish(commits.at(-1), turns.length);
     await receive(turns);
   } catch (error) {
-    pending.remove();
     game.busy = false;
     game.optimistic = null;
     showError(error.message);
     if (error.status === 409) await sync();
     drawDraft();
   }
-  $('submit').textContent = 'Draw this turn';
+  $('submit').textContent = 'Play this turn';
 }
 
 async function sync() {
@@ -478,22 +513,50 @@ async function replay() {
   if (game.busy) return;
   game.busy = true;
   $('replay').disabled = true;
-  $('layers').replaceChildren();
   $('layers').classList.remove('focus');
-  $('draft').innerHTML = $('overlay').innerHTML = '';
-  for (const turn of game.turns) { await drawIn(addLayer($('layers'), turn, 'game')); await sleep(calm.matches ? 350 : 150); }
+  $('overlay').innerHTML = '';
+  if (game.first) {
+    const parts = [...$('layers').children];
+    $('layers').replaceChildren();
+    for (const part of parts) { $('layers').append(part); await sleep(350); }
+  } else {
+    stage.clear();
+    for (const { n } of game.turns) { await stage.play(game.turns, state().territories, n); await sleep(still() ? 350 : 120); }
+  }
   game.busy = false;
-  refresh();
+  buildLedger();
+  drawDraft();
 }
 
 function download() {
-  const url = URL.createObjectURL(new Blob([renderSvg(game.turns)], { type: 'image/svg+xml' }));
+  const svg = game.first ? game.first.renderSvg(game.turns) : renderDrawing(game.turns, 'c', state());
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   el('a', { href: url, download: `countershape-${game.id}.svg` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// A saved drawing appears one territory at a time while it is worked out.
+async function open(turns) {
+  game.mode = turns[0].mode;
+  if (turns[0].v < VERSION) {
+    game.first = await import('./first.js');
+    game.turns = turns;
+    $('paper').setAttribute('fill', '#fdfdfb');
+    $('layers').innerHTML = game.first.layers(turns);
+  } else {
+    $('paper').setAttribute('fill', BOXES[turns[0].box].paper);
+    for (let n = 1; n <= turns.length; n++) {
+      setTurns(turns.slice(0, n));
+      stage.show(turns, state().territories);
+      await frame();
+    }
+  }
+  (game.first?.audit ?? checkChain)(turns).then((problem) => { if (problem) showError(`This drawing’s record does not check out: ${problem}.`); });
+}
+
 async function play(params) {
   $('game').hidden = false;
+  stage = makeStage($('layers'), 'game');
   game.id = params.get('g');
   game.me = await identity('me');
   if (localStorage.getItem(`guest:${game.id}`)) game.guest = await identity(`guest:${game.id}`);
@@ -504,10 +567,7 @@ async function play(params) {
   }
   try {
     const { turns } = await api(`/api/game?id=${game.id}`);
-    game.mode = turns[0].mode;
-    game.turns = turns;
-    turns.forEach((t) => addLayer($('layers'), t, 'game'));
-    auditGame(turns).then((problem) => { if (problem) showError(`This drawing’s record does not check out: ${problem}.`); });
+    await open(turns);
   } catch (error) {
     if (!(fresh && error.status === 404)) {
       $('call').textContent = error.message;
@@ -515,7 +575,6 @@ async function play(params) {
       return $('wait').replaceChildren(el('a', { href: '/', textContent: 'Start a new drawing' })), ($('wait').hidden = false);
     }
   }
-  buildShapes();
   bindCanvas();
   $('controls').addEventListener('submit', submit);
   $('replay').addEventListener('click', replay);
