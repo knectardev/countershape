@@ -1,0 +1,79 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 3,
+  "prev": "88d8ac3927571e376f8394419c32e6fa452be099c25a3a43bae242efedcccdc8",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 2,
+    "roll": 98
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 101,
+    "points": [
+      [
+        610,
+        628
+      ],
+      [
+        600,
+        659
+      ],
+      [
+        577,
+        682
+      ],
+      [
+        546,
+        693
+      ],
+      [
+        514,
+        699
+      ],
+      [
+        483,
+        706
+      ],
+      [
+        450,
+        712
+      ],
+      [
+        418,
+        718
+      ],
+      [
+        386,
+        724
+      ],
+      [
+        354,
+        730
+      ],
+      [
+        322,
+        736
+      ],
+      [
+        290,
+        742
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:53:34.774Z",
+  "sig": "NfdeV0zB2rVsRVjvMdhGj_2WTLo2sEj5hQSmk6Ny8yA5GTxQVNiGY6QQcOj0NeshPLikP91TGeXs_Dnp3-RDDA",
+  "call": "empty",
+  "answered": true,
+  "hash": "8b74f2c1a8fa14f8c2c6e1d8d6264ea32a464e5a61b6c4af4450c2ba4f695eb3"
+}
