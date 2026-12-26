@@ -10,7 +10,7 @@ mkdirSync(process.env.LOCAL_STORE, { recursive: true });
 const build = () => execFileSync(process.execPath, ['scripts/build.mjs', process.env.LOCAL_STORE]);
 build();
 const { showGame, takeTurn } = await import('../server/play.js');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const port = Number(process.env.PORT ?? 4173);
 
 createServer(async (req, res) => {

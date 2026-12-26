@@ -1,0 +1,16 @@
+{
+  "name": "Countershape",
+  "short_name": "Countershape",
+  "description": "A call-and-response drawing game. You draw a line, it grows, and the next player fills it.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#dde4e6",
+  "theme_color": "#dde4e6",
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
