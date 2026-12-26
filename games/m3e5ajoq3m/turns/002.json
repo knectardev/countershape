@@ -1,0 +1,77 @@
+{
+  "v": 2,
+  "game": "m3e5ajoq3m",
+  "mode": "auto",
+  "n": 2,
+  "prev": "ff5a1df9952105b5b7d99f8d76af806bdd4b93e0256729ff39f67d532a981265",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 46
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 81,
+    "points": [
+      [
+        249,
+        156
+      ],
+      [
+        232,
+        128
+      ],
+      [
+        205,
+        109
+      ],
+      [
+        173,
+        102
+      ],
+      [
+        140,
+        108
+      ],
+      [
+        113,
+        125
+      ],
+      [
+        93,
+        152
+      ],
+      [
+        86,
+        184
+      ],
+      [
+        91,
+        216
+      ],
+      [
+        109,
+        244
+      ],
+      [
+        135,
+        264
+      ],
+      [
+        167,
+        271
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:06:19.539Z",
+  "call": "curl",
+  "answered": true,
+  "hash": "d5e2300635e940c49b53f3cfffe3f545b3564d73e0a22ebca03e9c0a301bdbfb"
+}
