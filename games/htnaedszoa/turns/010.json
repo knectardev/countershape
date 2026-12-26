@@ -1,0 +1,61 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 10,
+  "prev": "f8daae1dd6ce9010d0972c08b48516def677f328c8a6071b3e4ad801de2a18c9",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "flip",
+    "grain": 4,
+    "roll": 72
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 122,
+    "points": [
+      [
+        812,
+        260
+      ],
+      [
+        830,
+        232
+      ],
+      [
+        848,
+        204
+      ],
+      [
+        866,
+        177
+      ],
+      [
+        884,
+        149
+      ],
+      [
+        902,
+        122
+      ],
+      [
+        920,
+        94
+      ],
+      [
+        938,
+        66
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:54:38.249Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "e65d54458fa643dfefd0b91dbb70736e9ad758bb2a914a3399388a5e2e2995eb"
+}
