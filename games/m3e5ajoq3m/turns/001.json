@@ -1,0 +1,42 @@
+{
+  "v": 2,
+  "game": "m3e5ajoq3m",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chris Amato",
+    "id": "f7a7531daa",
+    "key": "BAJvOAHtgtP30qe1L_DdkMWQiiFHzjqTU_dvjxU2enJybXtkvzqXT7xl--dMN8QsVBTxAw5rFD1BwopdNSRp3PY"
+  },
+  "box": "meadow",
+  "fill": null,
+  "line": {
+    "habit": "tendril",
+    "reach": 113,
+    "points": [
+      [
+        291,
+        171
+      ],
+      [
+        306,
+        205
+      ],
+      [
+        329,
+        234
+      ],
+      [
+        351,
+        265
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:06:19.539Z",
+  "sig": "SazJT0d0gfAaQMClvxcOH05TVav9_6sxiwyNodoppDIdUkrh3Pi0hVRkprDSk7ExKxAepUzsNekEd_umh57Wjg",
+  "call": null,
+  "answered": true,
+  "hash": "ff5a1df9952105b5b7d99f8d76af806bdd4b93e0256729ff39f67d532a981265"
+}
