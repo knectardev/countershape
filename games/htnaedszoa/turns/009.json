@@ -1,0 +1,83 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 9,
+  "prev": "4127e8b22759b91ac7bd380db3e5978f1a469e9e8797bf4af1edcf9e793c52ea",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 0
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 85,
+    "points": [
+      [
+        808,
+        619
+      ],
+      [
+        815,
+        651
+      ],
+      [
+        823,
+        683
+      ],
+      [
+        833,
+        715
+      ],
+      [
+        844,
+        746
+      ],
+      [
+        855,
+        777
+      ],
+      [
+        869,
+        807
+      ],
+      [
+        883,
+        837
+      ],
+      [
+        899,
+        866
+      ],
+      [
+        915,
+        895
+      ],
+      [
+        933,
+        922
+      ],
+      [
+        952,
+        949
+      ],
+      [
+        972,
+        976
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:54:38.249Z",
+  "sig": "BfsQNPkLHLyVd92xmU8qF6t1_Jdjla_UNGrqmg-P6nE9ZhhSKL5Jhgj40nfQzOiMQrvA3cKQFLh9FO06AnKRvw",
+  "call": "edge",
+  "answered": true,
+  "hash": "f8daae1dd6ce9010d0972c08b48516def677f328c8a6071b3e4ad801de2a18c9"
+}
