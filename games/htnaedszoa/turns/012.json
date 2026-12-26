@@ -1,0 +1,24 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 12,
+  "prev": "ec07a8c401bffcbf226486e286e360d8611d7610f6ee86c7f303dba5cbfd7bb9",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 99
+  },
+  "line": null,
+  "at": "2026-12-26T03:55:16.210Z",
+  "call": null,
+  "answered": true,
+  "hash": "b3254496d4d9ee66179dabbec986acace7dd5aae99d7b104a3a541508530da98"
+}
