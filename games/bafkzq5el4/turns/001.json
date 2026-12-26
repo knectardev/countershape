@@ -1,0 +1,50 @@
+{
+  "v": 2,
+  "game": "bafkzq5el4",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chris Amato",
+    "id": "f7a7531daa",
+    "key": "BAJvOAHtgtP30qe1L_DdkMWQiiFHzjqTU_dvjxU2enJybXtkvzqXT7xl--dMN8QsVBTxAw5rFD1BwopdNSRp3PY"
+  },
+  "box": "poster",
+  "fill": null,
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [
+        566,
+        365
+      ],
+      [
+        561,
+        398
+      ],
+      [
+        564,
+        432
+      ],
+      [
+        587,
+        457
+      ],
+      [
+        592,
+        490
+      ],
+      [
+        597,
+        522
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:00:40.805Z",
+  "sig": "pvV-6pkvnApCcThwb7TGGkQHkmkaQEWJj763FvTlb-FpBfAVhS6NW3uTVuI-0YXx5Yoi7WA7jwR77TM_-G4pfg",
+  "call": null,
+  "answered": true,
+  "hash": "45959984ebbd42c1e372e0ca70eb19ad65a284c7334d5158c6b3e7409ef7d84d"
+}
