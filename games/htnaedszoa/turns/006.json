@@ -1,0 +1,45 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 6,
+  "prev": "a4d7d79c4ea4cb7bdbd0ec4f4214af797e150742305d6ff48f207ccd5bb55391",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 76
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 91,
+    "points": [
+      [
+        459,
+        792
+      ],
+      [
+        468,
+        823
+      ],
+      [
+        476,
+        855
+      ],
+      [
+        482,
+        887
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:53:43.535Z",
+  "call": "bud",
+  "answered": true,
+  "hash": "9423fbb893ccbd4f40bae67b01468c615f468c174aaa30da6c4293ca60276a72"
+}
