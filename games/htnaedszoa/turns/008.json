@@ -1,0 +1,73 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 8,
+  "prev": "f74780881b2a089e1a2265c7962473a25b855fb41d7f1cc8a136a1c949b58290",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 73
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 111,
+    "points": [
+      [
+        112,
+        566
+      ],
+      [
+        102,
+        534
+      ],
+      [
+        108,
+        501
+      ],
+      [
+        125,
+        472
+      ],
+      [
+        141,
+        442
+      ],
+      [
+        158,
+        413
+      ],
+      [
+        174,
+        384
+      ],
+      [
+        191,
+        354
+      ],
+      [
+        207,
+        325
+      ],
+      [
+        224,
+        296
+      ],
+      [
+        241,
+        267
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:54:00.494Z",
+  "call": "empty",
+  "answered": true,
+  "hash": "4127e8b22759b91ac7bd380db3e5978f1a469e9e8797bf4af1edcf9e793c52ea"
+}
