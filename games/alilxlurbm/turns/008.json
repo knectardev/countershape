@@ -1,0 +1,77 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 8,
+  "prev": "3a6460acc848b2c7360152bbaa3a881af5c4ea59e1f3607312f74048a82aa7f2",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 43
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 102,
+    "points": [
+      [
+        736,
+        350
+      ],
+      [
+        749,
+        320
+      ],
+      [
+        759,
+        288
+      ],
+      [
+        765,
+        255
+      ],
+      [
+        769,
+        221
+      ],
+      [
+        769,
+        188
+      ],
+      [
+        765,
+        154
+      ],
+      [
+        758,
+        122
+      ],
+      [
+        748,
+        90
+      ],
+      [
+        735,
+        59
+      ],
+      [
+        719,
+        30
+      ],
+      [
+        700,
+        2
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:49.902Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "b638542c01cfd860e49983ab87e777c3edc76e3f79628ccdd37130cbc1f4c16b"
+}
