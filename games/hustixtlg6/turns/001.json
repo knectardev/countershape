@@ -1,0 +1,118 @@
+{
+  "v": 2,
+  "game": "hustixtlg6",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "meadow",
+  "fill": null,
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [
+        782,
+        494
+      ],
+      [
+        721,
+        497
+      ],
+      [
+        674,
+        457
+      ],
+      [
+        649,
+        399
+      ],
+      [
+        633,
+        339
+      ],
+      [
+        588,
+        299
+      ],
+      [
+        528,
+        278
+      ],
+      [
+        466,
+        267
+      ],
+      [
+        403,
+        267
+      ],
+      [
+        347,
+        289
+      ],
+      [
+        308,
+        338
+      ],
+      [
+        293,
+        398
+      ],
+      [
+        320,
+        451
+      ],
+      [
+        348,
+        503
+      ],
+      [
+        329,
+        562
+      ],
+      [
+        294,
+        614
+      ],
+      [
+        242,
+        646
+      ],
+      [
+        188,
+        663
+      ],
+      [
+        198,
+        725
+      ],
+      [
+        234,
+        775
+      ],
+      [
+        293,
+        797
+      ],
+      [
+        353,
+        813
+      ],
+      [
+        415,
+        803
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:11:57.487Z",
+  "sig": "p9_9u7r7lvkrKxxiZVeKjFF-GL7_E5MeVg7-Y4a8x_zv_x3jawYtJIHTKXvkucBcht--PoqQC_-N02B4BUyu0A",
+  "call": null,
+  "answered": true,
+  "hash": "ebda898bccd147e73c928c4964b9bd83a55c244c92f3cebef0e5af46765740a3"
+}
