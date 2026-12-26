@@ -1,0 +1,47 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 3,
+  "prev": "f0335ebdbcc1b4860e305e7d30a20344cddbae736039cdbd0b04fc52651e639f",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 89
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 102,
+    "points": [
+      [
+        276,
+        664
+      ],
+      [
+        249,
+        681
+      ],
+      [
+        224,
+        699
+      ],
+      [
+        198,
+        717
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:26.589Z",
+  "sig": "V1V0Oz-4x9NvJTkAs93jxTU-7SwrfVLuSQtAH6H2jlbUeHxzdOpZdJvgdCTNf0C07NyoEbsk4_yYT1tIBjuOIg",
+  "call": "bud",
+  "answered": true,
+  "hash": "cb068236fa87d8ffcb4f9dd28342ce52efcb57cc4567520e6b8ce0c7c010f07d"
+}
