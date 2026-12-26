@@ -1,0 +1,79 @@
+{
+  "v": 2,
+  "game": "m3e5ajoq3m",
+  "mode": "auto",
+  "n": 5,
+  "prev": "9e8a25d408749a05575098aa4a66fb516e1d575293bdc6fab7b8321e138c9903",
+  "author": {
+    "kind": "player",
+    "name": "Chris Amato",
+    "id": "f7a7531daa",
+    "key": "BAJvOAHtgtP30qe1L_DdkMWQiiFHzjqTU_dvjxU2enJybXtkvzqXT7xl--dMN8QsVBTxAw5rFD1BwopdNSRp3PY"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 4,
+    "roll": 75
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 113,
+    "points": [
+      [
+        679,
+        360
+      ],
+      [
+        673,
+        328
+      ],
+      [
+        667,
+        297
+      ],
+      [
+        661,
+        265
+      ],
+      [
+        655,
+        234
+      ],
+      [
+        650,
+        206
+      ],
+      [
+        660,
+        236
+      ],
+      [
+        676,
+        264
+      ],
+      [
+        696,
+        289
+      ],
+      [
+        718,
+        312
+      ],
+      [
+        746,
+        327
+      ],
+      [
+        777,
+        330
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:08:26.766Z",
+  "sig": "uIezJbq_U9Mtpr48panfRD22B1BXk_iPc-fCN2vw4EKHXar_VhLP-pXPlmuWLn0NvGTzKxeWwlWcMnKq5QF6Lg",
+  "call": "bud",
+  "answered": false,
+  "hash": "2854c3a94a5056db788d2e721893513124975b253c330a5e404731d6c15ed4fb"
+}
