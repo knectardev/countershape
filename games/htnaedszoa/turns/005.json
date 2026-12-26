@@ -1,0 +1,79 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 5,
+  "prev": "1084a0130d647b478145861dea48ea7a5f1b3123edf0d8da1a58d56ea42ec039",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "neighbors",
+    "grain": 4,
+    "roll": 46
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 113,
+    "points": [
+      [
+        464,
+        372
+      ],
+      [
+        489,
+        354
+      ],
+      [
+        506,
+        329
+      ],
+      [
+        515,
+        300
+      ],
+      [
+        514,
+        270
+      ],
+      [
+        503,
+        241
+      ],
+      [
+        484,
+        218
+      ],
+      [
+        458,
+        203
+      ],
+      [
+        428,
+        196
+      ],
+      [
+        398,
+        200
+      ],
+      [
+        371,
+        214
+      ],
+      [
+        349,
+        235
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:53:43.535Z",
+  "sig": "nK3DiRlhdF-NePVcbLWDjjyhpAIrfe2lgmGOdPVfbL6F8boTkhbgMXeMCI4DgFmSuG1Vl-OuGtQ2othGFWI7pw",
+  "call": "curl",
+  "answered": false,
+  "hash": "a4d7d79c4ea4cb7bdbd0ec4f4214af797e150742305d6ff48f207ccd5bb55391"
+}
