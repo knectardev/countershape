@@ -1,0 +1,73 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 10,
+  "prev": "02d42d76852912be623001f8e2603b4699f9dd31b91cda444a393759512b6e94",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 7
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 121,
+    "points": [
+      [
+        136,
+        744
+      ],
+      [
+        105,
+        760
+      ],
+      [
+        83,
+        788
+      ],
+      [
+        76,
+        823
+      ],
+      [
+        85,
+        857
+      ],
+      [
+        107,
+        884
+      ],
+      [
+        139,
+        899
+      ],
+      [
+        175,
+        898
+      ],
+      [
+        206,
+        882
+      ],
+      [
+        228,
+        853
+      ],
+      [
+        235,
+        819
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:59.820Z",
+  "call": "empty",
+  "answered": true,
+  "hash": "c4106b85f9b8c2545c93f9ee07b339118e318383e47ae4df1fdfc3e23fd35fde"
+}
