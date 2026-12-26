@@ -1,0 +1,79 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 7,
+  "prev": "9423fbb893ccbd4f40bae67b01468c615f468c174aaa30da6c4293ca60276a72",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 93
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 74,
+    "points": [
+      [
+        528,
+        843
+      ],
+      [
+        545,
+        870
+      ],
+      [
+        560,
+        898
+      ],
+      [
+        563,
+        929
+      ],
+      [
+        542,
+        951
+      ],
+      [
+        510,
+        954
+      ],
+      [
+        479,
+        948
+      ],
+      [
+        448,
+        945
+      ],
+      [
+        419,
+        943
+      ],
+      [
+        401,
+        917
+      ],
+      [
+        395,
+        886
+      ],
+      [
+        399,
+        854
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:54:00.494Z",
+  "sig": "xkBIr476dezv9VkcV8FGVgF2E1eLG8nGUWaVbQsPdgN_zcTVanVP_hBez8MpRH_SWiTPGvda5Q6x223PVzNIMg",
+  "call": "hug",
+  "answered": true,
+  "hash": "f74780881b2a089e1a2265c7962473a25b855fb41d7f1cc8a136a1c949b58290"
+}
