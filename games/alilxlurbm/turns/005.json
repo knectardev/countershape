@@ -1,0 +1,79 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 5,
+  "prev": "14f2b90c546d88ea9f2d7ca6e588c263501a8528d6250df751e0a61f315fef24",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "drift",
+    "grain": 4,
+    "roll": 39
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 121,
+    "points": [
+      [
+        662,
+        596
+      ],
+      [
+        678,
+        623
+      ],
+      [
+        693,
+        649
+      ],
+      [
+        708,
+        676
+      ],
+      [
+        723,
+        703
+      ],
+      [
+        738,
+        730
+      ],
+      [
+        753,
+        757
+      ],
+      [
+        772,
+        781
+      ],
+      [
+        800,
+        795
+      ],
+      [
+        830,
+        796
+      ],
+      [
+        859,
+        785
+      ],
+      [
+        881,
+        764
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:35.826Z",
+  "sig": "Hsdv0WEAG4NNxUk_ZXg8bKx_ENda_J9fGnzak_vrNcApy2AsrRzcaAydHKn0zeWP9RFO4gIgw6AQqQDchGVDxw",
+  "call": "empty",
+  "answered": true,
+  "hash": "5a2e5bd707d719a61bb12bc30a2979d30cb719cab66d59fc363e315bf0bcbd88"
+}
