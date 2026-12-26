@@ -1,0 +1,69 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 12,
+  "prev": "4b3f92ec611a1510c16af679e2b97ca118ffa597eb56f219340b65359c958339",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "flip",
+    "grain": 4,
+    "roll": 43
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 90,
+    "points": [
+      [
+        308,
+        490
+      ],
+      [
+        296,
+        457
+      ],
+      [
+        285,
+        423
+      ],
+      [
+        273,
+        390
+      ],
+      [
+        261,
+        356
+      ],
+      [
+        250,
+        323
+      ],
+      [
+        238,
+        289
+      ],
+      [
+        226,
+        256
+      ],
+      [
+        215,
+        222
+      ],
+      [
+        203,
+        189
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:22:09.486Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "6ff343dde1da2c6973fafc7ef55da555590af0cc123002a7810f74128a29cb2f"
+}
