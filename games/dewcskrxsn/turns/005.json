@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "dewcskrxsn",
+  "mode": "duo",
+  "n": 5,
+  "prev": "10cfa0ee0163bd14761a250482cad77b7a1294b3aeb5fc7eada0f1fdca93fdda",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 53
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 70,
+    "points": [
+      [
+        992,
+        69
+      ],
+      [
+        800,
+        44
+      ],
+      [
+        579,
+        12
+      ],
+      [
+        356,
+        0
+      ],
+      [
+        138,
+        32
+      ],
+      [
+        0,
+        157
+      ],
+      [
+        104,
+        322
+      ],
+      [
+        285,
+        442
+      ],
+      [
+        420,
+        541
+      ],
+      [
+        562,
+        368
+      ],
+      [
+        610,
+        423
+      ],
+      [
+        404,
+        494
+      ],
+      [
+        201,
+        566
+      ],
+      [
+        249,
+        772
+      ],
+      [
+        315,
+        981
+      ],
+      [
+        98,
+        1000
+      ],
+      [
+        67,
+        869
+      ],
+      [
+        290,
+        887
+      ],
+      [
+        512,
+        908
+      ],
+      [
+        714,
+        995
+      ],
+      [
+        824,
+        1000
+      ],
+      [
+        600,
+        1000
+      ],
+      [
+        377,
+        998
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:45:20.037Z",
+  "sig": "A9A9gSpSozXsTvYgPGTBUL008k1dCQJ9qGDF8cSp6XRbzFrG5d6PJySAvyh8G6bnw3sArvlyZpi_KEqUgKd2nw",
+  "call": "hug",
+  "answered": true,
+  "hash": "0f45254ea078936986c6b9ccf719a93af889589d4f09ffe0836a74cb3620cfb7"
+}
