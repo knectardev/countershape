@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "jwgzy7wcak",
+  "mode": "duo",
+  "n": 3,
+  "prev": "a4addf1a6040ef7201d7154e371eab6d1bc61b8d28dc335164760019bf4ecde5",
+  "author": {
+    "kind": "player",
+    "name": "Chris",
+    "id": "f7a7531daa",
+    "key": "BAJvOAHtgtP30qe1L_DdkMWQiiFHzjqTU_dvjxU2enJybXtkvzqXT7xl--dMN8QsVBTxAw5rFD1BwopdNSRp3PY"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 63
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 109,
+    "points": [
+      [
+        410,
+        633
+      ],
+      [
+        341,
+        727
+      ],
+      [
+        407,
+        722
+      ],
+      [
+        426,
+        827
+      ],
+      [
+        495,
+        736
+      ],
+      [
+        567,
+        826
+      ],
+      [
+        618,
+        815
+      ],
+      [
+        688,
+        766
+      ],
+      [
+        780,
+        830
+      ],
+      [
+        810,
+        753
+      ],
+      [
+        885,
+        689
+      ],
+      [
+        888,
+        606
+      ],
+      [
+        852,
+        559
+      ],
+      [
+        947,
+        496
+      ],
+      [
+        879,
+        422
+      ],
+      [
+        889,
+        359
+      ],
+      [
+        943,
+        253
+      ],
+      [
+        874,
+        178
+      ],
+      [
+        776,
+        246
+      ],
+      [
+        718,
+        252
+      ],
+      [
+        748,
+        137
+      ],
+      [
+        676,
+        144
+      ],
+      [
+        607,
+        241
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:27:32.164Z",
+  "sig": "JhukLd-G0M3sOEx4vnqrUL2r2YbbkC1bDtnwUWXC0916bcDrJIwftWitYtmdgUZncfxqQDAJXSgmQSrmrJHUyA",
+  "call": "hug",
+  "answered": false,
+  "hash": "dc8c95304cecaac1efc2e56653c9acc860cc17761a3afe5994f962b3a16537f3"
+}
