@@ -1,0 +1,87 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": "meadow",
+  "fill": {
+    "tissue": "contour",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 18
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 92,
+    "points": [
+      [
+        300,
+        640
+      ],
+      [
+        321,
+        616
+      ],
+      [
+        343,
+        592
+      ],
+      [
+        367,
+        570
+      ],
+      [
+        395,
+        554
+      ],
+      [
+        426,
+        549
+      ],
+      [
+        458,
+        544
+      ],
+      [
+        487,
+        530
+      ],
+      [
+        514,
+        512
+      ],
+      [
+        539,
+        492
+      ],
+      [
+        561,
+        468
+      ],
+      [
+        577,
+        440
+      ],
+      [
+        589,
+        410
+      ],
+      [
+        600,
+        380
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:17.678Z",
+  "sig": "Vh28uEGWqichyQ_LFuZT2qIwly6EfeZ-bWxaTBOLkJm4XsERFHQ0B1iI1OfOxED8kkK15Xj7-Z6m37Z8-ST22A",
+  "call": null,
+  "answered": true,
+  "hash": "b8896389d4ae830dd18f9d90cad0ac9f4abe3730c1609ae901470d6a5ace46e6"
+}
