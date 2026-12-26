@@ -1,0 +1,47 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 11,
+  "prev": "c4106b85f9b8c2545c93f9ee07b339118e318383e47ae4df1fdfc3e23fd35fde",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "neighbors",
+    "grain": 2,
+    "roll": 86
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 119,
+    "points": [
+      [
+        828,
+        133
+      ],
+      [
+        846,
+        108
+      ],
+      [
+        866,
+        85
+      ],
+      [
+        889,
+        64
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:22:09.486Z",
+  "sig": "twf_ieaMT_66mYL5miRNtSdmmCxXBbn2vRZiCfvjfVlL01UXDYz4N7f83xkyR_eRYKLmjcK6hRnVl-zWLqTn5w",
+  "call": "bud",
+  "answered": true,
+  "hash": "4b3f92ec611a1510c16af679e2b97ca118ffa597eb56f219340b65359c958339"
+}
