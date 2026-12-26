@@ -9,18 +9,19 @@ import { BOXES } from '../lib/color.js';
 import { SIZE } from '../lib/field.js';
 import { HABITS } from '../lib/habits.js';
 import { auditGame, createKeys, publicKey, sign } from '../lib/ledger.js';
-import { TURNS, growAll } from '../lib/rules.js';
+import { TURNS, VERSION, growAll } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
 
 process.env.LOCAL_STORE = await mkdtemp(join(tmpdir(), 'countershape-'));
 
 export const LINE = { habit: 'swell', reach: 100, points: [[380, 480], [450, 520], [540, 500], [610, 440]] };
+export const FILL = { tissue: 'cells', rule: 'neighbors', grain: 3, roll: 5 };
 export const player = async (name) => { const keys = await createKeys(); return { name, keys, key: await publicKey(keys) }; };
 export async function move(who, game, mode, turns, change = {}) {
   const n = turns.length + 1;
   const turn = {
-    v: 2, game, mode, n, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key },
-    ...(n === 1 ? { box: 'poster', fill: null, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && autoMove(turns, growAll(turns))) }), ...change,
+    v: VERSION, game, mode, n, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key },
+    ...(n === 1 ? { box: 'poster', fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && autoMove(turns, growAll(turns))) }), ...change,
   };
   return { ...turn, sig: await sign(who.keys, turn) };
 }

@@ -1,18 +1,18 @@
 # Countershape
 
-A call-and-response drawing game in which the picture grows. You draw a line and it swells into a territory. The next player fills your territory, then grows one of their own. Play against Auto or another person. Twelve turns finish a drawing.
+A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that grows out of yours. Play against Auto or another person. Twelve turns finish a drawing.
 
 ## Rules
 
-Every territory is grown twice, by two different players.
+A turn is one whole territory. Every choice in it changes the line you just drew, never the other player's.
 
-- **Grow a line:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach open paper. A stair climbs over whatever is under it; the others grow around it.
-- **Fill the last territory:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze.
+- **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach open paper. A stair climbs over whatever is under it; the others grow around it.
+- **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze.
 - **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers.
-- **Resting:** the growth and the filling used in the turn just before yours rest, so you cannot answer in kind.
+- **Resting:** the pattern and the fill used in the turn just before yours rest, so you cannot answer in kind.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 
-Turn 1 only grows and turn 12 only fills, so twelve turns make eleven territories.
+Twelve turns make twelve territories.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
 
@@ -28,7 +28,7 @@ Every turn is its own git commit, with the player as the commit author.
 
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
-Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. Those drawings stay viewable but take no new turns.
+Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Drawings from earlier editions stay viewable but take no new turns.
 
 ## How a turn is published
 

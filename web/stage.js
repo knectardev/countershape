@@ -1,6 +1,7 @@
 // Keeps an SVG group in step with a drawing and animates new growth along the line that made it.
 import { layer, stack } from './lib/drawing.js';
 import { dist, loops } from './lib/field.js';
+import { fillerOf } from './lib/rules.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const still = () => calm.matches;
@@ -16,7 +17,7 @@ export function makeStage(parent, scope) {
     for (const [n, { node }] of shown) if (!keep.has(n)) { node.remove(); shown.delete(n); }
     let last = null;
     for (const t of list) {
-      const mark = signature(turns, turns[t.n - 1], turns[t.n]);
+      const mark = signature(turns, turns[t.n - 1], fillerOf(t, turns));
       let entry = shown.get(t.n);
       if (entry?.mark !== mark) {
         entry?.node.remove();
@@ -43,14 +44,14 @@ export function makeStage(parent, scope) {
     mask.remove();
   }
 
-  // Plays turn `n`: the filling spreads first, then the new line grows.
+  // Plays turn `n`: the line grows, then its filling spreads. Edition 2 filled the territory before it first.
   async function play(turns, territories, n) {
-    const now = turns.slice(0, n), { fill, line } = now.at(-1);
-    show(now, territories.slice(0, n - 1));
-    if (fill) await reveal(shown.get(n - 1)?.node.querySelector(`g[data-turn="${n}"]`), territories[n - 2]);
-    if (!line) return;
-    show(now, territories.slice(0, n));
-    await reveal(shown.get(n)?.node, territories[n - 1]);
+    const now = turns.slice(0, n), turn = now.at(-1), own = turn.v > 2;
+    const grow = async (list) => { show(list, territories.slice(0, n)); await reveal(shown.get(n)?.node, territories[n - 1]); };
+    const spread = async (k) => { show(now, territories.slice(0, k)); await reveal(shown.get(k)?.node.querySelector(':scope > g:nth-of-type(2)'), territories[k - 1]); };
+    if (own) await grow([...now.slice(0, -1), { ...turn, fill: null }]);
+    if (turn.fill) await spread(own ? n : n - 1);
+    if (!own && turn.line) await grow(now);
   }
   return { show, play, clear: () => { shown.clear(); parent.replaceChildren(); } };
 }

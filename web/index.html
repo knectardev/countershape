@@ -25,7 +25,7 @@
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
       <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. The next player fills your territory, then grows one of their own. Twelve turns finish the drawing, and every line and filling carries the name of whoever made it.</p>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a fill and a color. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, and every shape carries the name of whoever made it.</p>
       <label for="name">Your name, shown on every turn you draw</label>
       <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
       <p class="error" id="name-error" role="alert"></p>
@@ -58,16 +58,18 @@
   </div>
   <div class="panel">
     <form id="controls" hidden>
-      <fieldset id="box-step"><legend>Markers for the whole drawing</legend><div id="boxes" class="boxes"></div></fieldset>
-      <fieldset id="fill-step"><legend id="fill-legend"></legend>
-        <div id="tissues" class="tiles"></div>
-        <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
-        <p id="rule-hint" class="fine"></p>
-        <div id="grain"></div>
-      </fieldset>
-      <fieldset id="line-step"><legend id="line-legend"></legend>
+      <fieldset><legend>1. Your line’s pattern</legend>
         <div id="habits" class="tiles six"></div>
         <div id="reach"></div>
+      </fieldset>
+      <fieldset><legend>2. Your line’s fill</legend>
+        <div id="tissues" class="tiles"></div>
+        <div id="grain"></div>
+      </fieldset>
+      <fieldset><legend>3. Color</legend>
+        <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
+        <p id="rule-hint" class="fine"></p>
+        <div id="box-step"><p id="box-label">Markers for the whole drawing</p><div id="boxes" class="boxes" role="group" aria-labelledby="box-label"></div></div>
       </fieldset>
       <button class="primary" id="submit">Play this turn</button>
     </form>

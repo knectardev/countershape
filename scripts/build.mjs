@@ -31,11 +31,11 @@ await Promise.all([
   ...Object.keys(TISSUES).map((tissue) => icon(tissue, { habit: 'swell', reach: 130, points: [[400, 400], [600, 600]] }, { tissue, rule: 'neighbors', grain: 2, roll: 7 }, [430, 430, 140])),
 ]);
 
-const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v === 2).sort((a, b) => b.at(-1).at.localeCompare(a.at(-1).at));
+const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v > 1).sort((a, b) => b.at(-1).at.localeCompare(a.at(-1).at));
 const shown = games.slice(0, 48);
 await Promise.all([
   ...shown.map((g) => cp(`${root}/games/${g[0].game}/drawing.svg`, `dist/drawings/${g[0].game}.svg`)),
-  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, turns: g.length, names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
+  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: g.length, names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
   writeFile('dist/data/hero.json', JSON.stringify(games.find((g) => g.length === 12) ?? [])),
   writeFile('dist/data/build.json', JSON.stringify({
     commit: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local',

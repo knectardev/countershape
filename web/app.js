@@ -3,7 +3,7 @@ import { renderDrawing } from './lib/drawing.js';
 import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
-import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, growAll, growTurn, needsFill, needsLine, resting, seatOf } from './lib/rules.js';
+import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, growAll, growTurn, resting, seatOf } from './lib/rules.js';
 import { TISSUES } from './lib/tissue.js';
 import { frame, makeStage, sleep, still } from './stage.js';
 
@@ -66,10 +66,10 @@ async function home() {
 
   const load = (name, or) => fetch(`/data/${name}.json`).then((r) => r.json()).catch(() => or);
   const [games, show] = await Promise.all([load('games', []), load('hero', [])]);
-  $('thumbs').replaceChildren(...games.map(({ game, turns, names: [a, b] }) => {
+  $('thumbs').replaceChildren(...games.map(({ game, v, turns, names: [a, b] }) => {
     const who = b ? `${a} and ${b}` : a;
     const link = el('a', { href: `/?g=${game}` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
-    link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : `${turns} of ${TURNS} turns` }));
+    link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : v < VERSION ? `${turns} turns, earlier rules` : `${turns} of ${TURNS} turns` }));
     return el('li', {}, link);
   }));
   if (!games.length) $('thumbs').replaceWith(el('p', { textContent: 'No drawings yet. The first turn you draw will appear here.' }));
@@ -109,10 +109,13 @@ const setTurns = (turns) => {
 };
 const last = () => game.turns.at(-1);
 
+// Drawings from earlier editions can be looked at but take no new turns.
+const older = () => game.turns[0]?.v < VERSION;
+
 // Decides who draws next, and whether that person is at this device.
 function whoseTurn() {
   const n = game.turns.length + 1;
-  if (n > TURNS || game.first) return { state: 'done' };
+  if (n > TURNS || older()) return { state: 'done' };
   const seat = seatOf(n);
   const seated = game.turns.find((t) => seatOf(t.n) === seat);
   if (seated) {
@@ -138,7 +141,6 @@ const pressOnly = (box, button) => box.querySelectorAll('[aria-pressed]').forEac
 
 
 // ---------- your turn ----------
-const canLine = () => canDraw() && needsLine(game.turns.length + 1);
 const line = () => (game.points ? { habit: game.habit, reach: game.reach, points: game.points } : null);
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -156,39 +158,34 @@ function slider(box, label, key, [min, max], from) {
   box.replaceChildren(el('label', { className: 'slide' }, el('span', { textContent: label }), input));
 }
 
-function buildControls(who) {
-  const n = game.turns.length + 1, rests = resting(game.turns), before = last();
-  $('box-step').hidden = n > 1;
-  $('fill-step').hidden = !needsFill(n);
-  $('line-step').hidden = !needsLine(n);
+// Everything here changes the line being drawn now, in the order it matters: pattern, fill, color.
+function buildControls() {
+  const rests = resting(game.turns);
+  if (game.habit === rests.habit) game.habit = any(Object.keys(HABITS).filter((h) => h !== rests.habit));
+  tiles($('habits'), HABITS, rests.habit, () => game.habit, (key) => { game.habit = key; });
+  slider($('reach'), 'Wider', 'reach', LIMITS.reach, game);
+
+  // Start from a fill that is allowed, so a new line is alive at once.
+  game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES).filter((t) => t !== rests.tissue)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
+  tiles($('tissues'), TISSUES, rests.tissue, () => game.fill.tissue, (key) => { game.fill.tissue = key; });
+  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
+  shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
+  $('tissues').append(shuffle);
+  slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
+
+  const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
+  $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
+    const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; pressOnly($('rules'), button); hint(); redraw(); });
+    return button;
+  }));
+  hint();
+  $('box-step').hidden = game.turns.length > 0;
   $('boxes').replaceChildren(...Object.entries(BOXES).map(([key, { label, colors, dark }]) => {
     const swatch = el('span', { className: 'swatch', ariaHidden: true });
     swatch.append(...[dark, ...colors.slice(0, 6)].map((c) => { const i = el('i'); i.style.background = c; return i; }));
     const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); redraw(); });
     return button;
   }));
-  if (needsFill(n)) {
-    // Start from a filling that is allowed, so the open territory reacts at once.
-    game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES).filter((t) => t !== rests.tissue)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
-    $('fill-legend').textContent = `${needsLine(n) ? '1. ' : ''}Fill ${before.author.name === who.name ? 'your' : possessive(before.author.name)} ${HABITS[before.line.habit].noun}`;
-    tiles($('tissues'), TISSUES, rests.tissue, () => game.fill.tissue, (key) => { game.fill.tissue = key; });
-    const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
-    shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
-    $('tissues').append(shuffle);
-    const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
-    $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
-      const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; pressOnly($('rules'), button); hint(); redraw(); });
-      return button;
-    }));
-    hint();
-    slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
-  }
-  if (needsLine(n)) {
-    if (game.habit === rests.habit) game.habit = any(Object.keys(HABITS).filter((h) => h !== rests.habit));
-    $('line-legend').textContent = n === 1 ? 'How your line grows' : '2. Grow the next one';
-    tiles($('habits'), HABITS, rests.habit, () => game.habit, (key) => { game.habit = key; });
-    slider($('reach'), 'Wider', 'reach', LIMITS.reach, game);
-  }
 }
 
 // The turn as it would be sent, minus the signature.
@@ -196,7 +193,7 @@ function draftTurn(who) {
   const n = game.turns.length + 1;
   return {
     v: VERSION, game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
-    box: n === 1 ? game.box : null, fill: needsFill(n) ? { ...game.fill } : null, line: needsLine(n) ? line() : null,
+    box: n === 1 ? game.box : null, fill: { ...game.fill }, line: line(),
   };
 }
 
@@ -209,8 +206,8 @@ function redraw() { // at most one preview per frame, however fast a slider move
 
 function drawDraft() {
   if (game.first || game.busy) return;
-  const who = whoseTurn(), live = who.state === 'draw', lined = canLine(), { body, territories } = state();
-  $('canvas').classList.toggle('live', lined);
+  const who = whoseTurn(), live = who.state === 'draw', { body, territories } = state();
+  $('canvas').classList.toggle('live', live);
   $('paper').setAttribute('fill', BOXES[game.turns[0]?.box ?? game.box].paper);
   if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; $('hint').textContent = ''; return; }
 
@@ -224,15 +221,15 @@ function drawDraft() {
   }
   stage.show([...game.turns, turn], grown ? [...territories, grown] : territories);
   let over = '';
-  const guide = lined && call && CALLS[call].guide?.(state());
+  const guide = call && CALLS[call].guide?.(state());
   if (guide) over += `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="#17203a" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/>`;
   if (turn.line) {
     const d = `M${curve(turn.line.points).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
     over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = problem || (lined && !turn.line ? (body ? 'Drag from the drawing into open paper' : 'Press and drag to draw a line') : '');
-  $('submit').disabled = Boolean(problem) || (lined && !turn.line);
+  $('hint').textContent = problem || (turn.line ? '' : body ? 'Drag from the drawing into open paper' : 'Press and drag to draw a line');
+  $('submit').disabled = Boolean(problem) || !turn.line;
   const met = turn.line && call && answers(call, turn.line, state());
   $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
   $('call-state').className = met ? 'met' : '';
@@ -258,7 +255,7 @@ function bindCanvas() {
     $('overlay').innerHTML = `<path class="spine" d="${d}" stroke="var(--pen)" stroke-width="${game.reach * 1.5}" opacity=".16"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
   };
   svg.addEventListener('pointerdown', (e) => {
-    if (!canLine() || e.button || stroke) return;
+    if (!canDraw() || e.button || stroke) return;
     stroke = [point(e)];
     pointer = e.pointerId;
     svg.setPointerCapture(pointer);
@@ -276,7 +273,7 @@ function bindCanvas() {
   });
   const finish = (e) => {
     if (!stroke || e.pointerId !== pointer) return;
-    if (canLine()) place(stroke);
+    if (canDraw()) place(stroke);
     stroke = null;
     drawDraft();
   };
@@ -284,7 +281,7 @@ function bindCanvas() {
 
   let spot = 0;
   svg.addEventListener('keydown', (e) => {
-    if (!canLine() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
     const by = e.shiftKey ? 80 : 40, move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key];
     const start = () => {
       const around = state().body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
@@ -402,10 +399,12 @@ function buildWait(turn) {
     box.append(el('p', { textContent: 'The new turn appears here by itself.' }));
   } else if (turn.state === 'done') {
     const again = el('a', { href: '/', textContent: 'Start a new drawing' });
-    box.append(...[0, 1].map((seat) => {
-      const mine = game.turns.filter((t) => seatOf(t.n) === seat), called = mine.filter((t) => t.call);
-      return el('p', { textContent: `${mine[0].author.name} answered ${called.filter((t) => t.answered).length} of ${called.length} calls.` });
-    }), again);
+    if (game.turns.length < TURNS) box.append(el('p', { textContent: 'Turns work differently now, so this one stays as it was.' }));
+    else box.append(...[0, 1].map((seat) => {
+      const called = game.turns.filter((t) => seatOf(t.n) === seat && t.call);
+      return el('p', { textContent: `${game.turns[seat].author.name} answered ${called.filter((t) => t.answered).length} of ${called.length} calls.` });
+    }));
+    box.append(again);
   }
 }
 
@@ -417,16 +416,16 @@ function refresh() {
   $('game').style.setProperty('--pen', penVar(seat));
   $('turn-line').textContent = {
     draw: `Turn ${n} of ${TURNS}: ${turn.name}`, wait: `Turn ${n} of ${TURNS}: ${turn.name}`,
-    invite: `Turn ${n} of ${TURNS}: second player`, join: `Turn ${n} of ${TURNS}: second player`, done: `${TURNS} turns`,
+    invite: `Turn ${n} of ${TURNS}: second player`, join: `Turn ${n} of ${TURNS}: second player`, done: `${game.turns.length} turns`,
   }[turn.state];
   $('call').textContent = {
     draw: turn.state === 'draw' ? callText(callFor(game.turns, state()), n, state()) : '', wait: `Waiting for ${turn.name} to answer.`,
-    invite: 'Invite someone to answer.', join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your answer.`, done: game.first ? 'A drawing from the first edition of the game.' : 'The drawing is finished.',
+    invite: 'Invite someone to answer.', join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your answer.`, done: game.turns.length < TURNS ? 'An unfinished drawing from earlier rules.' : game.first ? 'A drawing from the first edition of the game.' : 'The drawing is finished.',
   }[turn.state];
   if (turn.state !== 'draw') $('call-state').textContent = '';
   $('controls').hidden = turn.state !== 'draw';
   $('wait').hidden = turn.state === 'draw';
-  if (turn.state === 'draw') buildControls(turn); else buildWait(turn);
+  if (turn.state === 'draw') buildControls(); else buildWait(turn);
   buildLedger();
   drawDraft();
 }
@@ -481,7 +480,7 @@ async function submit(event) {
   if (game.busy || who.state !== 'draw' || $('submit').disabled) return;
   showError('');
   const turn = draftTurn(who), { n } = turn;
-  if (needsLine(n) && !turn.line) return;
+  if (!turn.line) return;
   game.busy = true;
   game.optimistic = n;
   $('overlay').innerHTML = '';
@@ -538,7 +537,7 @@ function download() {
 // A saved drawing appears one territory at a time while it is worked out.
 async function open(turns) {
   game.mode = turns[0].mode;
-  if (turns[0].v < VERSION) {
+  if (turns[0].v === 1) {
     game.first = await import('./first.js');
     game.turns = turns;
     $('paper').setAttribute('fill', '#fdfdfb');
