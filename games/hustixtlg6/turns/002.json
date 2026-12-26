@@ -1,0 +1,73 @@
+{
+  "v": 2,
+  "game": "hustixtlg6",
+  "mode": "auto",
+  "n": 2,
+  "prev": "ebda898bccd147e73c928c4964b9bd83a55c244c92f3cebef0e5af46765740a3",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 2,
+    "roll": 67
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 79,
+    "points": [
+      [
+        120,
+        515
+      ],
+      [
+        118,
+        480
+      ],
+      [
+        113,
+        446
+      ],
+      [
+        105,
+        411
+      ],
+      [
+        95,
+        378
+      ],
+      [
+        82,
+        345
+      ],
+      [
+        67,
+        314
+      ],
+      [
+        49,
+        284
+      ],
+      [
+        29,
+        256
+      ],
+      [
+        6,
+        229
+      ],
+      [
+        0,
+        204
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:11:57.487Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "99e7205fd3ae2380228c71d86097aaf8775db68aa84fadf78ac440e8c6fc6f34"
+}
