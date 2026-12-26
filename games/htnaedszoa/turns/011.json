@@ -1,0 +1,75 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 11,
+  "prev": "e65d54458fa643dfefd0b91dbb70736e9ad758bb2a914a3399388a5e2e2995eb",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 52
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 110,
+    "points": [
+      [
+        372,
+        179
+      ],
+      [
+        383,
+        148
+      ],
+      [
+        398,
+        119
+      ],
+      [
+        418,
+        94
+      ],
+      [
+        442,
+        71
+      ],
+      [
+        468,
+        51
+      ],
+      [
+        497,
+        36
+      ],
+      [
+        528,
+        26
+      ],
+      [
+        560,
+        20
+      ],
+      [
+        593,
+        20
+      ],
+      [
+        625,
+        24
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:55:16.210Z",
+  "sig": "3Ro_JDgPIOjmo_WvbsVxrE2SMGgqs62PVeOie1jKWsqSbY8dCO1S4o_Uakv0qEPDNvnDGXpdRzUoV-Kg0sk4UQ",
+  "call": "origin",
+  "answered": false,
+  "hash": "ec07a8c401bffcbf226486e286e360d8611d7610f6ee86c7f303dba5cbfd7bb9"
+}
