@@ -1,0 +1,58 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": "poster",
+  "fill": null,
+  "line": {
+    "habit": "swell",
+    "reach": 105,
+    "points": [
+      [
+        400,
+        540
+      ],
+      [
+        420,
+        512
+      ],
+      [
+        442,
+        487
+      ],
+      [
+        471,
+        471
+      ],
+      [
+        505,
+        467
+      ],
+      [
+        537,
+        478
+      ],
+      [
+        564,
+        498
+      ],
+      [
+        590,
+        520
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:53:25.917Z",
+  "sig": "lVU72M0kprTVs44jnFDbDuXTtkB7TY__fUKWgzR6G5bBNULO2IPR7X1ZF9Kevu_My9s9HZ9RIOwMoklnRMlVlw",
+  "call": null,
+  "answered": true,
+  "hash": "4131651fc15e006176fa2731ac99bcdb41de17814f29c0e97df587ed947b9bb7"
+}
