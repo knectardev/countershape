@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "jwgzy7wcak",
+  "mode": "duo",
+  "n": 2,
+  "prev": "9022d82e555453ae62f051c9a639bb13a7f1a12d2dbf3eb405ca77e4f4d37dd0",
+  "author": {
+    "kind": "player",
+    "name": "Blah momo blah Bob",
+    "id": "c1c5c179fa",
+    "key": "BA6GhVRVPgYoA9reNYPrEu8WyfzfwMiL-LUFQh9Cu9ELZUBRInRWTHF8sg_uog5J7ipwYZr9tBvYp_AMt_mlO5E"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 24
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 45,
+    "points": [
+      [
+        489,
+        280
+      ],
+      [
+        561,
+        329
+      ],
+      [
+        644,
+        313
+      ],
+      [
+        724,
+        323
+      ],
+      [
+        739,
+        411
+      ],
+      [
+        773,
+        494
+      ],
+      [
+        772,
+        585
+      ],
+      [
+        725,
+        664
+      ],
+      [
+        644,
+        707
+      ],
+      [
+        556,
+        727
+      ],
+      [
+        527,
+        640
+      ],
+      [
+        561,
+        558
+      ],
+      [
+        548,
+        572
+      ],
+      [
+        469,
+        617
+      ],
+      [
+        390,
+        576
+      ],
+      [
+        370,
+        490
+      ],
+      [
+        404,
+        415
+      ],
+      [
+        335,
+        355
+      ],
+      [
+        343,
+        265
+      ],
+      [
+        398,
+        192
+      ],
+      [
+        478,
+        150
+      ],
+      [
+        529,
+        214
+      ],
+      [
+        545,
+        303
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:26:44.592Z",
+  "sig": "3tJlNcsEsV4EWZyhzP4TpjoKQGp2Nyz8LnCBs-khJoX5cEycmcKdsy6WQKXoU6FU_n3SuPfyn-J3cmklXH5XJg",
+  "call": "bud",
+  "answered": false,
+  "hash": "a4addf1a6040ef7201d7154e371eab6d1bc61b8d28dc335164760019bf4ecde5"
+}
