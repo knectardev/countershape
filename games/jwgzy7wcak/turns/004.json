@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "jwgzy7wcak",
+  "mode": "duo",
+  "n": 4,
+  "prev": "dc8c95304cecaac1efc2e56653c9acc860cc17761a3afe5994f962b3a16537f3",
+  "author": {
+    "kind": "player",
+    "name": "Blah momo blah Bob",
+    "id": "c1c5c179fa",
+    "key": "BA6GhVRVPgYoA9reNYPrEu8WyfzfwMiL-LUFQh9Cu9ELZUBRInRWTHF8sg_uog5J7ipwYZr9tBvYp_AMt_mlO5E"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 64
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 130,
+    "points": [
+      [
+        930,
+        128
+      ],
+      [
+        903,
+        36
+      ],
+      [
+        797,
+        3
+      ],
+      [
+        683,
+        1
+      ],
+      [
+        576,
+        28
+      ],
+      [
+        463,
+        44
+      ],
+      [
+        358,
+        85
+      ],
+      [
+        277,
+        165
+      ],
+      [
+        196,
+        245
+      ],
+      [
+        151,
+        348
+      ],
+      [
+        148,
+        461
+      ],
+      [
+        144,
+        575
+      ],
+      [
+        152,
+        688
+      ],
+      [
+        203,
+        790
+      ],
+      [
+        277,
+        875
+      ],
+      [
+        381,
+        920
+      ],
+      [
+        494,
+        931
+      ],
+      [
+        608,
+        933
+      ],
+      [
+        721,
+        923
+      ],
+      [
+        812,
+        855
+      ],
+      [
+        902,
+        788
+      ],
+      [
+        972,
+        698
+      ],
+      [
+        1000,
+        598
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:28:24.978Z",
+  "sig": "oiA3U6N6_NiOkRsArdSN9lFjNAmaWpcD-0YyVHYuyCjAFr9QKKdgtrlNFBA05Hb2QsvL6uGB9J2ZKc9dzYCa5w",
+  "call": "far",
+  "answered": true,
+  "hash": "942d58c18c2092c826732f800dbb08a895b36b53350cd3d4aa9d6dcec1ad2846"
+}
