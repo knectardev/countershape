@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "jwgzy7wcak",
+  "mode": "duo",
+  "n": 6,
+  "prev": "d2cbcb080fc1a002f235ff6077288ecee956c487ee2a65c9f75ae703aa507b0b",
+  "author": {
+    "kind": "player",
+    "name": "Blah momo blah Bob",
+    "id": "c1c5c179fa",
+    "key": "BA6GhVRVPgYoA9reNYPrEu8WyfzfwMiL-LUFQh9Cu9ELZUBRInRWTHF8sg_uog5J7ipwYZr9tBvYp_AMt_mlO5E"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 23
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 120,
+    "points": [
+      [
+        873,
+        963
+      ],
+      [
+        924,
+        979
+      ],
+      [
+        973,
+        968
+      ],
+      [
+        1000,
+        931
+      ],
+      [
+        993,
+        878
+      ],
+      [
+        972,
+        828
+      ],
+      [
+        959,
+        775
+      ],
+      [
+        959,
+        721
+      ],
+      [
+        959,
+        666
+      ],
+      [
+        955,
+        612
+      ],
+      [
+        950,
+        558
+      ],
+      [
+        945,
+        503
+      ],
+      [
+        945,
+        449
+      ],
+      [
+        945,
+        394
+      ],
+      [
+        945,
+        340
+      ],
+      [
+        967,
+        291
+      ],
+      [
+        1000,
+        248
+      ],
+      [
+        1000,
+        193
+      ],
+      [
+        1000,
+        139
+      ],
+      [
+        994,
+        86
+      ],
+      [
+        957,
+        46
+      ],
+      [
+        924,
+        4
+      ],
+      [
+        870,
+        0
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:30:22.203Z",
+  "sig": "2yNjzpZcvF8EMhmf4zLdxpDHEKs2JCwqPfC6AuRsnHX-08vGDFT8huSjqJ47nPPO9wsVO-CdddI1kz2BTE6O0Q",
+  "call": "straight",
+  "answered": false,
+  "hash": "2a68eeb3950f14fd58f4bb22e615ef957194659f526c05c1a4fd438a59ab0c3c"
+}
