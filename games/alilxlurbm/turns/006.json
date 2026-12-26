@@ -1,0 +1,81 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 6,
+  "prev": "5a2e5bd707d719a61bb12bc30a2979d30cb719cab66d59fc363e315bf0bcbd88",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 83
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 107,
+    "points": [
+      [
+        252,
+        500
+      ],
+      [
+        235,
+        472
+      ],
+      [
+        208,
+        452
+      ],
+      [
+        177,
+        443
+      ],
+      [
+        144,
+        444
+      ],
+      [
+        114,
+        457
+      ],
+      [
+        90,
+        480
+      ],
+      [
+        75,
+        510
+      ],
+      [
+        72,
+        543
+      ],
+      [
+        81,
+        575
+      ],
+      [
+        100,
+        602
+      ],
+      [
+        127,
+        620
+      ],
+      [
+        159,
+        628
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:35.826Z",
+  "call": "curl",
+  "answered": true,
+  "hash": "574b9b075743be75643040ac4cc7e58545de4407bdfecde3dc9509f8a5dfe5bf"
+}
