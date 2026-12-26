@@ -1,0 +1,75 @@
+{
+  "v": 3,
+  "game": "alilxlurbm",
+  "mode": "auto",
+  "n": 7,
+  "prev": "574b9b075743be75643040ac4cc7e58545de4407bdfecde3dc9509f8a5dfe5bf",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot",
+    "id": "7c2ec75a4d",
+    "key": "BIqeHfGgsGin_E8cjbpiIuChuiXNpmCs74eJxEMO28oYHeV-OfcuGnJx5mrut2mHv4ufTjkFE29-TPzwv3hoElQ"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 46
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 85,
+    "points": [
+      [
+        40,
+        418
+      ],
+      [
+        51,
+        388
+      ],
+      [
+        65,
+        359
+      ],
+      [
+        79,
+        330
+      ],
+      [
+        95,
+        302
+      ],
+      [
+        113,
+        275
+      ],
+      [
+        132,
+        248
+      ],
+      [
+        151,
+        223
+      ],
+      [
+        173,
+        199
+      ],
+      [
+        195,
+        176
+      ],
+      [
+        219,
+        154
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:49.902Z",
+  "sig": "Jp7g72_ZbPJnUsdVWV8lz3TGJciaBVWrZsvRnmZNGsNC-QlCE_7E73qBOP8QAtifrbPG8qkO7u1QbXGM_HXLAg",
+  "call": "origin",
+  "answered": false,
+  "hash": "3a6460acc848b2c7360152bbaa3a881af5c4ea59e1f3607312f74048a82aa7f2"
+}
