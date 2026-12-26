@@ -1,0 +1,77 @@
+{
+  "v": 2,
+  "game": "htnaedszoa",
+  "mode": "auto",
+  "n": 2,
+  "prev": "4131651fc15e006176fa2731ac99bcdb41de17814f29c0e97df587ed947b9bb7",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "sparse",
+    "grain": 4,
+    "roll": 68
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 73,
+    "points": [
+      [
+        636,
+        568
+      ],
+      [
+        669,
+        578
+      ],
+      [
+        700,
+        564
+      ],
+      [
+        709,
+        531
+      ],
+      [
+        703,
+        497
+      ],
+      [
+        723,
+        470
+      ],
+      [
+        749,
+        447
+      ],
+      [
+        768,
+        418
+      ],
+      [
+        756,
+        386
+      ],
+      [
+        730,
+        364
+      ],
+      [
+        697,
+        354
+      ],
+      [
+        666,
+        338
+      ]
+    ]
+  },
+  "at": "2026-12-26T03:53:25.917Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "88d8ac3927571e376f8394419c32e6fa452be099c25a3a43bae242efedcccdc8"
+}
