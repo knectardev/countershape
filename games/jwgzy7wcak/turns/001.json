@@ -1,0 +1,75 @@
+{
+  "v": 3,
+  "game": "jwgzy7wcak",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chris",
+    "id": "f7a7531daa",
+    "key": "BAJvOAHtgtP30qe1L_DdkMWQiiFHzjqTU_dvjxU2enJybXtkvzqXT7xl--dMN8QsVBTxAw5rFD1BwopdNSRp3PY"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "shatter",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 81
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [
+        401,
+        323
+      ],
+      [
+        427,
+        340
+      ],
+      [
+        457,
+        350
+      ],
+      [
+        484,
+        365
+      ],
+      [
+        511,
+        381
+      ],
+      [
+        537,
+        399
+      ],
+      [
+        559,
+        421
+      ],
+      [
+        584,
+        440
+      ],
+      [
+        611,
+        456
+      ],
+      [
+        639,
+        470
+      ],
+      [
+        667,
+        485
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:25:24.114Z",
+  "sig": "skmReK2r0x818FRZQR8T_GYNhasCBDI8_QNBLkaBlPAjK0FvibgzLjUmVyZUtNdMxV8Yc0_6DUoxPrVGLRB1wQ",
+  "call": null,
+  "answered": true,
+  "hash": "9022d82e555453ae62f051c9a639bb13a7f1a12d2dbf3eb405ca77e4f4d37dd0"
+}
