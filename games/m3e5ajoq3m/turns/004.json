@@ -1,0 +1,77 @@
+{
+  "v": 2,
+  "game": "m3e5ajoq3m",
+  "mode": "auto",
+  "n": 4,
+  "prev": "6a9ed82e6b51f61f5e623f4efac2257fba906985d8e55a6dfae70db24ce23a83",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 43
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 126,
+    "points": [
+      [
+        588,
+        605
+      ],
+      [
+        615,
+        584
+      ],
+      [
+        642,
+        564
+      ],
+      [
+        669,
+        544
+      ],
+      [
+        696,
+        523
+      ],
+      [
+        723,
+        503
+      ],
+      [
+        750,
+        482
+      ],
+      [
+        777,
+        462
+      ],
+      [
+        804,
+        442
+      ],
+      [
+        831,
+        421
+      ],
+      [
+        858,
+        401
+      ],
+      [
+        885,
+        380
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:07:23.221Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "9e8a25d408749a05575098aa4a66fb516e1d575293bdc6fab7b8321e138c9903"
+}
