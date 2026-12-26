@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "dewcskrxsn",
+  "mode": "duo",
+  "n": 4,
+  "prev": "333947d0b5514b031d2bb9a087f2aa8705bade1d078b0d294e1c4f153f38ca3d",
+  "author": {
+    "kind": "player",
+    "name": "Luuluuu",
+    "id": "229e569b2f",
+    "key": "BMykc37VNip0NVkmRQSUJXSi_8QnkmGIS1M8o_BJqkxTGyM7Xf4VxYWdkUL-_IURuZAxQtaLfsRFRV_kH1_jUfM"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "neighbors",
+    "grain": 2,
+    "roll": 55
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 70,
+    "points": [
+      [
+        917,
+        620
+      ],
+      [
+        878,
+        805
+      ],
+      [
+        890,
+        1000
+      ],
+      [
+        960,
+        793
+      ],
+      [
+        960,
+        563
+      ],
+      [
+        945,
+        334
+      ],
+      [
+        932,
+        105
+      ],
+      [
+        886,
+        178
+      ],
+      [
+        899,
+        407
+      ],
+      [
+        922,
+        636
+      ],
+      [
+        876,
+        840
+      ],
+      [
+        689,
+        972
+      ],
+      [
+        464,
+        1000
+      ],
+      [
+        289,
+        883
+      ],
+      [
+        162,
+        692
+      ],
+      [
+        98,
+        472
+      ],
+      [
+        0,
+        443
+      ],
+      [
+        6,
+        672
+      ],
+      [
+        89,
+        884
+      ],
+      [
+        235,
+        871
+      ],
+      [
+        304,
+        653
+      ],
+      [
+        343,
+        432
+      ],
+      [
+        319,
+        204
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:44:56.433Z",
+  "sig": "o3dZj4lylWskDzAa11DyrcITgPXccEbFl1Nu35Z2CQa5IUA59lqzouYLAi45zqJnYj0QLwtG-e4BbbLkcP9CYg",
+  "call": "straight",
+  "answered": false,
+  "hash": "10cfa0ee0163bd14761a250482cad77b7a1294b3aeb5fc7eada0f1fdca93fdda"
+}
