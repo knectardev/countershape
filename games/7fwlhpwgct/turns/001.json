@@ -1,0 +1,67 @@
+{
+  "v": 3,
+  "game": "7fwlhpwgct",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "cells",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 82
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "points": [
+      [
+        608,
+        580
+      ],
+      [
+        587,
+        555
+      ],
+      [
+        570,
+        529
+      ],
+      [
+        553,
+        501
+      ],
+      [
+        534,
+        475
+      ],
+      [
+        515,
+        449
+      ],
+      [
+        495,
+        424
+      ],
+      [
+        472,
+        403
+      ],
+      [
+        444,
+        388
+      ]
+    ]
+  },
+  "at": "2026-12-26T04:21:57.042Z",
+  "sig": "RI_tYHyuLR2cCDhA6EjhWTk1mvYvRY1AJT2VX5Ql9UHTfTSao75gd1KonZDOO4PjibfZKmfsQKo6LaUQ6z0u9Q",
+  "call": null,
+  "answered": true,
+  "hash": "81564445bfc1b41b0185dc810a37246f33e6a2f182aa1d861eed8cfcd06c3f9e"
+}
