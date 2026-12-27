@@ -1,0 +1,61 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "contour",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 46
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [53, 482],
+      [83, 492],
+      [113, 503],
+      [142, 516],
+      [170, 531],
+      [199, 542],
+      [228, 554],
+      [257, 568],
+      [286, 581],
+      [314, 594],
+      [343, 608],
+      [372, 621],
+      [400, 635],
+      [425, 654],
+      [451, 672],
+      [477, 691],
+      [499, 713],
+      [517, 739]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-27T21:48:03.217Z",
+  "sig": "6q5AdO_BWf4Ze9jrPE15GSAS_tBgp0lqcIc7Qv64MzmLZCFH4kWzlK7j6O4dIXdGGAg7tsLl3fUG3-aip97x8g",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "17be8067772ef97d775aacdc5153af27d8c7d144080140945ced0177787b11f3"
+}
