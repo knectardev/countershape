@@ -1,0 +1,24 @@
+{
+  "v": 5,
+  "game": "ttx6my4c64",
+  "mode": "auto",
+  "n": 5,
+  "prev": "419bad3897dc9d1ec49923dbec0415b0cac12b0635c012abc48eee10488171c8",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot test",
+    "id": "480657d516",
+    "key": "BMtQK57g4Kfsgwa30w7kuuxKcqMUzBb5quWT_f7GHAvpTgTu8t2UD4JjmRwvKoVoUQ8eGZCs2GD8dnZ5RiX2tOE"
+  },
+  "box": null,
+  "fill": null,
+  "line": null,
+  "texture": null,
+  "background": null,
+  "end": 1,
+  "at": "2026-12-27T15:16:35.512Z",
+  "sig": "1rvWT17pBYBh0b96HqUDEVH8mnDB3L1MFfeoDYKA9OYqhYt_dLrtT9LBvJFgcPsX7MLMJX8ohvsAANCkO76hCg",
+  "call": null,
+  "answered": true,
+  "hash": "d906d9aee64509ac20043a7b4836af809b09ebb17f5a9eb0ce4894a1f69ca3a9"
+}
