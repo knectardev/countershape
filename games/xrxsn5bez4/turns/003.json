@@ -1,0 +1,39 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 3,
+  "prev": "1f53380453c9a601957f6e4954d35add36bcf86076eb63ccb17a77c2a037beab",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "confetti",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 22
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "void": 1,
+    "points": [
+      [705, 1310]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T21:48:22.635Z",
+  "sig": "4DJ4dKDRTkIFoUYgxhaeQu29c5n8TNeaLCROo-XRvzH8J7tqna0utBbqWV0wS_5uTLll23JAxX7CgGc-4cJ3xw",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "edge",
+  "answered": false,
+  "hash": "6ba1f8acdc0bdc7e4f77d5644808eb10293f132427c7da399c15028b4368dfd1"
+}
