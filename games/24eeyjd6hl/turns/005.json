@@ -1,0 +1,42 @@
+{
+  "v": 7,
+  "game": "24eeyjd6hl",
+  "mode": "auto",
+  "n": 5,
+  "prev": "2cb04b0bf3f72e4dc6664328570ba207a1ed77783df7c49c68958c078f36969c",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "confetti",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 57
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 95,
+    "apart": 1,
+    "points": [
+      [776, 1868],
+      [763, 1868],
+      [749, 1868],
+      [736, 1868]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T21:10:10.255Z",
+  "sig": "3Q-qjmkfUaiyfMiA1ZJB49cbxsiTvjZfAyiYhdLwpfq-ggeKrVQkmBm1Cb0_SQGeAtdU0x4uZeDaGkovxDAJGw",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "island",
+  "answered": true,
+  "hash": "7482a7d7617980aa21dd89d6333976a2ec0a10c26c5c48731c07949999614711"
+}
