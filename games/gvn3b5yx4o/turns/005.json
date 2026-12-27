@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "game": "gvn3b5yx4o",
+  "mode": "duo",
+  "n": 5,
+  "prev": "00481abf35f1303711d89d7b770bb24a7d97dcf18fd41403acd6420dd357c838",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": null,
+  "line": null,
+  "end": 1,
+  "at": "2026-12-27T14:55:53.124Z",
+  "sig": "KEP4W34VcXEemW4_8G-fQ7Y1PpsYHE2Vr4R_f2KuvOEMq5WjhIfnK1aTAZ59pAlegw1ibgpsq8DCsC2-j6jWSQ",
+  "call": null,
+  "answered": true,
+  "hash": "6239c6016741ce6d10368b89329b8842a39b7e65705c7501723dcc264947db2f"
+}
