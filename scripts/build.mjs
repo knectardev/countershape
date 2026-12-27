@@ -10,7 +10,7 @@ await import('./verify.mjs');
 
 const root = process.argv[2] ?? '.';
 await rm('dist', { recursive: true, force: true });
-await Promise.all(['data', 'drawings', 'icons'].map((d) => mkdir(`dist/${d}`, { recursive: true })));
+await Promise.all(['data/shows', 'drawings', 'icons'].map((d) => mkdir(`dist/${d}`, { recursive: true })));
 const font = 'node_modules/@fontsource-variable/familjen-grotesk/files';
 await Promise.all([
   cp('web', 'dist', { recursive: true }),
@@ -33,10 +33,12 @@ await Promise.all([
 
 const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v > 1).sort((a, b) => b.at(-1).at.localeCompare(a.at(-1).at));
 const shown = games.slice(0, 48);
+const shows = games.filter((g) => drawnIn(g).length >= 4).slice(0, 24); // the front page plays these in turn
 await Promise.all([
   ...shown.map((g) => cp(`${root}/games/${g[0].game}/drawing.svg`, `dist/drawings/${g[0].game}.svg`)),
   writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: drawnIn(g).length, done: finished(g), names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
-  writeFile('dist/data/hero.json', JSON.stringify(games.find((g) => drawnIn(g).length === 12) ?? [])),
+  writeFile('dist/data/shows.json', JSON.stringify(shows.map((g) => g[0].game))),
+  ...shows.map((g) => writeFile(`dist/data/shows/${g[0].game}.json`, JSON.stringify(drawnIn(g)))),
   writeFile('dist/data/build.json', JSON.stringify({
     commit: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local',
     repo: process.env.GAME_REPO ?? null,

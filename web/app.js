@@ -69,34 +69,43 @@ async function home() {
   });
 
   const load = (name, or) => fetch(`/data/${name}.json`).then((r) => r.json()).catch(() => or);
-  const [games, show] = await Promise.all([load('games', []), load('hero', [])]);
+  const [games, show] = await Promise.all([load('games', []), load('shows', [])]);
   $('thumbs').replaceChildren(...games.map(({ game, v, turns, done, names: [a, b] }) => {
     const who = b ? `${a} and ${b}` : a;
-    const link = el('a', { href: `/?g=${game}` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
+    const link = el('a', { href: `/?g=${game}&watch=1` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
     link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : done ? `Finished, ${count(turns)}` : v < PLAYABLE ? `${turns} turns, earlier rules` : `${turns} of ${TURNS} turns` }));
     return el('li', {}, link);
   }));
   if (!games.length) $('thumbs').replaceWith(el('p', { textContent: 'No drawings yet. The first turn you draw will appear here.' }));
   if (location.hash === '#gallery') $('gallery').scrollIntoView();
-  if (show.length) hero(show); else $('hero').closest('figure').hidden = true;
+  if (show.length) hero(show, (id) => load(`shows/${id}`, null)); else $('hero').closest('figure').hidden = true;
 }
 
-async function hero(turns) {
-  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="A finished drawing by ${turns[0].author.name} and ${turns[1].author.name}, growing turn by turn"><rect width="${SIZE}" height="${SIZE}" fill="${BOXES[turns[0].box].paper}"/><g></g></svg>`;
+// The front page plays one drawing after another in a random order, and does not open with the same one twice in a row.
+async function hero(ids, load) {
+  const order = ids.map((id) => [id, id === localStorage.getItem('hero') ? 2 : Math.random()]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+  for (let i = 0; ; i = (i + 1) % order.length) {
+    const turns = await load(order[i]);
+    if (!turns) { await sleep(3000); continue; }
+    localStorage.setItem('hero', order[i]);
+    await perform(turns);
+    if (still()) return;
+    await sleep(6000);
+  }
+}
+
+async function perform(turns) {
+  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${SIZE}" role="img" aria-label="A drawing by ${turns[0].author.name} and ${turns[1].author.name}, growing turn by turn"><rect width="${SIZE}" height="${SIZE}" fill="${BOXES[turns[0].box].paper}"/><g></g></svg>`;
   const stage = makeStage($('hero').querySelector('g'), 'hero');
   const caption = (t) => $('hero-caption').replaceChildren(el('b', { textContent: `${t.n}. ${t.author.name} `, style: `color:${penVar(seatOf(t.n))}` }), describe(t));
   let state;
   if (still()) { state = growAll(turns); stage.show(turns, state.territories); return caption(turns.at(-1)); }
-  for (;;) {
-    stage.clear();
-    for (const turn of turns) {
-      while (document.hidden) await sleep(500);
-      state = growAll(turns.slice(0, turn.n), state);
-      caption(turn);
-      await stage.play(turns, state.territories, turn.n);
-      await sleep(500);
-    }
-    await sleep(6000);
+  for (const turn of turns) {
+    while (document.hidden) await sleep(500);
+    state = growAll(turns.slice(0, turn.n), state);
+    caption(turn);
+    await stage.play(turns, state.territories, turn.n);
+    await sleep(500);
   }
 }
 
@@ -661,8 +670,9 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// A saved drawing appears one territory at a time while it is worked out.
-async function open(turns) {
+// A saved drawing appears one territory at a time while it is worked out. From the gallery it is
+// played turn by turn, as it was drawn, until it ends or someone skips ahead.
+async function open(turns, watch = false) {
   game.mode = turns[0].mode;
   if (turns[0].v === 1) {
     game.first = await import('./first.js');
@@ -671,11 +681,32 @@ async function open(turns) {
     $('layers').innerHTML = game.first.layers(turns);
   } else {
     $('paper').setAttribute('fill', BOXES[turns[0].box].paper);
-    for (let n = 1; n <= turns.length; n++) {
-      setTurns(turns.slice(0, n));
-      stage.show(turns, state().territories);
-      await frame();
+    let skipped = !watch;
+    if (watch) {
+      const skip = el('button', { type: 'button', textContent: 'Skip to the end' });
+      skip.addEventListener('click', () => { skipped = true; skip.disabled = true; stage.hurry(); });
+      $('wait').replaceChildren(el('div', { className: 'row' }, skip));
+      $('wait').hidden = false;
+      $('call').textContent = 'How this drawing grew';
+      game.busy = true;
     }
+    for (const turn of turns) {
+      while (!skipped && document.hidden) await sleep(500);
+      setTurns(turns.slice(0, turn.n));
+      if (skipped || turn.end) {
+        stage.show(turns, state().territories);
+        await frame();
+        continue;
+      }
+      $('game').style.setProperty('--pen', penVar(seatOf(turn.n)));
+      $('turn-line').textContent = `Turn ${turn.n} of ${drawnIn(turns).length}: ${turn.author.name}`;
+      buildLedger();
+      $('replay').disabled = $('download').disabled = true;
+      await stage.play(turns, state().territories, turn.n);
+      if (!skipped) await sleep(still() ? 350 : 300);
+    }
+    stage.hurry(false);
+    game.busy = false;
   }
   (game.first?.audit ?? checkChain)(turns).then((problem) => { if (problem) showError(`This drawing’s record does not check out: ${problem}.`); });
 }
@@ -693,7 +724,9 @@ async function play(params) {
   }
   try {
     const { turns } = await api(`/api/game?id=${game.id}`);
-    await open(turns);
+    const watch = params.has('watch');
+    if (watch) history.replaceState(null, '', `/?g=${game.id}`); // a reload or a shared link opens it at once
+    await open(turns, watch);
   } catch (error) {
     if (!(fresh && error.status === 404)) {
       $('call').textContent = error.message;
