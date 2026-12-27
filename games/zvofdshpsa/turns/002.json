@@ -1,0 +1,48 @@
+{
+  "v": 5,
+  "game": "zvofdshpsa",
+  "mode": "auto",
+  "n": 2,
+  "prev": "5379e853aa052a8ba206cee0e179af754ef436c277fe36dfd60362aa741808f5",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "sparse",
+    "grain": 4,
+    "roll": 38
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 92,
+    "points": [
+      [500, 380],
+      [492, 413],
+      [480, 444],
+      [465, 474],
+      [446, 502],
+      [424, 527],
+      [399, 550],
+      [372, 570],
+      [343, 586],
+      [312, 599],
+      [279, 608],
+      [246, 613],
+      [213, 615],
+      [179, 612],
+      [146, 606],
+      [114, 596]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T20:00:18.121Z",
+  "call": "far",
+  "answered": true,
+  "hash": "2ec02a98abca20b7379387c0c70291eb4eca126cc5cc37f5c4e76c821bc36051"
+}
