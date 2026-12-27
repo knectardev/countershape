@@ -1,0 +1,47 @@
+{
+  "v": 7,
+  "game": "24eeyjd6hl",
+  "mode": "auto",
+  "n": 4,
+  "prev": "251a4ec1b912cfa02d41e55fc73adefb0c4376963511d29f66522c8d44c560eb",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 58
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 73,
+    "points": [
+      [292, 97],
+      [317, 72],
+      [298, 43],
+      [263, 47],
+      [237, 70],
+      [223, 102],
+      [222, 137],
+      [217, 172],
+      [237, 201],
+      [264, 223],
+      [261, 258],
+      [242, 287]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T21:09:45.668Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "2cb04b0bf3f72e4dc6664328570ba207a1ed77783df7c49c68958c078f36969c"
+}
