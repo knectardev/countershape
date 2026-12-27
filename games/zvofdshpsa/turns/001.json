@@ -1,0 +1,53 @@
+{
+  "v": 5,
+  "game": "zvofdshpsa",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "weave",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 40
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [854, 705],
+      [824, 716],
+      [794, 728],
+      [766, 745],
+      [738, 761],
+      [711, 778],
+      [684, 796],
+      [674, 826],
+      [675, 854],
+      [707, 855],
+      [739, 855],
+      [771, 855],
+      [804, 855],
+      [835, 852],
+      [854, 827],
+      [862, 796],
+      [862, 764],
+      [851, 734],
+      [837, 705],
+      [821, 677]
+    ]
+  },
+  "texture": null,
+  "background": "#f7f6f2",
+  "at": "2026-12-27T20:00:18.121Z",
+  "sig": "_gMQaKnaym5E50VnjBK3cFYGuGz9J5rDEADW59gicmgZeO6zZGkk7jpHU8fTPD8x3LbjfTk7qsODdOPL_NDFVw",
+  "call": null,
+  "answered": true,
+  "hash": "5379e853aa052a8ba206cee0e179af754ef436c277fe36dfd60362aa741808f5"
+}
