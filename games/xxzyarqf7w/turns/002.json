@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "xxzyarqf7w",
+  "mode": "duo",
+  "n": 2,
+  "prev": "6dcb26a4d463436064810497692dfb5ed4df7d705251402b0202791343e11d78",
+  "author": {
+    "kind": "player",
+    "name": "Yo",
+    "id": "1d4ed6ed4a",
+    "key": "BNLKmN5qchxNc6J7lPEbZTBglifOaauNkNe4O2G9o_i_W-qktK_qqShzvZbZt3VM7EO8gr6_ydAtiEAL9KNZK64"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 39
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 130,
+    "points": [
+      [
+        116,
+        203
+      ],
+      [
+        54,
+        97
+      ],
+      [
+        143,
+        89
+      ],
+      [
+        270,
+        57
+      ],
+      [
+        409,
+        42
+      ],
+      [
+        546,
+        7
+      ],
+      [
+        685,
+        28
+      ],
+      [
+        825,
+        54
+      ],
+      [
+        931,
+        126
+      ],
+      [
+        958,
+        267
+      ],
+      [
+        951,
+        408
+      ],
+      [
+        991,
+        541
+      ],
+      [
+        1000,
+        684
+      ],
+      [
+        922,
+        799
+      ],
+      [
+        842,
+        917
+      ],
+      [
+        712,
+        958
+      ],
+      [
+        573,
+        932
+      ],
+      [
+        433,
+        959
+      ],
+      [
+        290,
+        968
+      ],
+      [
+        151,
+        934
+      ],
+      [
+        41,
+        883
+      ],
+      [
+        3,
+        744
+      ],
+      [
+        38,
+        617
+      ]
+    ]
+  },
+  "at": "2026-12-27T01:56:51.629Z",
+  "sig": "NIDjIDbue1GEjUX4X-H3SAHJXVhx6PUko3nCKVdJY_0-AxFSV-iY-m_aGvp_s-KgOp4-NoapWJcLJ6Vahhsc3w",
+  "call": "empty",
+  "answered": false,
+  "hash": "913cda2fb2111550d04ca2641eb81f3ea1131dd9ab135cfa8040076ea91e5542"
+}
