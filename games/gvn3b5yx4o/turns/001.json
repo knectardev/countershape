@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "gvn3b5yx4o",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "candy",
+  "fill": {
+    "tissue": "cells",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 2
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 124,
+    "points": [
+      [
+        861,
+        86
+      ],
+      [
+        502,
+        63
+      ],
+      [
+        143,
+        40
+      ],
+      [
+        167,
+        208
+      ],
+      [
+        526,
+        222
+      ],
+      [
+        885,
+        212
+      ],
+      [
+        778,
+        402
+      ],
+      [
+        423,
+        354
+      ],
+      [
+        67,
+        349
+      ],
+      [
+        263,
+        507
+      ],
+      [
+        623,
+        513
+      ],
+      [
+        946,
+        580
+      ],
+      [
+        628,
+        637
+      ],
+      [
+        274,
+        583
+      ],
+      [
+        113,
+        683
+      ],
+      [
+        471,
+        720
+      ],
+      [
+        830,
+        745
+      ],
+      [
+        789,
+        887
+      ],
+      [
+        432,
+        854
+      ],
+      [
+        78,
+        803
+      ],
+      [
+        272,
+        939
+      ],
+      [
+        627,
+        985
+      ],
+      [
+        974,
+        965
+      ]
+    ]
+  },
+  "at": "2026-12-27T02:51:05.593Z",
+  "sig": "PgKTkhjgA5K1a38WRzPH7UUpHRk2oeZAtjfOROjwCgjZCn6u7scVUiF-nJWL5hfK3m8WlU9mriSDHYFKVw6cjA",
+  "call": null,
+  "answered": true,
+  "hash": "6cd3a4a311599e6b4539d161c7ff25550a6f418984edd1e339fcc9c8ced9b8b2"
+}
