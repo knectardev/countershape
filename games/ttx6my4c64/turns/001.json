@@ -1,0 +1,45 @@
+{
+  "v": 5,
+  "game": "ttx6my4c64",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot test",
+    "id": "480657d516",
+    "key": "BMtQK57g4Kfsgwa30w7kuuxKcqMUzBb5quWT_f7GHAvpTgTu8t2UD4JjmRwvKoVoUQ8eGZCs2GD8dnZ5RiX2tOE"
+  },
+  "box": "blocks",
+  "fill": {
+    "tissue": "weave",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 90
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [220, 250],
+      [239, 276],
+      [258, 302],
+      [277, 328],
+      [296, 354],
+      [315, 380],
+      [328, 407],
+      [318, 437],
+      [309, 468],
+      [299, 499],
+      [290, 529],
+      [280, 560]
+    ]
+  },
+  "texture": null,
+  "background": "#fde85c",
+  "at": "2026-12-27T15:16:13.025Z",
+  "sig": "MmQPah7GjX-SnMs7qxjbAUihzGLi1lV4w1kPCFXcGvb2wjE5mRrUSZznv8K0LdGualJy8VBS_ZR3FvehZzQU2Q",
+  "call": null,
+  "answered": true,
+  "hash": "dadd344197a6ccfb4d0880f6f563f3b6ee788bece41fbe8aff63690f7c9c4acd"
+}
