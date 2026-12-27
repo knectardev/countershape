@@ -25,7 +25,7 @@
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
       <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a fill and a color. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
       <label for="name">Your name, shown on every turn you draw</label>
       <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
       <p class="error" id="name-error" role="alert"></p>
@@ -63,7 +63,11 @@
         <div id="reach"></div>
       </fieldset>
       <fieldset><legend>2. Your line’s fill</legend>
-        <div id="tissues" class="tiles"></div>
+        <div id="fills">
+          <div id="hand" class="tiles"></div>
+          <p id="hand-note" class="fine"></p>
+          <div id="tissues" class="tiles"></div>
+        </div>
         <div id="grain"></div>
       </fieldset>
       <fieldset><legend>3. Color</legend>
@@ -87,6 +91,22 @@
   <p id="end-text"></p>
   <p class="error" id="end-error" role="alert"></p>
   <div class="pair"><button type="button" id="end-no">Keep drawing</button><button type="button" class="primary" id="end-yes">Finish drawing</button></div>
+</dialog>
+<dialog id="maker" aria-labelledby="maker-title">
+  <div class="maker-head"><h2 id="maker-title">Draw a texture</h2><p>Draw lines, close a loop to make a colored shape, or tap for a dot. The pen sets how thick the next one is. Your sketch is a seed: it spreads through the shape, never twice the same.</p></div>
+  <svg id="pad" viewBox="0 0 200 200" tabindex="0" role="application" aria-label="Texture pad" aria-describedby="pad-keys"><g id="pad-art" stroke="#16161c" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+  <p id="pad-keys" class="sr">Arrow keys move the pen. Enter puts it down, and Enter again lifts it. Lift it without moving to leave a dot.</p>
+  <div class="maker-side">
+    <div class="maker-tools">
+      <div id="maker-pens" class="choice" role="group" aria-label="Pen">
+        <button type="button" aria-pressed="false">Fine</button><button type="button" aria-pressed="true">Medium</button><button type="button" aria-pressed="false">Bold</button>
+      </div>
+      <div class="choice"><button type="button" id="maker-undo">Undo</button><button type="button" id="maker-clear">Clear</button></div>
+      <p id="maker-note" class="error" role="status"></p>
+    </div>
+    <figure><img id="maker-preview" alt="Your texture filling a shape" width="200" height="200"><figcaption>As a fill</figcaption></figure>
+  </div>
+  <div class="maker-end"><button type="button" id="maker-cancel">Not now</button><button type="button" id="maker-use" class="primary">Use this texture</button></div>
 </dialog>
 <noscript><p class="fine">Countershape needs JavaScript to draw.</p></noscript>
 </body>

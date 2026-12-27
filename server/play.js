@@ -1,6 +1,6 @@
 import { autoTurn, playerTurn } from '../lib/ledger.js';
 import { renderDrawing } from '../lib/drawing.js';
-import { GAME_ID, RuleError, TURNS, VERSION, describe, finished, growAll } from '../lib/rules.js';
+import { GAME_ID, PLAYABLE, RuleError, TURNS, VERSION, describe, finished, growAll } from '../lib/rules.js';
 import { ConflictError, githubStore } from './github.js';
 import { localStore } from './local.js';
 
@@ -17,6 +17,9 @@ export function getStore() {
   return (store = githubStore({ repo: GAME_REPO, privateKey: Buffer.from(GAME_DEPLOY_KEY, 'base64').toString() }));
 }
 
+// Number lists stay on one line: small files are the only ones the hosted app reads back.
+const file = (turn) => `${JSON.stringify(turn, null, 2).replace(/\[\s+(-?\d[-\d,\s]*?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, ' ')}]`)}\n`;
+
 export function commitFor(turns, state) {
   const turn = turns.at(-1);
   const { game, n, author } = turn;
@@ -27,7 +30,7 @@ export function commitFor(turns, state) {
       `Game: ${game}`, turn.end ? 'Turn: finished' : `Turn: ${n} of ${TURNS}`, `Turn-Author: ${author.name}`, `Player-Id: ${author.id}`, `Turn-Hash: ${turn.hash}`, '',
     ].join('\n'),
     files: {
-      [`games/${game}/turns/${String(n).padStart(3, '0')}.json`]: `${JSON.stringify(turn, null, 2)}\n`,
+      [`games/${game}/turns/${String(n).padStart(3, '0')}.json`]: file(turn),
       [`games/${game}/drawing.svg`]: renderDrawing(turns, 'c', state),
     },
   };
@@ -40,8 +43,8 @@ const planTurn = (input) => async (games) => {
   const pushesToday = Object.values(games).flat().filter((t) => t.author.kind === 'player' && now - Date.parse(t.at) < DAY).length;
   if (pushesToday >= DAILY_LIMIT) throw Object.assign(new RuleError('Today’s turns are used up. Every turn republishes the site, and the host allows a fixed number a day. Try again tomorrow.'), { status: 429 });
 
-  if (before[0] && before[0].v !== VERSION) throw new RuleError('This drawing was started under earlier rules. You can look at it, but it takes no new turns.');
-  if (input.v !== VERSION) throw new RuleError('The game has changed since this page was opened. Reload it to keep drawing.');
+  if (before[0] && before[0].v < PLAYABLE) throw new RuleError('This drawing was started under earlier rules. You can look at it, but it takes no new turns.');
+  if (input.v !== (before[0]?.v ?? VERSION)) throw new RuleError('The game has changed since this page was opened. Reload it to keep drawing.');
   let state = growAll(before);
   const mine = [...before, await playerTurn(input, before, at, state)];
   state = growAll(mine, state);

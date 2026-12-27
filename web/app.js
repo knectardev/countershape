@@ -3,8 +3,11 @@ import { renderDrawing } from './lib/drawing.js';
 import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
-import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, cleanName, describe, drawnIn, finished, groundFor, groundOf, growAll, growTurn, place as placeLine, seatOf } from './lib/rules.js';
+import { CALLS, LIMITS, PLAYABLE, TURNS, VERSION, answers, callFor, callText, cleanName, describe, drawnIn, finished, groundFor, groundOf, growAll, growTurn, place as placeLine, seatOf } from './lib/rules.js';
+import { renderTerritory, sheet } from './lib/render.js';
+import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
+import { bindMaker, openMaker } from './maker.js';
 import { frame, makeStage, sleep, still } from './stage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,7 +73,7 @@ async function home() {
   $('thumbs').replaceChildren(...games.map(({ game, v, turns, done, names: [a, b] }) => {
     const who = b ? `${a} and ${b}` : a;
     const link = el('a', { href: `/?g=${game}` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
-    link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : done ? `Finished, ${count(turns)}` : v < VERSION ? `${turns} turns, earlier rules` : `${turns} of ${TURNS} turns` }));
+    link.append(el('strong', { textContent: who }), el('span', { textContent: turns === TURNS ? 'Finished' : done ? `Finished, ${count(turns)}` : v < PLAYABLE ? `${turns} turns, earlier rules` : `${turns} of ${TURNS} turns` }));
     return el('li', {}, link);
   }));
   if (!games.length) $('thumbs').replaceWith(el('p', { textContent: 'No drawings yet. The first turn you draw will appear here.' }));
@@ -100,7 +103,7 @@ async function hero(turns) {
 // ---------- game ----------
 const game = {
   id: null, mode: 'auto', turns: [], states: [growAll([])], me: null, guest: null, busy: false, commits: new Map(), repo: null, first: null,
-  box: 'poster', fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, points: null, grown: null,
+  box: 'poster', fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, points: null, grown: null, texture: null, sketch: [],
 };
 let stage;
 const state = () => game.states.at(-1);
@@ -112,8 +115,9 @@ const setTurns = (turns) => {
 };
 const last = () => game.turns.at(-1);
 
-// Drawings from earlier editions can be looked at but take no new turns.
-const older = () => game.turns[0]?.v < VERSION;
+// Drawings from the first editions can be looked at but take no new turns.
+const older = () => game.turns[0]?.v < PLAYABLE;
+const edition = () => game.turns[0]?.v ?? VERSION; // a drawing keeps the rules it was started under
 
 // Decides who draws next, and whether that person is at this device.
 function whoseTurn() {
@@ -161,9 +165,9 @@ function line() {
 }
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
-function tiles(box, set, get, choose) {
-  box.replaceChildren(...Object.entries(set).map(([key, { label }]) => {
-    const button = pressable([el('img', { src: `/icons/${key}.svg`, alt: '', width: 56, height: 56 }), el('span', { textContent: label })], key === get(), () => { choose(key); pressOnly(box, button); redraw(); });
+function tiles(box, set, get, choose, group = box) {
+  box.replaceChildren(...Object.entries(set).map(([key, { label, src, title = '' }]) => {
+    const button = pressable([el('img', { src: src ?? `/icons/${key}.svg`, alt: '', width: 56, height: 56 }), el('span', { textContent: label })], key === get(), () => { choose(key); pressOnly(group, button); redraw(); }, { title });
     return button;
   }));
 }
@@ -173,6 +177,67 @@ function slider(box, label, key, [min, max], from) {
   box.replaceChildren(el('label', { className: 'slide' }, el('span', { textContent: label }), input));
 }
 
+// ---------- textures drawn by hand ----------
+// A texture that has not been played yet waits in this browser. Playing it gives it to both players.
+const drafts = {
+  at: (slot) => `texture:${game.id}:${slot}`,
+  get: (slot) => { try { return JSON.parse(localStorage.getItem(drafts.at(slot))); } catch { return null; } },
+  set: (slot, texture) => (texture ? localStorage.setItem(drafts.at(slot), JSON.stringify(texture)) : localStorage.removeItem(drafts.at(slot))),
+};
+const mineId = () => textureId(game.turns.length + 1);
+let blob;
+// A texture filling a shape: the line being drawn when there is one, or a plain swell.
+function swatch(texture, { grain, rule, roll } = { grain: 3, rule: 'neighbors', roll: 0 }, box = 'ink', own = null) {
+  blob ??= growTurn({ body: null }, { habit: 'swell', reach: 130, points: [[400, 400], [600, 600]] }, 1, 'sample');
+  const t = { ...(own ?? blob) }, art = renderTerritory(t, { box, scope: 'w', texture, fill: texture ? { tissue: 'drawn', grain, rule, roll } : null, bare: true, opener: null, filler: null });
+  const [a, b, c, d] = t.box, size = own ? Math.max(c - a, d - b) + 24 : 190, view = own ? [(a + c - size) / 2, (b + d - size) / 2] : [405, 405];
+  return `data:image/svg+xml,${encodeURIComponent(sheet(box, art).replace(/viewBox="[^"]*"/, `viewBox="${view.map(Math.round).join(' ')} ${Math.round(size)} ${Math.round(size)}"`))}`;
+}
+
+function buildFills() {
+  const get = () => game.fill.tissue, open = edition() > 3;
+  tiles($('tissues'), TISSUES, get, (key) => { game.fill.tissue = key; }, $('fills'));
+  $('hand').hidden = !open;
+  if (!open) {
+    $('hand-note').textContent = 'This drawing began before hand-drawn textures. Start a new drawing to make your own.';
+    return;
+  }
+  const shared = Object.entries(texturesIn(game.turns)).map(([key, texture]) => {
+    const n = textureTurn(key), by = `Drawn by ${game.turns[n - 1].author.name} in turn ${n}`;
+    return [key, { label: `Turn ${n}`, src: swatch(texture), title: by }];
+  });
+  const set = Object.fromEntries([...(game.texture ? [[mineId(), { label: 'Yours', src: swatch(game.texture), title: 'Your new texture' }]] : []), ...shared]);
+  tiles($('hand'), set, get, (key) => { game.fill.tissue = key; game.fill.roll = 0; }, $('fills')); // starts with one large sketch at the heart
+  const pencil = el('button', { type: 'button', className: Object.keys(set).length ? '' : 'wide' }, el('img', { src: '/pencil.svg', alt: '', width: 56, height: 56 }), el('span', { textContent: game.texture ? 'Edit yours' : Object.keys(set).length ? 'Draw one' : 'Draw your own texture' }));
+  pencil.addEventListener('click', makeTexture);
+  $('hand').prepend(pencil);
+  $('hand-note').textContent = game.texture ? 'Play yours in a turn and both players can use it from then on.' : shared.length ? 'Drawn in this game. Both players can use them.' : 'Once played, both players can use it.';
+}
+
+function addShuffle() {
+  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
+  shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
+  $('tissues').append(shuffle);
+}
+
+function makeTexture() {
+  if (game.busy) return;
+  const box = game.turns[0]?.box ?? game.box, { slot } = whoseTurn().player, own = game.points && !$('submit').disabled ? game.grown?.t : null;
+  openMaker({
+    start: game.sketch, box: BOXES[box],
+    show: (strokes) => swatch(strokes.length ? { grown: 1, strokes } : null, { ...game.fill, roll: 0 }, box, own),
+    keep: (strokes) => { game.sketch = strokes; },
+    onUse: (strokes) => {
+      game.texture = { grown: 1, strokes };
+      drafts.set(slot, game.texture);
+      Object.assign(game.fill, { tissue: mineId(), roll: 0 });
+      buildFills();
+      addShuffle();
+      redraw();
+    },
+  });
+}
+
 // Everything here changes the line being drawn now, in the order it matters: pattern, fill, color.
 function buildControls() {
   tiles($('habits'), HABITS, () => game.habit, (key) => { game.habit = key; });
@@ -180,10 +245,12 @@ function buildControls() {
 
   // Start from any fill, so a new line is alive at once.
   game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
-  tiles($('tissues'), TISSUES, () => game.fill.tissue, (key) => { game.fill.tissue = key; });
-  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
-  shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
-  $('tissues').append(shuffle);
+  const { slot } = whoseTurn().player;
+  const draft = drafts.get(slot);
+  game.texture = draft && { ...draft, grown: 1 };
+  game.sketch = draft?.strokes ?? [];
+  buildFills();
+  addShuffle();
   slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
 
   const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
@@ -205,8 +272,8 @@ function buildControls() {
 function draftTurn(who) {
   const n = game.turns.length + 1;
   return {
-    v: VERSION, game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
-    box: n === 1 ? game.box : null, fill: { ...game.fill }, line: line(),
+    v: edition(), game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
+    box: n === 1 ? game.box : null, fill: { ...game.fill }, line: line(), ...(edition() > 3 ? { texture: game.fill.tissue === textureId(n) ? game.texture : null } : {}),
   };
 }
 
@@ -237,7 +304,7 @@ function drawDraft() {
     over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = turn.line ? (turn.line.over ? 'This starts a new layer on top.' : '') : layered() ? 'The page is full. Draw anywhere for a new layer.' : !body ? 'Press and drag to draw a line' : 'Draw out into the white, or on top of the drawing';
+  $('hint').textContent = turn.line ? (turn.line.over ? 'This starts a new layer on top.' : '') : layered() ? 'The page is full. Draw anywhere for a new layer.' : !body ? 'Draw a line here' : 'Draw into blank space, or on top of the drawing';
   $('submit').disabled = !turn.line;
   const met = turn.line && call && answers(call, turn.line, ground());
   $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
@@ -507,6 +574,7 @@ async function submit(event) {
   showError('');
   const turn = draftTurn(who), { n } = turn;
   if (!turn.line) return;
+  drawDraft(); // show exactly what is being sent, even when a change came in the same frame
   game.busy = $('end').disabled = true;
   game.optimistic = n;
   $('overlay').innerHTML = '';
@@ -515,6 +583,7 @@ async function submit(event) {
   try {
     turn.sig = await sign(who.player.keys, turn);
     const { turns, commits } = await api('/api/turn', turn);
+    if (turn.texture) drafts.set(who.player.slot, null);
     commits.forEach((sha, i) => game.commits.set(n + i, sha));
     history.replaceState(null, '', `/?g=${game.id}`);
     trackPublish(commits.at(-1), turns.length);
@@ -633,6 +702,7 @@ async function play(params) {
     }
   }
   bindCanvas();
+  bindMaker();
   $('controls').addEventListener('submit', submit);
   $('end').addEventListener('click', askEnd);
   $('end-yes').addEventListener('click', endDrawing);

@@ -6,8 +6,8 @@ A call-and-response drawing game in which the picture grows. You draw a line, gi
 
 A turn is one whole territory. Every choice in it changes the line you just drew, never the other player's.
 
-- **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach open paper. A stair climbs over whatever is under it; the others grow around it.
-- **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze.
+- **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach blank space. A stair climbs over whatever is under it; the others grow around it.
+- **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze. Or draw a fill texture by hand (below).
 - **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers.
 - **Repeating:** you can use any pattern and fill, including the ones from the turn just before yours. Auto never repeats those, to keep its answers varied.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
@@ -17,6 +17,17 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 Twelve turns make twelve territories. "Finish drawing" ends it sooner. Either player who has drawn can use it, also while waiting for the other. That is a signed record of its own, and nothing can be added after it.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
+
+## Textures drawn by hand
+
+"Draw your own texture" opens a small square to draw in, by finger, pen, mouse or arrow keys. A line stays a line, a loop that closes becomes a shape that takes color, and a tap makes a dot. The pen (fine, medium or bold) sets the thickness of lines and outlines, and the size of dots. The sketch is a seed, not a tile: it is planted at the heart of the territory and spreads from there, bent, turned and resized each time. The space left over ripples inward from every stroke and from the rim until the ripples meet. A preview shows it as a fill.
+
+- **Sharing:** playing a turn with your texture adds it to the fills of that drawing, for both players. It is named after the turn that drew it. Until then it waits in your browser.
+- **Copies:** an exact copy of a texture already in the drawing is refused. Pick it from the fills instead.
+- **Auto** never draws a texture, but it often borrows the players' ones.
+- **Shuffle** changes how the sketch spreads: a colony (one large, then smaller wherever there is room), sprouts (its loose ends grow smaller sketches), a sunflower, or an echo (few and large, the rest ripples). "Finer" changes the scale, and the color rule colors shapes, dots and ripples.
+
+The strokes are saved in the turn that first uses them, so they are signed and replayed with it. `lib/texture.js` holds the limits and `lib/seedling.js` grows them.
 
 ## Who drew what
 
@@ -30,7 +41,7 @@ Every turn is its own git commit, with the player as the commit author.
 
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
-Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. Drawings from earlier editions stay viewable but take no new turns.
+Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.
 
 ## How a turn is published
 

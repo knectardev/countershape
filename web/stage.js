@@ -10,7 +10,7 @@ export const frame = () => new Promise((r) => requestAnimationFrame(() => setTim
 
 export function makeStage(parent, scope) {
   const shown = new Map();
-  const signature = ([first], opener, filler) => JSON.stringify([first.box, opener.line, opener.prev, opener.author?.id, opener.author?.name, filler?.fill, filler?.author?.id, filler?.author?.name]);
+  const signature = ([first], opener, filler) => JSON.stringify([first.box, opener.line, opener.prev, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name]);
 
   function show(turns, territories) {
     const list = stack(territories), keep = new Set(list.map((t) => t.n));

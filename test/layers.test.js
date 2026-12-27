@@ -10,26 +10,25 @@ import { FILL, LINE, move, player } from './helpers.js';
 const zigzag = [60, 220, 380, 540, 700, 860, 960].flatMap((y, i) => (i % 2 ? [[960, y], [500, y], [40, y]] : [[40, y], [500, y], [960, y]]));
 const FLOOD = { habit: 'swell', reach: 130, points: zigzag };
 const BUD = { habit: 'swell', reach: 60, points: [[500, 500], [540, 520]] };
-const OTHER = { ...FILL, tissue: 'maze' }, CRAG = { ...BUD, habit: 'crag' };
 const play = async (...args) => { const { status, body } = await takeTurn(await move(...args)); assert.equal(status, 200, body.error); return body.turns; };
 
 test('two players keep going on a page that one line filled', async () => {
   const [ana, bo] = await Promise.all(['Ana', 'Bo'].map(player)), g = 'llllllllll';
   let turns = await play(ana, g, 'duo', [], { line: FLOOD });
-  const refuse = async (who, line, reason) => assert.match((await takeTurn(await move(who, g, 'duo', turns, { fill: who === bo ? OTHER : FILL, line }))).body.error, reason);
+  const refuse = async (who, line, reason) => assert.match((await takeTurn(await move(who, g, 'duo', turns, { fill: FILL, line }))).body.error, reason);
   assert.equal(groundFor(growAll(turns)).body, null, 'the page is full');
   assert.ok(['curl', 'straight', 'bud', 'far', 'edge'].includes(callFor(turns, groundFor(growAll(turns)))), 'the call can be answered without a drawing to start from');
-  await refuse(bo, CRAG, /too little open paper/);
+  await refuse(bo, BUD, /too little blank space/);
 
-  turns = await play(bo, g, 'duo', turns, { fill: OTHER, line: { ...CRAG, over: 1 } });
-  assert.match(describe(turns[1]), /^started a new layer with a crag and filled it with/);
+  turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, over: 1 } });
+  assert.match(describe(turns[1]), /^started a new layer with a swelling and filled it with/);
   await refuse(ana, { ...BUD, points: [[500, 500], [500, 300]], over: 1 }, /room to grow/); // the new layer has all the room in the world
   await refuse(ana, { ...BUD, points: [[60, 60], [90, 90]] }, /Start your line on the newest layer/);
 
   turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...LINE, points: [[500, 500], [500, 300]] } });
-  turns = await play(bo, g, 'duo', turns, { fill: OTHER, line: { ...BUD, habit: 'stair', points: [[500, 500], [500, 800]] } });
+  turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, habit: 'stair', points: [[500, 500], [500, 800]] } });
   turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...FLOOD, points: [[500, 500], ...zigzag] } });
-  turns = await play(bo, g, 'duo', turns, { fill: OTHER, line: { ...CRAG, over: 1 } }); // and a third layer
+  turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, over: 1 } }); // and a third layer
   const { territories } = growAll(turns);
   assert.deepEqual(territories.map((t) => t.layer), [0, 1, 1, 1, 1, 2]);
   assert.deepEqual(stack(territories).map((t) => t.n), [1, 5, 3, 2, 4, 6], 'later layers lie on top');
