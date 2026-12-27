@@ -1,0 +1,38 @@
+{
+  "v": 4,
+  "game": "cx65itumpe",
+  "mode": "auto",
+  "n": 6,
+  "prev": "8462ede162878fc9a8a3ea735b906f1765a435d55aa9109a01118a6e514fcdbc",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 97
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 99,
+    "points": [
+      [180, 125],
+      [155, 105],
+      [129, 86],
+      [104, 67],
+      [78, 47],
+      [53, 28],
+      [27, 8],
+      [2, 0]
+    ]
+  },
+  "texture": null,
+  "at": "2026-12-27T08:47:59.319Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "f280e031c48728a00d57ab75278a0609b4e33e14e73e0e43b3a07172006f99c5"
+}
