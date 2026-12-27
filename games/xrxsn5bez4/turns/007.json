@@ -1,0 +1,60 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 7,
+  "prev": "7998e18f99366548f25ea22e943c7e6a7f1098112969bbafb2abbe11b29eb421",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "geodes",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 93
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [791, 1449],
+      [741, 1393],
+      [689, 1338],
+      [623, 1302],
+      [549, 1284],
+      [478, 1259],
+      [427, 1219],
+      [427, 1143],
+      [427, 1067],
+      [434, 1002],
+      [454, 952],
+      [521, 917],
+      [592, 891],
+      [668, 890],
+      [738, 913],
+      [800, 958],
+      [840, 1021],
+      [854, 1096],
+      [854, 1172],
+      [830, 1243],
+      [803, 1314],
+      [775, 1384],
+      [707, 1414]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T21:49:13.341Z",
+  "sig": "Rnk-u8BoCx4Hb253SCyJj_FtH_vLJluXluDfeIyCRMTcd7aCJPPBT9asRNxkDF23Ib4X6nNWxpwI7XhKsaVoqA",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "curl",
+  "answered": true,
+  "hash": "0473b1b4d8b092bc2c09c0f3d188f9ad7077e9220ce2ee1dd1905f4ae9d4d4b8"
+}
