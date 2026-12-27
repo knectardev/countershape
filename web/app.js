@@ -265,6 +265,7 @@ function bindCanvas() {
     $('overlay').innerHTML = `<path class="spine" d="${d}" stroke="var(--pen)" stroke-width="${game.reach * 1.5}" opacity=".16"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
   };
   svg.addEventListener('pointerdown', (e) => {
+    showAll();
     if (!canDraw() || e.button || stroke) return;
     stroke = [point(e)];
     pointer = e.pointerId;
@@ -307,8 +308,16 @@ function bindCanvas() {
       if (dist(p, q) > 0) game.points = [...game.points, q];
     } else return;
     e.preventDefault();
+    showAll();
     redraw();
   });
+}
+
+// Ends any "only this hand" or "only this turn" view, so nothing on the canvas stays faded.
+function showAll() {
+  pressOnly($('hands'), null);
+  $('ledger').querySelectorAll('[aria-expanded=true]').forEach((b) => { b.setAttribute('aria-expanded', false); b.nextElementSibling.hidden = true; });
+  $('layers').classList.remove('focus');
 }
 
 function buildLedger() {
@@ -324,8 +333,9 @@ function buildLedger() {
   };
   const say = game.first?.describe ?? describe;
   const pressed = $('hands').querySelector('[aria-pressed=true]')?.value;
-  $('hands').replaceChildren(...[0, 1].filter((seat) => drawnIn(game.turns)[seat]).map((seat) => {
+  $('hands').replaceChildren(...(drawnIn(game.turns).length > 1 ? [0, 1] : []).map((seat) => {
     const button = pressable(`Only ${game.turns[seat].author.name}`, String(seat) === pressed, () => {
+      if (game.busy) return;
       const on = button.getAttribute('aria-pressed') !== 'true';
       pressOnly($('hands'), on ? button : null);
       focus(pinned());
@@ -351,10 +361,11 @@ function buildLedger() {
     const set = (state) => { button.setAttribute('aria-expanded', state); details.hidden = !state; };
     set(String(turn.n) === open);
     button.addEventListener('click', () => {
+      // A second tap meant for Play can land here while a turn is saved or grows.
+      if (game.busy) return;
       const next = button.getAttribute('aria-expanded') !== 'true';
-      $('ledger').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-expanded', false); b.nextElementSibling.hidden = true; });
+      showAll();
       set(next);
-      pressOnly($('hands'), null);
       focus(pinned());
     });
     button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') focus(only(turn.n)); });
@@ -448,6 +459,7 @@ async function receive(turns) {
   const fresh = turns.slice(game.turns.length);
   if (!fresh.length) return;
   game.busy = true;
+  showAll();
   $('overlay').innerHTML = $('hint').textContent = '';
   $('controls').hidden = $('end').disabled = true;
   $('wait').hidden = false;
@@ -558,7 +570,7 @@ async function replay() {
   if (game.busy) return;
   game.busy = true;
   $('replay').disabled = true;
-  $('layers').classList.remove('focus');
+  showAll();
   $('overlay').innerHTML = '';
   if (game.first) {
     const parts = [...$('layers').children];
