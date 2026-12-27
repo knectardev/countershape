@@ -1,0 +1,60 @@
+{
+  "v": 7,
+  "game": "24eeyjd6hl",
+  "mode": "auto",
+  "n": 7,
+  "prev": "60510dd45d36cf826acdf72ab6350cbbd9f080fa926b929784ddba196378a46c",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 21
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 95,
+    "points": [
+      [719, 85],
+      [806, 85],
+      [857, 159],
+      [883, 243],
+      [883, 333],
+      [893, 422],
+      [906, 511],
+      [906, 601],
+      [902, 691],
+      [897, 781],
+      [893, 871],
+      [892, 961],
+      [891, 1051],
+      [915, 1137],
+      [919, 1227],
+      [919, 1317],
+      [915, 1407],
+      [894, 1494],
+      [875, 1582],
+      [827, 1646],
+      [746, 1683],
+      [658, 1696],
+      [584, 1729]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T21:10:33.371Z",
+  "sig": "LKbRBszprs_ru0MH9QSHk6WyPlJX33hZsY0gHEeyKfMq4S9hUwhqeBs5-m_2G47-iOFA0tFh13B-41iOIQbzFQ",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "bud",
+  "answered": false,
+  "hash": "2152f582c17ed2c7f45139c6a86558d0027951230b17818398c104980dd6cecd"
+}
