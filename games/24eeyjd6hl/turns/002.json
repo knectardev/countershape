@@ -1,0 +1,47 @@
+{
+  "v": 7,
+  "game": "24eeyjd6hl",
+  "mode": "auto",
+  "n": 2,
+  "prev": "5d033a52b48b97633e4ca285e6586f7795a052148eaec92783f5841e782d75d8",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "neighbors",
+    "grain": 2,
+    "roll": 51
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 108,
+    "points": [
+      [720, 930],
+      [695, 952],
+      [674, 979],
+      [653, 1005],
+      [631, 1032],
+      [610, 1058],
+      [589, 1085],
+      [568, 1111],
+      [547, 1138],
+      [526, 1164],
+      [505, 1191],
+      [484, 1217]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T21:09:03.181Z",
+  "call": "empty",
+  "answered": true,
+  "hash": "e26ead05d5d4bab92308267b44a82ea59b5349bbfc84c0a0b0a5b4af0f29f3d9"
+}
