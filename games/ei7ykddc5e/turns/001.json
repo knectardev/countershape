@@ -1,0 +1,66 @@
+{
+  "v": 7,
+  "game": "ei7ykddc5e",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": "blocks",
+  "fill": {
+    "tissue": "thorns",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 6
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [610, 517],
+      [530, 537],
+      [454, 572],
+      [390, 623],
+      [340, 690],
+      [307, 766],
+      [291, 847],
+      [292, 930],
+      [319, 1008],
+      [368, 1074],
+      [422, 1138],
+      [499, 1164],
+      [582, 1169],
+      [663, 1158],
+      [711, 1094],
+      [727, 1013],
+      [737, 930],
+      [747, 848],
+      [747, 764],
+      [729, 685],
+      [689, 612],
+      [670, 531],
+      [609, 514]
+    ]
+  },
+  "texture": null,
+  "background": "#151515",
+  "at": "2026-12-27T21:00:21.937Z",
+  "sig": "y95PYSEwnftRvO84VBp1meUu9AWU234vOcT1x5ct0RpZYwNXeVs2m2cqj57bYqSRwvJI_biA649opAGBmCWF8w",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 1768,
+  "call": null,
+  "answered": true,
+  "hash": "37a9a51eaac6e463e80cb60ea1ab0b4761bcb06d282cc09a56201153f10dd6a1"
+}
