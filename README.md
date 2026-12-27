@@ -12,7 +12,7 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 - **Resting:** the pattern and the fill used in the turn just before yours rest, so you cannot answer in kind.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 
-- **A full page:** when no blank patch is left that is large enough to aim at, the next line starts a new layer on top. It can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
+- **A crowded page:** no line is turned away. A line that runs mostly over the drawing, or has too little room to grow from it, starts a new layer on top. When no blank patch is left that is large enough to aim at, every line does, and it can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
 
 Twelve turns make twelve territories.
 

@@ -3,7 +3,7 @@ import { renderDrawing } from './lib/drawing.js';
 import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
-import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, groundFor, groundOf, growAll, growTurn, resting, seatOf } from './lib/rules.js';
+import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, cleanName, describe, groundFor, groundOf, growAll, growTurn, place as placeLine, resting, seatOf } from './lib/rules.js';
 import { TISSUES } from './lib/tissue.js';
 import { frame, makeStage, sleep, still } from './stage.js';
 
@@ -143,7 +143,14 @@ const pressOnly = (box, button) => box.querySelectorAll('[aria-pressed]').forEac
 
 
 // ---------- your turn ----------
-const line = () => (game.points ? { habit: game.habit, reach: game.reach, ...(layered() ? { over: 1 } : {}), points: game.points } : null);
+// The line as it will be saved. The rules find its place: out of the drawing, or on a new layer where there is no room.
+function line() {
+  if (!game.points) return null;
+  const drawn = { habit: game.habit, reach: game.reach, points: game.points }, n = game.turns.length + 1, prev = last()?.hash ?? '';
+  const key = JSON.stringify([n, prev, drawn]);
+  if (game.grown?.key !== key) { const { line, grown } = placeLine(drawn, state(), n, prev); game.grown = { key, line, t: grown }; }
+  return game.grown.line;
+}
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 function tiles(box, set, rests, get, choose) {
@@ -214,13 +221,7 @@ function drawDraft() {
   if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; $('hint').textContent = ''; return; }
 
   const turn = draftTurn(who), call = callFor(game.turns, ground());
-  let problem = '', grown = null;
-  if (turn.line) {
-    const key = JSON.stringify([turn.n, turn.prev, turn.line]);
-    if (game.grown?.key !== key) game.grown = { key, t: growTurn(ground(), turn.line, turn.n, turn.prev) };
-    grown = game.grown.t;
-    problem = checkLine(ground(), grown, turn.line) ?? '';
-  }
+  const grown = turn.line && game.grown.t;
   stage.show([...game.turns, turn], grown ? [...territories, grown] : territories);
   let over = '';
   const guide = call && CALLS[call].guide?.(ground());
@@ -232,8 +233,8 @@ function drawDraft() {
     over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = problem || (turn.line ? '' : layered() ? 'The page is full. Draw anywhere to start a new layer on top.' : !body ? 'Press and drag to draw a line' : layer ? 'Draw a line out from the newest layer' : 'Drag from the drawing into open paper');
-  $('submit').disabled = Boolean(problem) || !turn.line;
+  $('hint').textContent = turn.line ? (turn.line.over ? 'This starts a new layer on top.' : '') : layered() ? 'The page is full. Draw anywhere to start a new layer on top.' : !body ? 'Press and drag to draw a line' : 'Draw out into the white, or on top of the drawing';
+  $('submit').disabled = !turn.line;
   const met = turn.line && call && answers(call, turn.line, ground());
   $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
   $('call-state').className = met ? 'met' : '';
