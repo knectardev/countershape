@@ -1,0 +1,28 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 9,
+  "prev": "5e95c5773fa55a2e08e7e3d24e60f7ae7c10a8129fda2370363230c4bd57bfc8",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": null,
+  "line": null,
+  "texture": null,
+  "background": null,
+  "end": 1,
+  "at": "2026-12-27T21:49:51.378Z",
+  "sig": "Epy49_MEcQV-zbZBsfhCIW5ofbnr6-t7jcIzW5Q5rFb7urdDXbPpI9OYgp0yEknB7E33sTDHhmCbouHY4o-cfA",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": null,
+  "answered": true,
+  "hash": "e4f836b0a39a10ae39362444725b64ef5ed5ad3f21abb33d35f1122ad8751cf4"
+}
