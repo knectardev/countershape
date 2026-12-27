@@ -1,0 +1,47 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 10,
+  "prev": "010d02cf099ea5d4912abd3d689ea4df66722f5f647f68ff28c9c415f9458cdb",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 88
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 105,
+    "points": [
+      [96, 458],
+      [99, 424],
+      [103, 389],
+      [107, 355],
+      [112, 321],
+      [118, 287],
+      [125, 253],
+      [132, 219],
+      [139, 185],
+      [148, 151],
+      [157, 118],
+      [166, 85]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T20:39:45.470Z",
+  "call": "origin",
+  "answered": false,
+  "hash": "471918e343374c874e1fea7fc991a0fb69e56d498c600b0d8ddbfdf21cefb313"
+}
