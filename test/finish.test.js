@@ -7,7 +7,7 @@ import { commitFor, takeTurn } from '../server/play.js';
 import { FILL, LINE, move, player } from './helpers.js';
 
 const end = async (who, game, mode, turns, change = {}) => {
-  const turn = { v: VERSION, game, mode, n: turns.length + 1, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key }, box: null, fill: null, line: null, end: 1, ...change };
+  const turn = { v: VERSION, game, mode, n: turns.length + 1, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key }, box: null, fill: null, line: null, house: null, more: null, page: null, seat: turns.find((t) => t.author.key === who.key)?.seat ?? 0, end: 1, ...change };
   return { ...turn, sig: await sign(who.keys, turn) };
 };
 const play = async (input) => { const { status, body } = await takeTurn(input); assert.equal(status, 200, body.error); return body; };

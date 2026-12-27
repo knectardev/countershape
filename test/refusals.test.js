@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { autoMove } from '../lib/auto.js';
 import { auditGame } from '../lib/ledger.js';
-import { cleanName, growAll } from '../lib/rules.js';
+import { cleanName, growAll, touches } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
 import { FILL, LINE, move, player } from './helpers.js';
 
@@ -11,9 +10,12 @@ test('stale, simultaneous, detached and malformed turns are refused', async () =
   const first = await move(ana, g, 'auto', []);
   const both = await Promise.all([takeTurn(first), takeTurn(first)]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
-  const { turns } = both.find((r) => r.status === 200).body, good = autoMove(turns, growAll(turns));
+  const { turns } = both.find((r) => r.status === 200).body;
   const refuse = async (change, reason) => assert.match((await takeTurn(await move(ana, g, 'auto', turns, change))).body.error, reason);
-  await refuse({ line: { ...good.line, points: [[2, 2], [40, 40]] } }, /Start your line on the drawing/);
+  // Auto's reply is random and now and then reaches a corner, so this takes one that is still empty.
+  const { body } = growAll(turns), corner = [[[2, 2], [40, 40]], [[998, 2], [960, 40]], [[998, 998], [960, 960]], [[2, 998], [40, 960]]].find((points) => !touches(body, { points }));
+  await refuse({ line: { ...LINE, points: corner } }, /has to be an island/);
+  await refuse({ line: { ...LINE, apart: 1 } }, /cannot be an island/);
   await refuse({ line: null }, /Draw a line/);
   await refuse({ fill: null }, /Pick a fill/);
   const line = (change) => ({ line: { ...LINE, ...change } });

@@ -1,6 +1,6 @@
 import { autoTurn, playerTurn } from '../lib/ledger.js';
 import { renderDrawing } from '../lib/drawing.js';
-import { GAME_ID, PLAYABLE, RuleError, TURNS, VERSION, describe, finished, growAll } from '../lib/rules.js';
+import { GAME_ID, PLAYABLE, RuleError, VERSION, describe, drawnIn, finished, growAll, houseOf } from '../lib/rules.js';
 import { ConflictError, githubStore } from './github.js';
 import { localStore } from './local.js';
 
@@ -22,12 +22,12 @@ const file = (turn) => `${JSON.stringify(turn, null, 2).replace(/\[\s+(-?\d[-\d,
 
 export function commitFor(turns, state) {
   const turn = turns.at(-1);
-  const { game, n, author } = turn;
+  const { game, n, author } = turn, { end } = houseOf(turns), drawn = drawnIn(turns).length, over = finished(turns);
   return {
     author: { name: author.name, email: `${author.id}@players.countershape.invalid` },
     message: [
-      turn.end ? `Finished by ${author.name} after ${n - 1} ${n === 2 ? 'turn' : 'turns'}` : `Turn ${n} by ${author.name}: ${describe(turn)}`, '',
-      `Game: ${game}`, turn.end ? 'Turn: finished' : `Turn: ${n} of ${TURNS}`, `Turn-Author: ${author.name}`, `Player-Id: ${author.id}`, `Turn-Hash: ${turn.hash}`, '',
+      turn.end && !over ? `${author.name} asks to finish` : turn.end ? `Finished by ${author.name} after ${drawn} ${drawn === 1 ? 'turn' : 'turns'}` : `Turn ${n} by ${author.name}: ${describe(turn)}`, '',
+      `Game: ${game}`, turn.end && over ? 'Turn: finished' : end ? `Turn: ${n} of ${end}` : `Turn: ${n}`, `Turn-Author: ${author.name}`, `Player-Id: ${author.id}`, `Turn-Hash: ${turn.hash}`, '',
     ].join('\n'),
     files: {
       [`games/${game}/turns/${String(n).padStart(3, '0')}.json`]: file(turn),
@@ -37,6 +37,7 @@ export function commitFor(turns, state) {
 }
 
 const planTurn = (input) => async (games) => {
+  if (input?.mode === 'here') throw new RuleError('This drawing stays on the device it was made on.');
   const now = Date.now(), at = new Date(now).toISOString();
   const before = Object.hasOwn(games, input?.game) ? games[input.game] : [];
   if (input?.n !== before.length + 1) throw new ConflictError('The drawing moved on. Here is the latest version.');

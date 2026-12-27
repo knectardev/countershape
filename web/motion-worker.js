@@ -1,6 +1,6 @@
 // Prepares a drawing for motion and works out its moments, one after another, away from the page.
 import { renderDrawing } from './lib/drawing.js';
-import { Flow, V } from './lib/flow.js';
+import { Flow } from './lib/flow.js';
 import { growAll } from './lib/rules.js';
 import { heavyLines, makeScene } from './lib/scene.js';
 
@@ -9,8 +9,8 @@ function work() {
   busy = false;
   if (!flow || made >= want || made >= last || flow.tired) return;
   flow.step(0.1); made++;
-  const frame = new Uint16Array(V * V * 2);
-  for (let k = 0; k < V * V; k++) { frame[k * 2] = flow.x[k] * 65535 + 0.5; frame[k * 2 + 1] = flow.y[k] * 65535 + 0.5; }
+  const frame = new Uint16Array(flow.x.length * 2);
+  for (let k = 0; k < flow.x.length; k++) { frame[k * 2] = flow.x[k] * 65535 + 0.5; frame[k * 2 + 1] = (flow.y[k] / flow.T) * 65535 + 0.5; }
   postMessage({ run, frame, end: flow.tired || made >= last }, [frame.buffer]);
   next();
 }

@@ -23,7 +23,7 @@ test('two players keep going on a page that one line filled', async () => {
   turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, over: 1 } });
   assert.match(describe(turns[1]), /^started a new layer with a swelling and filled it with/);
   await refuse(ana, { ...BUD, points: [[500, 500], [500, 300]], over: 1 }, /room to grow/); // the new layer has all the room in the world
-  await refuse(ana, { ...BUD, points: [[60, 60], [90, 90]] }, /Start your line on the newest layer/);
+  await refuse(ana, { ...BUD, points: [[60, 60], [90, 90]] }, /has to be an island/);
 
   turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...LINE, points: [[500, 500], [500, 300]] } });
   turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, habit: 'stair', points: [[500, 500], [500, 800]] } });

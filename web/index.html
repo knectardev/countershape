@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Countershape</title>
-<meta name="description" content="A call-and-response drawing game. You draw a line, it grows, and the next player fills it.">
+<meta name="description" content="A drawing game for two or more. You draw a line, it grows into a shape, and the next player adds to it.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -15,7 +15,7 @@
 <script type="module" src="/app.js"></script>
 </head>
 <body>
-<header class="bar">
+<header class="bar" id="bar" hidden>
   <a class="mark" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg>Countershape</a>
   <nav><a href="/#gallery">Gallery</a><a id="repo" hidden>Turn history</a></nav>
 </header>
@@ -24,80 +24,96 @@
   <section class="intro">
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
-      <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
-      <label for="name">Your name, shown on every turn you draw</label>
-      <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
-      <p class="error" id="name-error" role="alert"></p>
-      <div class="pair">
-        <button class="primary" name="mode" value="auto">Play Auto</button>
-        <button name="mode" value="duo">Play a person</button>
+      <h1>Grow a drawing together.</h1>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next one joins yours or stands apart as an island, and every shape carries the name of whoever made it.</p>
+      <div><p class="rule-name" id="with-label">Play with</p>
+        <div id="with" class="choice" role="group" aria-labelledby="with-label"><button type="button" value="auto">Auto</button><button type="button" value="here">On this screen</button><button type="button" value="duo">By link</button></div>
       </div>
-      <p class="fine">Names and drawings are public.</p>
+      <div class="person"><label for="name" id="name-label">Your name</label>
+        <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required></div>
+      <div id="people-step" hidden><div id="people"></div><button type="button" id="more-people" class="quiet">Add a player</button></div>
+      <p class="error" id="name-error" role="alert"></p>
+      <details id="house"><summary><b>House rules</b><span id="house-line"></span></summary><div id="rows"></div></details>
+      <button class="primary">Start drawing</button>
+      <p class="fine" id="where"></p>
     </form>
   </section>
-  <section id="gallery" aria-labelledby="gallery-title">
+  <section id="mine" class="gallery" aria-labelledby="mine-title" hidden>
+    <h2 id="mine-title">On this device</h2>
+    <ul id="mine-thumbs" class="thumbs"></ul>
+  </section>
+  <section id="gallery" class="gallery" aria-labelledby="gallery-title">
     <h2 id="gallery-title">Gallery</h2>
     <ul id="thumbs" class="thumbs"></ul>
   </section>
 </main>
 
 <main id="game" hidden>
-  <div class="call" aria-live="polite">
-    <div class="turn-row"><p id="turn-line"></p><button type="button" id="end" hidden>Finish drawing</button></div>
-    <h1 id="call">Opening the drawing.</h1>
-    <p id="call-state"></p>
+  <div class="board" id="board"><div class="sheet" id="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
+    <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
+    <g id="layers"></g><g id="overlay"></g>
+  </svg></div></div>
+  <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it, then removes it.</p>
+  <div class="top chrome">
+    <div class="now"><button type="button" id="chip" class="glass" aria-label="Show what to draw"><i></i><span id="turn-line"></span></button><div id="who" role="group" aria-label="Who is drawing" hidden></div></div>
+    <div id="say" class="glass" aria-live="polite"><h1 id="call">Opening the drawing.</h1><p id="call-state"></p><p id="asked"></p></div>
   </div>
-  <div class="board" id="board">
-    <div class="sheet" id="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
-      <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
-      <g id="layers"></g><g id="overlay"></g>
-    </svg></div>
-    <p id="hint" class="hint"></p>
-    <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Arrow keys grow the line. Backspace shortens it.</p>
+  <div class="tools chrome">
+    <button type="button" id="undo" class="round" aria-label="Undo the last line" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" id="wipe" class="round" aria-label="Clear the lines of this turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></svg></button>
+    <button type="button" id="motion-close" class="round" aria-label="Stop the motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-  <div class="panel">
-    <form id="controls" hidden>
-      <fieldset><legend>1. Your line’s pattern</legend>
-        <div id="habits" class="tiles six"></div>
-        <div id="reach"></div>
-      </fieldset>
-      <fieldset><legend>2. Your line’s fill</legend>
-        <div id="fills">
-          <div id="hand" class="tiles"></div>
+  <div class="low">
+    <p id="hint" class="glass" role="status"></p>
+    <p id="error" role="alert"></p>
+    <div id="wait" class="card" hidden></div>
+    <div class="dock chrome">
+      <button type="button" id="menu" class="round" aria-controls="drawer" aria-expanded="false" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
+      <div class="go"><button type="submit" form="controls" class="primary" id="submit" hidden>Play</button><button type="button" class="primary" id="act" hidden></button></div>
+    </div>
+    <aside id="drawer" aria-label="Options" hidden>
+      <div id="tabs" class="tabs"><button type="button" value="pattern">Pattern</button><button type="button" value="fill">Fill</button><button type="button" value="color">Color</button><button type="button" value="more">More</button><button type="button" id="fold" aria-label="Close options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
+      <form id="controls" hidden>
+        <fieldset class="pattern"><legend class="sr">Your line’s pattern</legend>
+          <div id="habits" class="tiles six"></div>
+          <div id="reach"></div>
+        </fieldset>
+        <fieldset class="fill"><legend class="sr">Your line’s fill</legend>
+          <div id="fills"><div id="hand" class="tiles"></div><div id="tissues" class="tiles"></div></div>
           <p id="hand-note" class="fine"></p>
-          <div id="tissues" class="tiles"></div>
+          <div id="grain"></div>
+        </fieldset>
+        <fieldset class="color"><legend class="sr">Color</legend>
+          <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
+          <p id="rule-hint" class="fine"></p>
+          <div id="box-step"><p id="box-label" class="sr">Markers for the whole drawing</p><div id="boxes" role="group" aria-labelledby="box-label"></div>
+          <p id="ground-label" class="sr">Background</p><div id="grounds" role="group" aria-labelledby="ground-label"></div></div>
+        </fieldset>
+      </form>
+      <section class="more">
+        <div id="after"></div>
+        <div class="deeds"><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="invite" hidden>Invite</button><button type="button" id="replay">Replay</button><button type="button" id="animate">Animate</button><button type="button" id="download">Save SVG</button><button type="button" id="full" hidden>Full screen</button></div>
+        <h2 id="score-title">Who drew what</h2>
+        <div id="hands" class="hands"></div>
+        <ol id="ledger" aria-labelledby="score-title"></ol>
+        <p id="publish" class="fine" role="status"></p>
+        <p><a href="/">All drawings</a></p>
+      </section>
+      <form id="motion" hidden>
+        <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
+        <div id="motion-modes" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button></div>
+        <p id="motion-about" class="fine"></p>
+        <div id="matter">
+          <label class="check"><input type="checkbox" id="memory">Shapes remember</label>
+          <label class="slide"><span>Viscosity</span><input type="range" id="thick" min="0" max="1" step="0.01"></label>
+          <label class="slide"><span>Surface tension</span><input type="range" id="tension" min="0" max="1" step="0.01"></label>
         </div>
-        <div id="grain"></div>
-      </fieldset>
-      <fieldset><legend>3. Color</legend>
-        <div id="rules" class="choice" role="group" aria-label="Color rule"></div>
-        <p id="rule-hint" class="fine"></p>
-        <div id="box-step"><p id="box-label">Markers for the whole drawing</p><div id="boxes" class="boxes" role="group" aria-labelledby="box-label"></div></div>
-      </fieldset>
-      <button class="primary" id="submit">Play this turn</button>
-    </form>
-    <div id="wait" hidden></div>
-    <form id="motion" hidden>
-      <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
-      <div id="motion-modes" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button></div>
-      <p id="motion-about" class="fine"></p>
-      <div id="matter">
-        <label class="check"><input type="checkbox" id="memory">Shapes remember</label>
-        <label class="slide"><span>Viscosity</span><input type="range" id="thick" min="0" max="1" step="0.01"></label>
-        <label class="slide"><span>Surface tension</span><input type="range" id="tension" min="0" max="1" step="0.01"></label>
-      </div>
-      <label class="slide"><span>Push</span><input type="range" id="push" min="0" max="1" step="0.01"></label>
-      <label class="slide"><span>Speed</span><input type="range" id="speed" min="0" max="1" step="0.01" value="0.5"></label>
-      <button type="button" class="primary" id="motion-close">Back to the drawing</button>
-    </form>
-    <p class="error" id="error" role="alert"></p>
-    <p id="publish" class="publish" role="status"></p>
+        <label class="slide"><span>Push</span><input type="range" id="push" min="0" max="1" step="0.01"></label>
+        <label class="slide"><span>Speed</span><input type="range" id="speed" min="0" max="1" step="0.01" value="0.5"></label>
+        <p id="motion-now" class="fine"></p>
+      </form>
+    </aside>
   </div>
-  <section class="score" aria-labelledby="score-title">
-    <div class="score-head"><h2 id="score-title">Who drew what</h2><div id="hands" class="hands"></div><button id="replay" class="quiet">Replay</button><button id="animate" class="quiet">Animate</button><button id="download" class="quiet">Save SVG</button></div>
-    <ol id="ledger"></ol>
-  </section>
 </main>
 <dialog id="end-ask" class="ask" aria-labelledby="end-title">
   <h2 id="end-title">Finish this drawing now?</h2>

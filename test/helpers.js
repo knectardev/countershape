@@ -9,7 +9,7 @@ import { BOXES } from '../lib/color.js';
 import { SIZE } from '../lib/field.js';
 import { HABITS } from '../lib/habits.js';
 import { auditGame, createKeys, publicKey, sign } from '../lib/ledger.js';
-import { TURNS, VERSION, groundFor, growAll, resting } from '../lib/rules.js';
+import { CLASSIC, TURNS, VERSION, groundFor, growAll, nextSeat, resting } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
 
 process.env.LOCAL_STORE = await mkdtemp(join(tmpdir(), 'countershape-'));
@@ -22,7 +22,8 @@ export async function move(who, game, mode, turns, change = {}) {
   const n = turns.length + 1;
   const turn = {
     v: VERSION, game, mode, n, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key },
-    ...(n === 1 ? { box: 'poster', fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && !(change.line && change.fill) && autoMove(turns, groundFor(growAll(turns)))) }), ...change,
+    ...(n === 1 ? { box: 'poster', background: BOXES[change.box]?.paper ?? BOXES.poster.paper, fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && !(change.line && change.fill) && autoMove(turns, groundFor(growAll(turns)))) }),
+    ...((change.v ?? VERSION) > 5 ? { house: n === 1 ? CLASSIC : null, more: null, seat: nextSeat(turns) } : {}), ...((change.v ?? VERSION) > 6 ? { page: n === 1 ? SIZE : null } : {}), ...change,
   };
   return { ...turn, sig: await sign(who.keys, turn) };
 }

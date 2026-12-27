@@ -26,7 +26,7 @@ test('a full game against Auto finishes, audits clean, and every turn is one who
     if (i) assert.notEqual(t.line.habit, rests.habit);
   });
   const { message, files } = commitFor(turns), svg = files[`games/${g}/drawing.svg`];
-  assert.match(message, /^Turn 12 by Auto: grew an? .* and filled it with .*\n\nGame: aaaaaaaaaa\n/);
+  assert.match(message, /^Turn 12 by Auto: (grew|started an island with|started a new layer with) an? .* and filled it with .*\n\nGame: aaaaaaaaaa\n/);
   const territories = svg.split('<g data-territory="').slice(1);
   assert.equal(territories.length, TURNS);
   for (const part of territories) {

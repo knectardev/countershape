@@ -1,6 +1,7 @@
 // Sets a drawing in motion: its turns flow around each other, each keeping its area, then rewind exactly and take a new path.
 import { BOXES } from './lib/color.js';
-import { DEFAULTS, Q, V } from './lib/flow.js';
+import { DEFAULTS, Q, V, downFor } from './lib/flow.js';
+import { pageOf } from './lib/rules.js';
 import { makeView } from './motion-view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,19 +11,19 @@ const ABOUT = {
   gneiss: 'The frame drags the whole drawing, slowly. Shapes fold, stretch and smear like bands in rock.',
   swirl: 'Free currents stir the page and pay no attention to who drew what.',
 };
-const REST = new Uint16Array(V * V * 2);
-for (let k = 0; k < V * V; k++) { REST[k * 2] = ((k % V) / Q) * 65535 + 0.5; REST[k * 2 + 1] = (Math.floor(k / V) / Q) * 65535 + 0.5; }
+const restFor = (QY) => { const rest = new Uint16Array(V * (QY + 1) * 2); for (let k = 0; k < V * (QY + 1); k++) { rest[k * 2] = ((k % V) / Q) * 65535 + 0.5; rest[k * 2 + 1] = (Math.floor(k / V) / QY) * 65535 + 0.5; } return rest; };
 
 let mode = 'cell';
 const params = { ...DEFAULTS.cell };
 
 // Runs until `close` is called on the result. `say` shows a line of text, `onFail` hears about a device that cannot do this.
 export function setInMotion({ turns, sheet, say, onFail }) {
+  const height = pageOf(turns), { QY } = downFor(height), REST = restFor(QY);
   const canvas = Object.assign(document.createElement('canvas'), { className: 'motion', hidden: true });
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'The drawing in motion');
   sheet.append(canvas);
-  const at = new Float32Array(V * V * 2);
+  const at = new Float32Array(REST.length);
   let view = null, worker = null, art = null, first = null, closed = false, loop = 0;
   let run = 0, frames = [REST], ended = false, head = 0, rate = 0, way = 1, playing = true, hush = 0, hurry = false, then = 0, before = performance.now(), told = 0;
 
@@ -49,12 +50,12 @@ export function setInMotion({ turns, sheet, say, onFail }) {
   }
 
   async function prepare(ready) {
-    const big = Math.min(view.limit, innerWidth < 700 ? 2048 : 3072), pic = new Image();
-    pic.src = `data:image/svg+xml,${encodeURIComponent(ready.svg.replace('width="1000" height="1000"', `width="${big}" height="${big}"`))}`;
+    const high = Math.min(view.limit, Math.round(((innerWidth < 700 ? 2048 : 3072) * height) / 1000)), big = Math.round((high * 1000) / height), pic = new Image();
+    pic.src = `data:image/svg+xml,${encodeURIComponent(ready.svg.replace(`width="1000" height="${height}"`, `width="${big}" height="${high}"`))}`;
     await pic.decode();
     if (closed) return;
-    const flat = Object.assign(document.createElement('canvas'), { width: big, height: big });
-    flat.getContext('2d').drawImage(pic, 0, 0, big, big);
+    const flat = Object.assign(document.createElement('canvas'), { width: big, height: high });
+    flat.getContext('2d').drawImage(pic, 0, 0, big, high);
     view.load(flat, ready.segments, BOXES[turns[0].box].dark);
     flat.width = flat.height = 0;
     art = ready;
@@ -66,9 +67,9 @@ export function setInMotion({ turns, sheet, say, onFail }) {
   }
 
   function areas(mesh, unit) {
-    const out = new Float64Array(art.units), X = (u, v, o) => { const i = Math.min(Q - 1, Math.floor(u)), j = Math.min(Q - 1, Math.floor(v)), a = u - i, b = v - j, k = (j * V + i) * 2 + o; return ((mesh[k] * (1 - a) + mesh[k + 2] * a) * (1 - b) + (mesh[k + V * 2] * (1 - a) + mesh[k + V * 2 + 2] * a) * b) / unit; };
+    const out = new Float64Array(art.units), X = (u, v, o) => { const i = Math.min(Q - 1, Math.floor(u)), j = Math.min(QY - 1, Math.floor(v)), a = u - i, b = v - j, k = (j * V + i) * 2 + o; return ((mesh[k] * (1 - a) + mesh[k + 2] * a) * (1 - b) + (mesh[k + V * 2] * (1 - a) + mesh[k + V * 2 + 2] * a) * b) / unit; };
     for (const { unit: u, pts } of art.rims) {
-      const p = pts.map(([x, y]) => { const a = Math.min(Q, Math.max(0, x / 1000 * Q)), b = Math.min(Q, Math.max(0, y / 1000 * Q)); return [X(a, b, 0), X(a, b, 1)]; });
+      const p = pts.map(([x, y]) => { const a = Math.min(Q, Math.max(0, x / 1000 * Q)), b = Math.min(QY, Math.max(0, y / height * QY)); return [X(a, b, 0), X(a, b, 1)]; });
       let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1];
       out[u] += s / 2;
     }
@@ -121,7 +122,7 @@ export function setInMotion({ turns, sheet, say, onFail }) {
   label();
   say('Setting the drawing in motion.');
   try {
-    view = makeView(canvas);
+    view = makeView(canvas, height);
     if (!view) throw new Error('No WebGL 2');
     canvas.addEventListener('webglcontextlost', () => { if (!closed) { close(); onFail('The motion stopped because the device needed the memory. Press Animate to start it again.'); } });
     worker = new Worker('/motion-worker.js', { type: 'module' });

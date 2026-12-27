@@ -1,6 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { renderTerritory, sheet } from '../lib/render.js';
-import { drawnIn, finished, growTurn } from '../lib/rules.js';
+import { drawnIn, finished, growTurn, houseOf } from '../lib/rules.js';
 import { HABITS } from '../lib/habits.js';
 import { TISSUES } from '../lib/tissue.js';
 import { readGamesFolder } from '../server/local.js';
@@ -36,7 +36,7 @@ const shown = games.slice(0, 48);
 const shows = games.filter((g) => drawnIn(g).length >= 4).slice(0, 24); // the front page plays these in turn
 await Promise.all([
   ...shown.map((g) => cp(`${root}/games/${g[0].game}/drawing.svg`, `dist/drawings/${g[0].game}.svg`)),
-  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: drawnIn(g).length, done: finished(g), names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
+  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: drawnIn(g).length, of: houseOf(g).end, done: finished(g), names: [...new Set(drawnIn(g).map((t) => t.author.name))] })))),
   writeFile('dist/data/shows.json', JSON.stringify(shows.map((g) => g[0].game))),
   ...shows.map((g) => writeFile(`dist/data/shows/${g[0].game}.json`, JSON.stringify(drawnIn(g)))),
   writeFile('dist/data/build.json', JSON.stringify({

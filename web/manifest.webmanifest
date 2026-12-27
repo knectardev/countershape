@@ -1,7 +1,7 @@
 {
   "name": "Countershape",
   "short_name": "Countershape",
-  "description": "A call-and-response drawing game. You draw a line, it grows, and the next player fills it.",
+  "description": "A drawing game for two or more. You draw a line, it grows into a shape, and the next player adds to it.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
