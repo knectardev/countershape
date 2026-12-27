@@ -7,6 +7,7 @@ import { CALLS, CLASSIC, HOUSE, LIMITS, PLAYABLE, PLAYERS, VERSION, add, answere
 import { renderTerritory, sheet } from './lib/render.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
+import { aim, heartOf, pour, voidAt, voidsIn } from './lib/voids.js';
 import { bindMaker, openMaker } from './maker.js';
 import { frame, makeStage, sleep, still } from './stage.js';
 
@@ -68,7 +69,7 @@ async function api(path, body) {
   try {
     response = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch {
-    throw new Error('You appear to be offline. Your line is still here, so try again.');
+    throw new Error('You appear to be offline. Your turn is still here, so try again.');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error ?? 'The game did not answer. Try again.'), { status: response.status });
@@ -85,7 +86,7 @@ function readHouse(code, mode, players = 2) {
 const RULE_ROWS = [
   ['play', 'How you play', { turns: 'Players take turns.', open: 'Anyone draws whenever they like, also twice in a row.' }],
   ['calls', 'Prompts', { 1: 'Each turn suggests something to draw. You can ignore it.', 0: 'No suggestions. Draw what you like.' }],
-  ['strokes', 'Pen strokes a turn', { 1: 'One line, one shape.', 3: 'Every stroke grows its own shape, all in one pattern, fill and color.', 0: 'Every stroke grows its own shape, up to 12 a turn.' }],
+  ['strokes', 'Pen strokes a turn', { 1: 'One line, or one filled space.', 3: 'Lines and filled spaces, all in one texture and color.', 0: 'Lines and filled spaces, up to 12 a turn.' }],
   ['page', 'Page', { tall: 'Fills a phone screen from edge to edge.', square: 'The same on every screen, with room around it on a phone.' }],
   ['end', 'Ending', { 0: 'Anyone can ask to finish. It ends when everyone who has drawn agrees.' }],
 ];
@@ -228,7 +229,8 @@ const game = {
   house: CLASSIC, // the rules of a drawing that has no turns yet
   people: [], who: 0, // everyone at this screen, and who of them draws now in open play
   page: SIZE, tall: false, // the height of a page that has no turns yet, and whether it takes the shape of the screen
-  strokes: [], steps: [], drawing: false, // the lines of the turn under way, and the shapes they grow
+  tool: 'line', // or 'fill', which fills the empty space that is tapped
+  strokes: [], steps: [], drawing: false, // the lines and filled spaces of the turn under way, and the shapes they make
 };
 let stage;
 const state = () => game.states.at(-1);
@@ -337,7 +339,7 @@ function whisper(text) {
 }
 const chip = (name, n) => $('turn-line').replaceChildren(name, n ? el('small', { textContent: `${name ? '  ' : ''}${house().end ? `${nth(n)} of ${house().end}` : `turn ${nth(n)}`}` }) : '');
 const act = (label, run) => { $('act').hidden = !label; $('act').textContent = label ?? ''; $('act').onclick = run ?? null; };
-const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidden = true; };
+const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidden = $('tool').hidden = true; glow(); };
 
 const opened = () => !$('drawer').hidden;
 function drawer(on) {
@@ -351,9 +353,10 @@ let tab = 'pattern';
 function tabs(value) { // only those with something to do now
   const drawing = !$('controls').hidden, moving = $('game').classList.contains('moving');
   if (value) tab = value;
-  const now = moving ? 'motion' : drawing ? tab : 'more';
+  const flat = filling() && game.strokes.every((s) => s.void); // a filled space has no pattern of its own
+  const now = moving ? 'motion' : !drawing ? 'more' : flat && tab === 'pattern' ? 'fill' : tab;
   $('drawer').dataset.tab = now;
-  $('tabs').querySelectorAll('[value]').forEach((b) => { b.hidden = moving || (!drawing && b.value !== 'more'); b.setAttribute('aria-pressed', b.value === now); });
+  $('tabs').querySelectorAll('[value]').forEach((b) => { b.hidden = moving || (!drawing && b.value !== 'more') || (flat && b.value === 'pattern'); b.setAttribute('aria-pressed', b.value === now); });
   settle();
   showFill();
 }
@@ -402,19 +405,44 @@ const most = () => roomFor(game.turns, house()); // how many lines this turn may
 // and the lines before it, or on a new layer where there is no room.
 function steps() {
   const n = game.turns.length + 1, prev = last()?.hash ?? '';
+  const strokes = [], list = [];
   let before = state();
-  game.steps = game.strokes.map((points, i) => {
-    const drawn = { habit: game.habit, reach: game.reach, points }, key = JSON.stringify([n, prev, drawn]), was = game.steps[i];
-    const step = was?.key === key && was.before === before ? was : { key, before, ...placeLine(drawn, before, n, prev, edition(), i) };
-    if (i < game.strokes.length - 1) before = step.after ??= add(before, step.grown, step.line);
-    return step;
-  });
-  return game.steps;
+  for (const stroke of game.strokes) {
+    if (list.length) before = after(list.at(-1));
+    // A wider line can grow over a spot that was tapped, and another player's turn can take the space. Then it moves to the nearest one left, or goes.
+    const spot = stroke.void && aim(before, stroke.points[0], 80), i = list.length;
+    if (stroke.void && !spot) continue;
+    const drawn = { habit: game.habit, reach: game.reach, ...stroke, ...(spot ? { points: [spot] } : {}) }, key = JSON.stringify([n, prev, drawn]), was = game.steps[i];
+    list.push(was?.key === key && was.before === before ? was : { key, before, ...placeLine(drawn, before, n, prev, edition(), i) });
+    strokes.push(stroke);
+  }
+  game.strokes = strokes;
+  return (game.steps = list);
 }
+const after = (step) => (step.after ??= add(step.before, step.grown, step.line));
 // What the next line grows from. When the turn is full, it takes the place of the last one.
 function footing() {
   const step = steps().at(-1);
-  return groundFor(!step ? state() : game.strokes.length < most() ? (step.after ??= add(step.before, step.grown, step.line)) : step.before);
+  return groundFor(!step ? state() : game.strokes.length < most() ? after(step) : step.before);
+}
+// Filling is on when it is picked and there is something to fill, or a filled space to change.
+const fillable = () => voidsIn(footing()).length > 0 || Boolean(game.strokes.at(-1)?.void);
+const filling = () => game.tool === 'fill' && fillable();
+const asks = (n, call) => (n > 1 && !call ? '' : n === 1 && filling() ? (game.strokes.length ? 'Tap an empty space to fill it.' : 'Tap the page to fill all of it.') : callText(call, n, ground()));
+function setTool(tool) {
+  game.tool = tool;
+  drawDraft();
+  if (!game.turns.length && !game.strokes.length) speak(true); // the first prompt says what to do with it
+}
+// The switch between a line and a filled space, and the options that go with it.
+let toolNow = '';
+function showTool() {
+  const can = fillable(), now = [can && game.tool, can, game.strokes.every((s) => s.void)].join();
+  $('tool').hidden = false;
+  if (now === toolNow) return;
+  toolNow = now;
+  $('tool').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', b.value === (can ? game.tool : 'line')); if (b.value === 'fill') b.disabled = !can; });
+  tabs();
 }
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -583,19 +611,23 @@ function drawDraft() {
   $('canvas').classList.toggle('live', live);
   tint(game.turns.length ? groundColor(game.turns[0]) : background());
   $('chip').classList.remove('met');
+  glow();
   if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; whisper(''); hideTurn(); return; }
 
   const turn = draftTurn(who), call = callFor(game.turns, ground()), lines = steps().map((s) => s.line), now = lines.at(-1), room = most();
   stage.show([...game.turns, turn], [...territories, ...steps().map((s) => s.grown)]);
   let over = '';
-  const guide = call && CALLS[call].guide?.(ground());
+  showTool();
+  if (turn.n === 1 && $('call').textContent !== asks(1)) $('call').textContent = asks(1);
+  const taps = filling(), guide = call && (!taps || call === 'empty') && CALLS[call].guide?.(ground());
   // A white line under each mark keeps it visible on any background.
   if (guide) over += ['#fff" stroke-width="6', '#17203a" stroke-width="2.5'].map((stroke) => `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="${stroke}" stroke-dasharray="1 9" stroke-linecap="round"/>`).join('');
   // Lines now grow from the newest layer only, so its edge is marked until one is drawn.
-  if (layer && body && !now) over += edge();
-  for (const { points } of lines) {
-    const d = `M${curve(points).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
-    over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${points[0][0]}" cy="${points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
+  if (layer && body && !now && !taps) over += edge();
+  for (const { points, void: space } of lines) {
+    const d = space ? '' : `M${curve(points).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
+    if (d) over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/>`;
+    over += `<circle cx="${points[0][0]}" cy="${points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
   const isles = islands(edition()), onto = layer ? 'newest layer' : 'drawing';
@@ -603,12 +635,28 @@ function drawDraft() {
   $('submit').textContent = lines.length > 1 ? `Play ${lines.length}` : 'Play';
   $('wipe').hidden = lines.length < 2;
   const met = now && call && answered(call, lines, ground());
-  $('call-state').textContent = !call ? '' : met ? 'Your line answers this.' : now ? 'Not answered yet. You can still play it.' : '';
+  $('call-state').textContent = !call ? '' : met ? `Your ${now.void ? 'fill' : 'line'} answers this.` : now ? 'Not answered yet. You can still play it.' : '';
   $('chip').classList.toggle('met', Boolean(met));
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
-  if (now) whisper([met && 'This answers the prompt.', now.over ? 'This starts a new layer on top.' : now.apart ? 'This is an island.' : (body || lines.length > 1) && isles && `This joins the ${onto}.`, room > 1 && (lines.length < room ? (house().strokes ? `Line ${lines.length} of ${room}. Draw another, or play.` : 'Draw another line, or play.') : 'Draw again to replace this line.')].filter(Boolean).join(' '));
+  if (now) whisper([met && 'This answers the prompt.', now.void ? (turn.n === 1 && lines.length < 2 ? 'This fills the whole page.' : 'This fills the empty space.') : now.over ? 'This starts a new layer on top.' : now.apart ? 'This is an island.' : (body || lines.length > 1) && isles && `This joins the ${onto}.`, more(lines.length, room, taps)].filter(Boolean).join(' '));
+  else if (taps) whisper(turn.n > 1 ? 'Tap an empty space to fill it.' : '');
   else whisper(layered() ? 'The page is full. Draw anywhere for a new layer.' : body && turn.n < 5 ? (isles ? `Join the ${onto}, or stay clear for an island.` : 'Draw into blank space, or on top of the drawing.') : '');
   if (opened()) settle();
+}
+// What else this turn can hold.
+function more(used, room, taps) {
+  if (used < room) return taps && !voidsIn(footing()).length ? 'Nothing is left to fill. Play, or pick Line to draw on top.' : `${house().strokes ? `Stroke ${used} of ${room}. ` : ''}${taps ? 'Fill another space' : 'Draw another line'}, or play.`;
+  if (taps && !game.strokes.at(-1).void) return 'Tap an empty space to fill it instead.';
+  return room > 1 && (taps ? 'Tap another space to change this one.' : 'Draw again to replace this one.');
+}
+// Lights up the empty space that a tap at `point` would fill. Without a point it goes dark.
+let lit = null;
+function glow(point) {
+  const from = point && filling() && footing(), spot = from && aim(from, point), space = spot ? voidAt(from, spot) : null, was = game.strokes.at(-1);
+  const shown = space && !(was?.void && game.strokes.length >= most() && voidAt(from, game.steps.at(-1).line.points[0]) === space) ? space : null; // not one that is filled already
+  if (shown !== lit) $('glow').innerHTML = shown ? `<path d="${loops(pour(from, shown).map((v) => -v), 0, 30).map((l) => `M${l.map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join('')}"/>` : '';
+  lit = shown;
+  return spot;
 }
 
 const edge = () => { const s = state(); return (s.edge ??= ((d) => `<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="4" stroke-dasharray="14 10" d="${d}"/>`)(loops(s.body, 0, 400).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join(''))); };
@@ -626,11 +674,11 @@ function place(path) {
   return resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, LIMITS.points - 2)).map((p) => inside(p.map(Math.round)));
 }
 // One more line, or a new last line when the turn has all it may have.
-const addStroke = (points) => { game.strokes = [...game.strokes.slice(0, most() - 1), points]; };
+const addStroke = (stroke) => { game.strokes = [...game.strokes.slice(0, most() - 1), stroke]; };
 
 function bindCanvas() {
   const svg = $('canvas');
-  let stroke = null, pointer = null;
+  let stroke = null, pointer = null, tap = false; // a tap picks an empty space, and can slide to another one before it lets go
   const point = (e) => { const b = svg.getBoundingClientRect(); return inside([((e.clientX - b.left) / b.width) * SIZE, ((e.clientY - b.top) / b.height) * high()]); };
   const ghost = () => {
     const d = `M${stroke.map((p) => p.map(Math.round).join(' ')).join('L')}${stroke.length < 2 ? 'h.1' : ''}`;
@@ -645,27 +693,37 @@ function bindCanvas() {
     pointer = e.pointerId;
     svg.setPointerCapture(pointer);
     game.drawing = true;
+    if ((tap = filling())) return void glow(stroke[0]);
     $('game').classList.add('drawing');
     game.strokes = game.strokes.slice(0, most() - 1);
     drawDraft();
     ghost();
   });
   svg.addEventListener('pointermove', (e) => {
+    if (!stroke && e.pointerType === 'mouse' && canDraw() && filling()) return void glow(point(e));
     if (!stroke || e.pointerId !== pointer) return;
     const p = point(e);
+    if (tap) return void glow(p);
     if (dist(p, stroke.at(-1)) < 5) return;
     stroke.push(p);
     ghost();
   });
   const finish = (e) => {
     if (!stroke || e.pointerId !== pointer) return;
-    if (canDraw()) addStroke(place(stroke));
+    let missed = false;
+    if (canDraw() && !tap) addStroke({ points: place(stroke) });
+    else if (canDraw() && e.type === 'pointerup') {
+      const spot = glow(point(e));
+      if (spot) addStroke({ void: 1, points: [spot] }); else missed = true;
+    }
     stroke = null;
     game.drawing = false;
     $('game').classList.remove('drawing');
     drawDraft();
+    if (missed) whisper('That spot is filled. Tap an empty space.');
   };
   for (const type of ['pointerup', 'pointercancel']) svg.addEventListener(type, finish);
+  svg.addEventListener('pointerleave', () => { if (!stroke) glow(); });
 
   let spot = 0, begun = null; // the line Enter just put down, which another Enter moves elsewhere
   svg.addEventListener('keydown', (e) => {
@@ -677,16 +735,21 @@ function bindCanvas() {
       const p = around[Math.floor(((spot++ * 0.382) % 1) * around.length)].map(Math.round);
       return [p, inside([p[0], p[1] + 6])];
     };
-    const now = game.strokes.at(-1), others = game.strokes.slice(0, -1);
-    if (e.key === 'Enter' || e.key === ' ') {
-      if (now && now === begun) game.strokes = others;
-      addStroke(begun = start());
-    } else if (e.key === 'Backspace') game.strokes = now?.length > 2 ? [...others, now.slice(0, -1)] : others;
+    const last = game.strokes.at(-1), others = game.strokes.slice(0, -1), now = last?.void ? null : last?.points, enter = e.key === 'Enter' || e.key === ' ';
+    if (filling() && (enter || move)) {
+      const from = last?.void && (move || others.length + 1 >= most()) ? steps().at(-1) : null, list = voidsIn(from ? from.before : footing()); // another space for this fill, or one more
+      const next = from ? list.indexOf(voidAt(from.before, from.line.points[0])) + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) : 0, space = list.at(next % list.length);
+      if (space) game.strokes = [...(from ? others : game.strokes.slice(0, most() - 1)), { void: 1, points: [heartOf(from ? from.before : footing(), space)] }];
+    } else if (enter) {
+      if (last && last === begun) game.strokes = others;
+      addStroke(begun = { points: start() });
+    } else if (e.key === 'Backspace') game.strokes = now?.length > 2 ? [...others, { points: now.slice(0, -1) }] : others;
     else if (move) {
       const points = now ?? start();
       if (points.length >= LIMITS.points) return e.preventDefault();
       const p = points.at(-1), q = inside([p[0] + move[0], p[1] + move[1]]);
-      game.strokes = [...others, dist(p, q) > 0 ? [...points, q] : points];
+      const longer = { points: dist(p, q) > 0 ? [...points, q] : points };
+      if (now) game.strokes = [...others, longer]; else addStroke(longer);
     } else return;
     e.preventDefault();
     showAll();
@@ -826,7 +889,7 @@ function refresh(keep = false) {
   if (turn.state === 'done') chip(count(drawnIn(game.turns).length)); else if (['draw', 'wait'].includes(turn.state)) chip(here() && open ? '' : turn.name, n); else chip(turn.state === 'watch' ? '' : 'Second player', n);
   const call = drawing && callFor(game.turns, ground());
   $('call').textContent = {
-    draw: n === 1 || call ? callText(call, n, ground()) : open ? 'Draw whenever you like.' : `Your turn, ${turn.name}.`, wait: house().calls ? `Waiting for ${turn.name} to answer.` : `Waiting for ${turn.name} to draw.`,
+    draw: asks(n, call) || (open ? 'Draw whenever you like.' : `Your turn, ${turn.name}.`), wait: house().calls ? `Waiting for ${turn.name} to answer.` : `Waiting for ${turn.name} to draw.`,
     watch: `${nameAt(0)} and ${nameAt(1)} are drawing.`, invite: open ? 'Invite someone to draw with you.' : 'Invite someone to answer.',
     join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your ${open ? 'lines' : 'answer'}.`, done: !finished(game.turns) ? 'An unfinished drawing from earlier rules. Turns work differently now, so it stays as it was.' : game.first ? 'A drawing from the first edition of the game.' : 'The drawing is finished.',
   }[turn.state];
@@ -939,7 +1002,7 @@ async function submit(event) {
   $('overlay').innerHTML = '';
   $('submit').disabled = true;
   $('submit').textContent = 'Saving';
-  $('undo').hidden = $('wipe').hidden = true;
+  $('undo').hidden = $('wipe').hidden = $('tool').hidden = true;
   drawer(false);
   try {
     turn.sig = await sign(who.player.keys, turn);
@@ -1162,6 +1225,7 @@ async function play(params) {
     }
   }
   bindCanvas();
+  $('tool').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!game.busy) setTool(b.value); }));
   bindMaker();
   $('controls').addEventListener('submit', submit);
   $('undo').addEventListener('click', () => { if (game.busy) return; game.strokes = game.strokes.slice(0, -1); drawDraft(); });

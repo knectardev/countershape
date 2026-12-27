@@ -25,7 +25,7 @@
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
       <h1>Grow a drawing together.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a color and a fill, or draw a fill texture of your own. The next one joins yours or stands apart as an island, and every shape carries the name of whoever made it.</p>
+      <p>Draw a line and it swells into a territory, or tap an empty space to fill all of it. Pick a texture and colors, or draw a texture of your own. Then the next player adds to it, and every shape carries the name of whoever made it.</p>
       <div><p class="rule-name" id="with-label">Play with</p>
         <div id="with" class="choice" role="group" aria-labelledby="with-label"><button type="button" value="auto">Auto</button><button type="button" value="here">On this screen</button><button type="button" value="duo">By link</button></div>
       </div>
@@ -51,16 +51,16 @@
 <main id="game" hidden>
   <div class="board" id="board"><div class="sheet" id="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
     <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
-    <g id="layers"></g><g id="overlay"></g>
+    <g id="layers"></g><g id="glow"></g><g id="overlay"></g>
   </svg></div></div>
-  <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it, then removes it.</p>
+  <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Arrow keys grow the line. Backspace shortens it, then removes it. When Fill is chosen, Enter fills the largest empty space, arrow keys pick another one, and Backspace undoes it.</p>
   <div class="top chrome">
     <div class="now"><button type="button" id="chip" class="glass" aria-label="Show what to draw"><i></i><span id="turn-line"></span></button><div id="who" role="group" aria-label="Who is drawing" hidden></div></div>
     <div id="say" class="glass" aria-live="polite"><h1 id="call">Opening the drawing.</h1><p id="call-state"></p><p id="asked"></p></div>
   </div>
   <div class="tools chrome">
-    <button type="button" id="undo" class="round" aria-label="Undo the last line" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
-    <button type="button" id="wipe" class="round" aria-label="Clear the lines of this turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></svg></button>
+    <button type="button" id="undo" class="round" aria-label="Undo the last stroke" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" id="wipe" class="round" aria-label="Clear this turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></svg></button>
     <button type="button" id="motion-close" class="round" aria-label="Stop the motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="low">
@@ -68,17 +68,21 @@
     <p id="error" role="alert"></p>
     <div id="wait" class="card" hidden></div>
     <div class="dock chrome">
+      <div id="tool" class="glass" role="group" aria-label="Draw a line or fill an empty space" hidden>
+        <button type="button" value="line" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16.5c3-9 6.5-9 8.5-4s5.5 4.5 8.5-5"/></svg>Line</button>
+        <button type="button" value="fill" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3.5 2.8 2.8M3.9 13.4 11 6.3l7.2 7.2-6 6a1.6 1.6 0 0 1-2.3 0l-6-6"/><path class="wet" d="M4 13.5h14.2l-6 6a1.6 1.6 0 0 1-2.3 0z"/><path class="wet" d="M20.3 15.3c1.100 1.6 1.6 2.5 1.6 3.2a1.6 1.6 0 0 1-3.2 0c0-.7.5-1.6 1.6-3.2z"/></svg>Fill</button>
+      </div>
       <button type="button" id="menu" class="round" aria-controls="drawer" aria-expanded="false" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg></button>
       <div class="go"><button type="submit" form="controls" class="primary" id="submit" hidden>Play</button><button type="button" class="primary" id="act" hidden></button></div>
     </div>
     <aside id="drawer" aria-label="Options" hidden>
-      <div id="tabs" class="tabs"><button type="button" value="pattern">Pattern</button><button type="button" value="fill">Fill</button><button type="button" value="color">Color</button><button type="button" value="more">More</button><button type="button" id="fold" aria-label="Close options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
+      <div id="tabs" class="tabs"><button type="button" value="pattern">Pattern</button><button type="button" value="fill">Texture</button><button type="button" value="color">Color</button><button type="button" value="more">More</button><button type="button" id="fold" aria-label="Close options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
       <form id="controls" hidden>
         <fieldset class="pattern"><legend class="sr">Your line’s pattern</legend>
           <div id="habits" class="tiles six"></div>
           <div id="reach"></div>
         </fieldset>
-        <fieldset class="fill"><legend class="sr">Your line’s fill</legend>
+        <fieldset class="fill"><legend class="sr">Texture</legend>
           <div id="fills"><div id="hand" class="tiles"></div><div id="tissues" class="tiles"></div></div>
           <p id="hand-note" class="fine"></p>
           <div id="grain"></div>
