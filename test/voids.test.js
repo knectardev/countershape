@@ -1,7 +1,7 @@
 // A turn can fill an empty space instead of drawing a line. All of the space is taken, up to the shapes and the edges around it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderDrawing } from '../lib/drawing.js';
+import { renderDrawing, stack } from '../lib/drawing.js';
 import { DEFAULTS, Flow } from '../lib/flow.js';
 import { auditGame, checkChain } from '../lib/ledger.js';
 import { CLASSIC, add, answers, describe, growAll, growTurn, place, blank } from '../lib/rules.js';
@@ -17,14 +17,14 @@ const play = async (...args) => { const { status, body } = await takeTurn(await 
 const refuse = async (reason, ...args) => assert.match((await takeTurn(await move(...args))).body.error ?? 'accepted', reason);
 const build = (...lines) => lines.reduce((s, l, i) => { const p = place(l, s, i + 1, 'x'); return add(s, p.grown, p.line); }, blank(1000));
 
-test('a tap on an empty page fills all of it, and the next line starts a new layer', async () => {
+test('a tap on an empty page fills all of it, and the next line goes over it', async () => {
   const ana = await player('Ana'), bo = await player('Bo'), g = 'vaaaaaaaaa';
   let turns = await play(ana, g, 'duo', [], { line: hole(200, 300) });
   assert.match(describe(turns[0]), /^filled the page with /);
   assert.equal(voidsIn(growAll(turns)).length, 0);
   await refuse(/not empty/, bo, g, 'duo', turns, { fill: FILL, line: hole(500, 500) });
   turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...line([300, 300], [600, 600]), over: 1 } });
-  assert.equal(growAll(turns).layer, 1);
+  assert.deepEqual(stack(growAll(turns).territories).map((t) => t.n), [1, 2]);
   assert.deepEqual([await auditGame(turns), await checkChain(turns)], [null, null]);
 });
 

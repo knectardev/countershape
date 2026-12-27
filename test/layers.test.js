@@ -1,9 +1,9 @@
-// A full page is not the end: the next line starts a new layer on top, and the game always reaches its last turn.
+// A line goes under the drawing or over it, as the player says. A full page is not the end, because a line can always go over.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { stack } from '../lib/drawing.js';
 import { auditGame } from '../lib/ledger.js';
-import { TURNS, callFor, describe, groundFor, growAll, place } from '../lib/rules.js';
+import { LIMITS, TURNS, add, blank, callFor, describe, groundFor, growAll, place } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
 import { FILL, LINE, move, player } from './helpers.js';
 
@@ -21,22 +21,38 @@ test('two players keep going on a page that one line filled', async () => {
   await refuse(bo, BUD, /too little blank space/);
 
   turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, over: 1 } });
-  assert.match(describe(turns[1]), /^started a new layer with a swelling and filled it with/);
-  await refuse(ana, { ...BUD, points: [[500, 500], [500, 300]], over: 1 }, /room to grow/); // the new layer has all the room in the world
-  await refuse(ana, { ...BUD, points: [[60, 60], [90, 90]] }, /has to be an island/);
-
-  turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...LINE, points: [[500, 500], [500, 300]] } });
-  turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, habit: 'stair', points: [[500, 500], [500, 800]] } });
-  turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...FLOOD, points: [[500, 500], ...zigzag] } });
-  turns = await play(bo, g, 'duo', turns, { fill: FILL, line: { ...BUD, over: 1 } }); // and a third layer
+  assert.match(describe(turns[1]), /^drew a swelling on top and filled it with/);
+  await refuse(ana, { ...BUD, points: [[60, 60], [90, 90]] }, /too little blank space/); // all of the drawing counts, not only the shape on top
+  await refuse(ana, { ...BUD, over: 1, apart: 1 }, /not an island/);
+  turns = await play(ana, g, 'duo', turns, { fill: FILL, line: { ...LINE, points: [[500, 500], [500, 300]], over: 1 } });
   const { territories } = growAll(turns);
-  assert.deepEqual(territories.map((t) => t.layer), [0, 1, 1, 1, 1, 2]);
-  assert.deepEqual(stack(territories).map((t) => t.n), [1, 5, 3, 2, 4, 6], 'later layers lie on top');
+  assert.deepEqual(stack(territories).map((t) => t.n), [1, 2, 3], 'later shapes lie on top');
   assert.equal(await auditGame(turns), null);
-  assert.match(await auditGame([...turns.slice(0, 5), { ...turns[5], line: BUD }]), /turn 6/);
+  assert.match(await auditGame([...turns.slice(0, 2), { ...turns[2], line: BUD }]), /turn 3/);
 });
 
-test('Auto starts a new layer too, and the game reaches its last turn', async () => {
+test('under never covers the drawing, in any pattern, and over covers what it crosses', () => {
+  const first = place({ habit: 'swell', reach: 90, points: [[300, 300], [700, 300]] }, blank(), 1, 'a'), one = add(blank(), first.grown, first.line);
+  const across = { reach: 90, points: [[500, 100], [500, 500], [500, 800]] };
+  for (const habit of ['swell', 'tendril', 'crag', 'fan', 'lattice', 'stair']) {
+    const covers = (grown) => grown.phi.filter((v, k) => v < -4 && one.body[k] < -4).length;
+    const under = place({ ...across, habit }, one, 2, 'b'), over = place({ ...across, habit, over: 1 }, one, 2, 'b');
+    assert.equal(under.line.over, undefined);
+    assert.equal(covers(under.grown), 0, `${habit} stays under`);
+    assert.ok(covers(over.grown) > 100, `${habit} covers`);
+    let two = add(one, over.grown, over.line);
+    assert.deepEqual(stack(two.territories).map((t) => t.n), [1, 2]);
+    // The next line under the drawing keeps clear of both shapes and lies below them.
+    const third = place({ habit, reach: 90, points: [[200, 700], [800, 700]] }, two, 3, 'c');
+    assert.equal(third.grown.phi.filter((v, k) => v < -4 && two.body[k] < -4).length, 0);
+    two = add(two, third.grown, third.line);
+    assert.deepEqual(stack(two.territories).map((t) => t.n), [3, 1, 2]);
+    const isle = place({ habit, reach: 60, points: [[880, 880], [940, 940]] }, one, 2, 'd');
+    assert.equal(isle.line.apart, 1, 'a line that touches nothing is an island');
+  }
+});
+
+test('Auto goes over a full page too, and the game reaches its last turn', async () => {
   const ana = await player('Ana'), g = 'mmmmmmmmmm';
   let turns = await play(ana, g, 'auto', [], { line: FLOOD });
   assert.equal(turns[1].line.over, 1);
@@ -45,8 +61,8 @@ test('Auto starts a new layer too, and the game reaches its last turn', async ()
   assert.equal(await auditGame(turns), null);
 });
 
-test('a drawing cannot open with a layer on top of nothing', async () => {
-  assert.match((await takeTurn(await move(await player('Ana'), 'nnnnnnnnnn', 'duo', [], { line: { ...LINE, over: 1 } }))).body.error, /room to grow/);
+test('a drawing cannot open with a line on top of nothing', async () => {
+  assert.match((await takeTurn(await move(await player('Ana'), 'nnnnnnnnnn', 'duo', [], { line: { ...LINE, over: 1 } }))).body.error, /nothing to draw over/);
 });
 
 test('no line is turned away while the page still has blank corners', async () => {
@@ -58,14 +74,11 @@ test('no line is turned away while the page still has blank corners', async () =
   const over = [];
   for (let x = 100; x <= 900; x += 160) for (let y = 100; y <= 900; y += 160) for (const [dx, dy] of [[90, 0], [0, 90]]) {
     const { line, grown } = place({ ...plain, points: [[x, y], [x + dx, y + dy]] }, state, 2, prev);
-    assert.ok(grown.fresh > 5000, 'something new shows');
+    assert.ok(line.over || grown.fresh >= LIMITS.fresh, 'it goes over only where there is no room under');
     if (line.over) over.push(line);
   }
-  assert.ok(over.length > 3 && over.length < 72, `${over.length} of 72 lines start a new layer`);
-  const across = { ...plain, habit: 'fan', points: [[300, 300], [450, 330], [600, 420]] };
-  assert.equal(place(across, state, 2, prev).line.over, 1, 'a line across the drawing does not vanish behind it');
+  assert.ok(over.length > 3 && over.length < 72, `${over.length} of 72 lines go over`);
   assert.equal(place({ ...plain, points: [[800, 480], [800, 650], [780, 850]] }, state, 2, prev).line.over, undefined, 'a line into the white grows from the drawing');
   turns = await play(bo, g, 'duo', turns, { fill: { ...FILL, tissue: 'maze' }, line: over[0] });
-  assert.equal(growAll(turns).layer, 1);
   assert.equal(await auditGame(turns), null);
 });
