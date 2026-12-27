@@ -1,0 +1,43 @@
+{
+  "v": 4,
+  "game": "cx65itumpe",
+  "mode": "auto",
+  "n": 2,
+  "prev": "8e2c8f0d31a39d56f5ca9138a4a28b6b9d1991d2e926b705b2aad205aab3b152",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 19
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 87,
+    "points": [
+      [744, 662],
+      [726, 690],
+      [721, 722],
+      [731, 753],
+      [754, 777],
+      [784, 789],
+      [817, 786],
+      [845, 769],
+      [863, 742],
+      [868, 709],
+      [857, 678],
+      [835, 654],
+      [804, 643]
+    ]
+  },
+  "texture": null,
+  "at": "2026-12-27T08:46:46.621Z",
+  "call": "empty",
+  "answered": true,
+  "hash": "b11bf647db7e4de4f9e0150974cd3f216fff8400b41394bdf405229339ca5183"
+}
