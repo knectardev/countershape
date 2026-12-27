@@ -1,0 +1,66 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "maze",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 35
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 108,
+    "points": [
+      [666, 991],
+      [658, 944],
+      [658, 894],
+      [658, 845],
+      [658, 795],
+      [649, 747],
+      [617, 713],
+      [572, 694],
+      [523, 690],
+      [475, 697],
+      [439, 730],
+      [408, 769],
+      [383, 811],
+      [369, 858],
+      [359, 907],
+      [365, 954],
+      [395, 994],
+      [436, 1018],
+      [479, 1041],
+      [528, 1047],
+      [574, 1033],
+      [617, 1008],
+      [660, 986]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-27T20:37:34.166Z",
+  "sig": "XQOi7oSfPNsuD8Va9rzWkoMj6t5cyX2_1cmzESZ7k8RkB6vEQDvco3od9aJFpX2hxnSpoRUyBQcmPj0mIQgRgg",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 1768,
+  "call": null,
+  "answered": true,
+  "hash": "1fc3207b489a98a0a95b0d9ca76cb8c150d029b8c9f17bcfdecf187a71c9fea1"
+}
