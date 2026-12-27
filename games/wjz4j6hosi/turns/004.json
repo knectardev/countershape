@@ -1,0 +1,48 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 4,
+  "prev": "f18252498ec60c8f87f5492f1fad2d32bf56b6e9391e05143a63d68a189ec41f",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 77
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 97,
+    "points": [
+      [279, 732],
+      [246, 735],
+      [213, 733],
+      [181, 727],
+      [150, 716],
+      [121, 700],
+      [95, 680],
+      [72, 657],
+      [52, 631],
+      [37, 601],
+      [26, 570],
+      [19, 538],
+      [18, 505]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T20:38:18.865Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "7b8b642a7b5160d85b858dec007eb7a81821584931b2461ff13d13241efa78eb"
+}
