@@ -345,6 +345,7 @@ function drawer(on) {
   $('game').classList.toggle('open', on);
   $('menu').setAttribute('aria-expanded', on);
   settle();
+  showFill();
 }
 let tab = 'pattern';
 function tabs(value) { // only those with something to do now
@@ -354,6 +355,7 @@ function tabs(value) { // only those with something to do now
   $('drawer').dataset.tab = now;
   $('tabs').querySelectorAll('[value]').forEach((b) => { b.hidden = moving || (!drawing && b.value !== 'more'); b.setAttribute('aria-pressed', b.value === now); });
   settle();
+  showFill();
 }
 // An open drawer never hides what it changes: the page moves until the newest shape is in the free part, or shrinks to fit there.
 function settle() {
@@ -445,6 +447,25 @@ function swatch(texture, { grain, rule, roll } = { grain: 3, rule: 'neighbors', 
   return `data:image/svg+xml,${encodeURIComponent(sheet(box, art).replace(/viewBox="[^"]*"/, `viewBox="${view.map(Math.round).join(' ')} ${Math.round(size)} ${Math.round(size)}"`))}`;
 }
 
+// The fills scroll in a box of their own: sideways on a phone, down on a wide screen. A soft edge says that there are more.
+function fadeFills() {
+  const box = $('fills'), down = box.scrollHeight - box.clientHeight > 2;
+  const [at, size, all] = down ? [box.scrollTop, box.clientHeight, box.scrollHeight] : [box.scrollLeft, box.clientWidth, box.scrollWidth];
+  box.classList.toggle('before', at > 4);
+  box.classList.toggle('beyond', at + size < all - 4);
+}
+// Brings the picked fill into view without moving anything else.
+function showFill() {
+  const box = $('fills'), picked = box.querySelector('[aria-pressed=true]');
+  if (!picked || !box.clientWidth) return;
+  const a = box.getBoundingClientRect(), b = picked.getBoundingClientRect();
+  if (b.left < a.left || b.right > a.right) box.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+  if (b.top < a.top || b.bottom > a.bottom) box.scrollTop += b.top - a.top - (a.height - b.height) / 2;
+  fadeFills();
+}
+$('fills').addEventListener('scroll', fadeFills, { passive: true });
+new ResizeObserver(fadeFills).observe($('fills'));
+
 function buildFills() {
   const get = () => game.fill.tissue, open = edition() > 3;
   tiles($('tissues'), TISSUES, get, (key) => { game.fill.tissue = key; }, $('fills'));
@@ -469,6 +490,7 @@ function addShuffle() {
   const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
   shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
   $('tissues').append(shuffle);
+  showFill();
 }
 
 function makeTexture() {

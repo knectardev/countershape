@@ -2,6 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { renderTerritory, sheet } from '../lib/render.js';
 import { drawnIn, finished, growTurn, houseOf } from '../lib/rules.js';
 import { HABITS } from '../lib/habits.js';
+import { sketchbook } from '../lib/sketchbook.js';
 import { TISSUES } from '../lib/tissue.js';
 import { readGamesFolder } from '../server/local.js';
 
@@ -28,7 +29,7 @@ const icon = (name, line, fill, [x, y, size]) => {
 const path = [[385, 590], [450, 520], [540, 500], [610, 420]];
 await Promise.all([
   ...Object.keys(HABITS).map((habit) => icon(habit, { habit, reach: 78, points: path }, null, [295, 285, 410])),
-  ...Object.keys(TISSUES).map((tissue) => icon(tissue, { habit: 'swell', reach: 130, points: [[400, 400], [600, 600]] }, { tissue, rule: 'neighbors', grain: 2, roll: 7 }, [430, 430, 140])),
+  ...Object.keys(TISSUES).map((tissue) => icon(tissue, { habit: 'swell', reach: 130, points: [[400, 400], [600, 600]] }, { tissue, rule: 'neighbors', grain: Object.hasOwn(sketchbook, tissue) ? 4 : 2, roll: 7 }, [430, 430, 140])),
 ]);
 
 const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v > 1).sort((a, b) => b.at(-1).at.localeCompare(a.at(-1).at));
