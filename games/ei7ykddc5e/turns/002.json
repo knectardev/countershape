@@ -1,0 +1,48 @@
+{
+  "v": 7,
+  "game": "ei7ykddc5e",
+  "mode": "auto",
+  "n": 2,
+  "prev": "37a9a51eaac6e463e80cb60ea1ab0b4761bcb06d282cc09a56201153f10dd6a1",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "drift",
+    "grain": 2,
+    "roll": 57
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 94,
+    "points": [
+      [740, 1628],
+      [705, 1630],
+      [669, 1632],
+      [634, 1634],
+      [598, 1636],
+      [563, 1638],
+      [527, 1640],
+      [492, 1643],
+      [456, 1645],
+      [421, 1647],
+      [386, 1650],
+      [350, 1652]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T21:00:21.937Z",
+  "call": "island",
+  "answered": true,
+  "hash": "1db37d98731eb4c58c8d57e0744aa5df863db117b63944cb3734f89f1c3398c9"
+}
