@@ -1,0 +1,41 @@
+{
+  "v": 4,
+  "game": "cx65itumpe",
+  "mode": "auto",
+  "n": 4,
+  "prev": "fec7b37520c52dae6cb8dbe52abbad50001f8f57a17bd4cb58eb1f76dbc260fd",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "neighbors",
+    "grain": 4,
+    "roll": 13
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 78,
+    "points": [
+      [769, 208],
+      [803, 212],
+      [836, 221],
+      [868, 234],
+      [898, 252],
+      [924, 274],
+      [948, 300],
+      [967, 329],
+      [982, 360],
+      [992, 393],
+      [998, 427]
+    ]
+  },
+  "texture": null,
+  "at": "2026-12-27T08:47:19.136Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "9aeedffc97a3e0ffdc15a7b229d095ddce4327d26ac6541cfbe32e456b92b04e"
+}
