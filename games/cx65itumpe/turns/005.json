@@ -1,0 +1,55 @@
+{
+  "v": 4,
+  "game": "cx65itumpe",
+  "mode": "auto",
+  "n": 5,
+  "prev": "9aeedffc97a3e0ffdc15a7b229d095ddce4327d26ac6541cfbe32e456b92b04e",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 68
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [492, 919],
+      [600, 993],
+      [731, 1000],
+      [855, 961],
+      [930, 869],
+      [937, 739],
+      [913, 609],
+      [895, 478],
+      [906, 346],
+      [907, 214],
+      [881, 91],
+      [759, 126],
+      [687, 231],
+      [637, 353],
+      [556, 406],
+      [481, 301],
+      [374, 255],
+      [335, 365],
+      [387, 486],
+      [421, 613],
+      [443, 743],
+      [481, 860],
+      [530, 975]
+    ]
+  },
+  "texture": null,
+  "at": "2026-12-27T08:47:59.319Z",
+  "sig": "n_tX2jpjwupJnCiWDokHNC6DHEflV4ZnFOTSc94CjtfxX2AdjtrV0YnSopykxBKRsrNl4DWHvsoAOsIWasbiMQ",
+  "call": "curl",
+  "answered": true,
+  "hash": "8462ede162878fc9a8a3ea735b906f1765a435d55aa9109a01118a6e514fcdbc"
+}
