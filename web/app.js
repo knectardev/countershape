@@ -457,7 +457,8 @@ function buildLedger() {
   }
   $('ledger').replaceChildren(...rows);
   focus(pinned());
-  $('replay').disabled = $('download').disabled = !game.turns.length;
+  $('replay').disabled = $('download').disabled = $('animate').disabled = !game.turns.length;
+  $('animate').hidden = Boolean(game.first);
 }
 
 function buildWait(turn) {
@@ -501,6 +502,11 @@ function buildWait(turn) {
       const called = game.turns.filter((t) => seatOf(t.n) === seat && t.call);
       return !called.length ? '' : el('p', { textContent: `${game.turns[seat].author.name} answered ${called.filter((t) => t.answered).length} of ${called.length} calls.` });
     }));
+    if (!game.first) {
+      const move = el('button', { type: 'button', className: 'primary', textContent: 'Animate' });
+      move.addEventListener('click', animate);
+      box.append(move);
+    }
     box.append(again);
   }
 }
@@ -663,6 +669,42 @@ async function replay() {
   drawDraft();
 }
 
+// The drawing's turns flow around each other. The turn under way waits, exactly as it is, until this is closed.
+let motion = null;
+async function animate() {
+  if (game.busy || game.first || !game.turns.length) return;
+  game.busy = true;
+  showAll();
+  $('overlay').innerHTML = '';
+  const call = $('call').textContent, turns = drawnIn(game.turns);
+  stage.show(game.turns, state().territories); // without the line that has not been played
+  $('replay').disabled = $('download').disabled = $('animate').disabled = true;
+  $('game').classList.add('moving');
+  $('motion').hidden = false;
+  $('call').textContent = 'The drawing in motion';
+  let stopped = false;
+  const stop = (problem = '') => {
+    stopped = true;
+    motion?.close();
+    motion = null;
+    $('motion').hidden = true;
+    $('game').classList.remove('moving');
+    $('call').textContent = call;
+    showError(problem);
+    game.busy = false;
+    buildLedger();
+    $('hint').textContent = '';
+    drawDraft();
+  };
+  $('motion-close').onclick = () => stop();
+  $('turn-line').scrollIntoView({ block: 'nearest' });
+  try {
+    const { setInMotion } = await import('./motion.js');
+    if (stopped) return;
+    motion = setInMotion({ turns, sheet: $('sheet'), say: (text) => { $('hint').textContent = text; }, onFail: stop });
+  } catch { if (!stopped) stop('The motion did not load. Check your connection and try again.'); }
+}
+
 function download() {
   const svg = game.first ? game.first.renderSvg(game.turns) : renderDrawing(game.turns, 'c', state());
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -701,7 +743,7 @@ async function open(turns, watch = false) {
       $('game').style.setProperty('--pen', penVar(seatOf(turn.n)));
       $('turn-line').textContent = `Turn ${turn.n} of ${drawnIn(turns).length}: ${turn.author.name}`;
       buildLedger();
-      $('replay').disabled = $('download').disabled = true;
+      $('replay').disabled = $('download').disabled = $('animate').disabled = true;
       await stage.play(turns, state().territories, turn.n);
       if (!skipped) await sleep(still() ? 350 : 300);
     }
@@ -741,6 +783,7 @@ async function play(params) {
   $('end-yes').addEventListener('click', endDrawing);
   $('end-no').addEventListener('click', () => $('end-ask').close());
   $('replay').addEventListener('click', replay);
+  $('animate').addEventListener('click', animate);
   $('download').addEventListener('click', download);
   refresh();
   for (let round = 0; ; round++) {

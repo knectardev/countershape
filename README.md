@@ -39,6 +39,8 @@ Every turn is its own git commit, with the player as the commit author.
 - Each turn includes the hash of the one before it, so an edited turn breaks the chain.
 - Auto has no hidden state. Its move is computed from the previous hash, so anyone can replay it.
 
+Any drawing can be set in motion. Its turns flow around each other as very thick fluids, each keeping its area, then rewind exactly. `lib/flow.js` holds the physics and `lib/scene.js` reads the shapes from the turns. Nothing about the motion is saved.
+
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
 Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Edition 4 added drawn textures. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. An edition 3 drawing can still be continued, without them; drawings from editions 1 and 2 stay viewable but take no new turns.

@@ -49,7 +49,7 @@
     <p id="call-state"></p>
   </div>
   <div class="board" id="board">
-    <div class="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
+    <div class="sheet" id="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
       <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
       <g id="layers"></g><g id="overlay"></g>
     </svg></div>
@@ -78,11 +78,24 @@
       <button class="primary" id="submit">Play this turn</button>
     </form>
     <div id="wait" hidden></div>
+    <form id="motion" hidden>
+      <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
+      <div id="motion-modes" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button></div>
+      <p id="motion-about" class="fine"></p>
+      <div id="matter">
+        <label class="check"><input type="checkbox" id="memory">Shapes remember</label>
+        <label class="slide"><span>Viscosity</span><input type="range" id="thick" min="0" max="1" step="0.01"></label>
+        <label class="slide"><span>Surface tension</span><input type="range" id="tension" min="0" max="1" step="0.01"></label>
+      </div>
+      <label class="slide"><span>Push</span><input type="range" id="push" min="0" max="1" step="0.01"></label>
+      <label class="slide"><span>Speed</span><input type="range" id="speed" min="0" max="1" step="0.01" value="0.5"></label>
+      <button type="button" class="primary" id="motion-close">Back to the drawing</button>
+    </form>
     <p class="error" id="error" role="alert"></p>
     <p id="publish" class="publish" role="status"></p>
   </div>
   <section class="score" aria-labelledby="score-title">
-    <div class="score-head"><h2 id="score-title">Who drew what</h2><div id="hands" class="hands"></div><button id="replay" class="quiet">Replay</button><button id="download" class="quiet">Save SVG</button></div>
+    <div class="score-head"><h2 id="score-title">Who drew what</h2><div id="hands" class="hands"></div><button id="replay" class="quiet">Replay</button><button id="animate" class="quiet">Animate</button><button id="download" class="quiet">Save SVG</button></div>
     <ol id="ledger"></ol>
   </section>
 </main>
