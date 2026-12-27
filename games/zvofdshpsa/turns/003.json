@@ -1,0 +1,56 @@
+{
+  "v": 5,
+  "game": "zvofdshpsa",
+  "mode": "auto",
+  "n": 3,
+  "prev": "2ec02a98abca20b7379387c0c70291eb4eca126cc5cc37f5c4e76c821bc36051",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 82
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [842, 204],
+      [784, 192],
+      [723, 190],
+      [662, 189],
+      [601, 191],
+      [546, 217],
+      [493, 247],
+      [448, 284],
+      [475, 333],
+      [515, 378],
+      [546, 431],
+      [591, 466],
+      [650, 459],
+      [708, 441],
+      [765, 418],
+      [810, 378],
+      [841, 326],
+      [823, 277],
+      [830, 218],
+      [853, 161],
+      [870, 103],
+      [860, 91],
+      [891, 120]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T20:00:31.556Z",
+  "sig": "MWiMK4hQKGUHf6AvmuXeAx19n4MBj-h4aXMTCsCftIb46NaPG7FjgIDkf7mspF_FN_aSc5nRwvEnRAx3uCIrRw",
+  "call": "island",
+  "answered": false,
+  "hash": "5b54dab316ba60b0dde7cc29b6f20c8193679c7b3643d1fca41f92021b07698b"
+}
