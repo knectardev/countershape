@@ -1,0 +1,48 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 8,
+  "prev": "0473b1b4d8b092bc2c09c0f3d188f9ad7077e9220ce2ee1dd1905f4ae9d4d4b8",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "tangle",
+    "rule": "neighbors",
+    "grain": 4,
+    "roll": 17
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 121,
+    "points": [
+      [620, 388],
+      [607, 356],
+      [598, 324],
+      [592, 290],
+      [589, 256],
+      [590, 222],
+      [593, 188],
+      [601, 155],
+      [611, 123],
+      [625, 91],
+      [641, 62],
+      [661, 34]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T21:49:13.341Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "5e95c5773fa55a2e08e7e3d24e60f7ae7c10a8129fda2370363230c4bd57bfc8"
+}
