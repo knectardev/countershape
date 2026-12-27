@@ -1,0 +1,46 @@
+{
+  "v": 7,
+  "game": "xrxsn5bez4",
+  "mode": "auto",
+  "n": 6,
+  "prev": "20ce0f85dfa139f1bbff66618f44a1492d9636342148a76884c58c2393144d73",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "confetti",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 24
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 80,
+    "points": [
+      [180, 1715],
+      [145, 1715],
+      [120, 1738],
+      [118, 1773],
+      [106, 1805],
+      [110, 1839],
+      [112, 1874],
+      [141, 1892],
+      [176, 1887],
+      [208, 1875],
+      [242, 1880]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T21:48:41.756Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "7998e18f99366548f25ea22e943c7e6a7f1098112969bbafb2abbe11b29eb421"
+}
