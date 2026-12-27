@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "xxzyarqf7w",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "cells",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 73
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 130,
+    "points": [
+      [
+        415,
+        906
+      ],
+      [
+        287,
+        849
+      ],
+      [
+        195,
+        743
+      ],
+      [
+        143,
+        611
+      ],
+      [
+        135,
+        470
+      ],
+      [
+        147,
+        330
+      ],
+      [
+        249,
+        277
+      ],
+      [
+        289,
+        374
+      ],
+      [
+        320,
+        511
+      ],
+      [
+        445,
+        516
+      ],
+      [
+        504,
+        389
+      ],
+      [
+        515,
+        248
+      ],
+      [
+        579,
+        153
+      ],
+      [
+        706,
+        213
+      ],
+      [
+        831,
+        281
+      ],
+      [
+        841,
+        397
+      ],
+      [
+        731,
+        487
+      ],
+      [
+        689,
+        559
+      ],
+      [
+        803,
+        623
+      ],
+      [
+        837,
+        751
+      ],
+      [
+        717,
+        777
+      ],
+      [
+        579,
+        746
+      ],
+      [
+        462,
+        672
+      ]
+    ]
+  },
+  "at": "2026-12-27T01:56:29.085Z",
+  "sig": "7PsJBUXaZETyzgmpaVcwbWnaj78o1QnSf-HFYTmj3PLsGnmzjb6DOp3sA_UDHEk669vpG5IEsfTtE-KnkX0iVg",
+  "call": null,
+  "answered": true,
+  "hash": "6dcb26a4d463436064810497692dfb5ed4df7d705251402b0202791343e11d78"
+}
