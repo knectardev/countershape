@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "7rxhilbdi3",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "blocks",
+  "fill": {
+    "tissue": "contour",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 17
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 105,
+    "points": [
+      [
+        513,
+        365
+      ],
+      [
+        429,
+        449
+      ],
+      [
+        591,
+        450
+      ],
+      [
+        608,
+        258
+      ],
+      [
+        412,
+        197
+      ],
+      [
+        262,
+        326
+      ],
+      [
+        271,
+        523
+      ],
+      [
+        434,
+        635
+      ],
+      [
+        635,
+        576
+      ],
+      [
+        753,
+        415
+      ],
+      [
+        727,
+        212
+      ],
+      [
+        586,
+        59
+      ],
+      [
+        378,
+        31
+      ],
+      [
+        192,
+        116
+      ],
+      [
+        85,
+        295
+      ],
+      [
+        73,
+        497
+      ],
+      [
+        181,
+        674
+      ],
+      [
+        357,
+        771
+      ],
+      [
+        563,
+        739
+      ],
+      [
+        752,
+        647
+      ],
+      [
+        870,
+        477
+      ],
+      [
+        879,
+        268
+      ],
+      [
+        840,
+        65
+      ]
+    ]
+  },
+  "at": "2026-12-27T03:07:47.771Z",
+  "sig": "hk5ph2Eo0sXHU-xhuzyqU5eeEginEDBBQPasMz8WaaxJjctQAfbG1wAonAPnpaMCy9Lrblwmwlx2kwzQBZMkJQ",
+  "call": null,
+  "answered": true,
+  "hash": "9cdd3141f7034d19839ef0061ad172affcc2829bf808db8a834b137776baadd2"
+}
