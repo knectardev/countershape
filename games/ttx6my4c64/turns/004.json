@@ -1,0 +1,43 @@
+{
+  "v": 5,
+  "game": "ttx6my4c64",
+  "mode": "auto",
+  "n": 4,
+  "prev": "c9818a122c844f216bc5a26fd3ac1e60b234b094c3737651c4269986cb20bcb7",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 98
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 77,
+    "points": [
+      [746, 912],
+      [716, 929],
+      [682, 929],
+      [649, 918],
+      [637, 886],
+      [648, 853],
+      [674, 831],
+      [706, 816],
+      [727, 790],
+      [745, 760],
+      [776, 745],
+      [801, 720]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T15:16:23.655Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "419bad3897dc9d1ec49923dbec0415b0cac12b0635c012abc48eee10488171c8"
+}
