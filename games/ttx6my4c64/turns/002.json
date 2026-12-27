@@ -1,0 +1,48 @@
+{
+  "v": 5,
+  "game": "ttx6my4c64",
+  "mode": "auto",
+  "n": 2,
+  "prev": "dadd344197a6ccfb4d0880f6f563f3b6ee788bece41fbe8aff63690f7c9c4acd",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 24
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 79,
+    "points": [
+      [192, 344],
+      [171, 369],
+      [152, 397],
+      [137, 427],
+      [126, 458],
+      [119, 490],
+      [115, 523],
+      [115, 556],
+      [119, 589],
+      [127, 621],
+      [139, 652],
+      [154, 681],
+      [172, 708],
+      [194, 733],
+      [218, 756],
+      [245, 775],
+      [274, 791]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T15:16:13.025Z",
+  "call": "far",
+  "answered": true,
+  "hash": "2a79c82090b93ff971f0b1c61fad163b9e1a5504a65b33c851a97e1e280f5074"
+}
