@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "gvn3b5yx4o",
+  "mode": "duo",
+  "n": 3,
+  "prev": "af2a2a4fc966443db0b95f3479758dfcbfdf715e783a6625e1525830f3d046a9",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 50
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 78,
+    "points": [
+      [
+        250,
+        784
+      ],
+      [
+        158,
+        872
+      ],
+      [
+        66,
+        961
+      ],
+      [
+        59,
+        846
+      ],
+      [
+        59,
+        719
+      ],
+      [
+        26,
+        598
+      ],
+      [
+        5,
+        474
+      ],
+      [
+        0,
+        346
+      ],
+      [
+        9,
+        220
+      ],
+      [
+        23,
+        93
+      ],
+      [
+        127,
+        30
+      ],
+      [
+        254,
+        26
+      ],
+      [
+        379,
+        51
+      ],
+      [
+        505,
+        71
+      ],
+      [
+        632,
+        72
+      ],
+      [
+        759,
+        67
+      ],
+      [
+        857,
+        145
+      ],
+      [
+        949,
+        233
+      ],
+      [
+        989,
+        351
+      ],
+      [
+        982,
+        478
+      ],
+      [
+        982,
+        605
+      ],
+      [
+        955,
+        727
+      ],
+      [
+        946,
+        853
+      ]
+    ]
+  },
+  "at": "2026-12-27T02:52:35.980Z",
+  "sig": "cktoI96lBmMJGGm6PE6UlHoVnC8k2Z3oiTuLDnPWxfj5xAX4Dxt-1p71J79BNC5iQyfvbXxaCEXHvq1M9t5ZPA",
+  "call": "bud",
+  "answered": false,
+  "hash": "094d6076c08091d06aa63cc5f3adfc74d75937a28ec0d307c9c926b19972bb16"
+}
