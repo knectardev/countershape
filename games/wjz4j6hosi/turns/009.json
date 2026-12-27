@@ -1,0 +1,60 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 9,
+  "prev": "3c3dcf61bac0a651832dfa96870c29ad235e02b6b907e5b0ac2e724b49ae2fd7",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 2
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 108,
+    "points": [
+      [986, 268],
+      [992, 340],
+      [984, 412],
+      [984, 485],
+      [984, 558],
+      [984, 631],
+      [984, 703],
+      [980, 776],
+      [942, 837],
+      [906, 899],
+      [841, 932],
+      [784, 911],
+      [751, 846],
+      [726, 778],
+      [709, 707],
+      [700, 635],
+      [696, 563],
+      [697, 490],
+      [739, 434],
+      [803, 399],
+      [862, 358],
+      [918, 311],
+      [983, 280]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T20:39:45.470Z",
+  "sig": "2zbx8pnFLCY7QZDdAbpACC2pdb1ixKm03_NGKWNP4n6FIsM5iw49hNQio-hfN8UQGk1wJDqQDoAbwO7q0GjT5A",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "edge",
+  "answered": true,
+  "hash": "010d02cf099ea5d4912abd3d689ea4df66722f5f647f68ff28c9c415f9458cdb"
+}
