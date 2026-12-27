@@ -1,0 +1,39 @@
+{
+  "v": 5,
+  "game": "ttx6my4c64",
+  "mode": "auto",
+  "n": 3,
+  "prev": "2a79c82090b93ff971f0b1c61fad163b9e1a5504a65b33c851a97e1e280f5074",
+  "author": {
+    "kind": "player",
+    "name": "OpenBot test",
+    "id": "480657d516",
+    "key": "BMtQK57g4Kfsgwa30w7kuuxKcqMUzBb5quWT_f7GHAvpTgTu8t2UD4JjmRwvKoVoUQ8eGZCs2GD8dnZ5RiX2tOE"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 42
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 95,
+    "apart": 1,
+    "points": [
+      [800, 820],
+      [820, 840],
+      [840, 860],
+      [860, 880],
+      [880, 900]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T15:16:23.655Z",
+  "sig": "PTO7WrjLlY7fvwzsZVxSZu3se8NpQDuGsvt1Ye2_fcb6g10mBJBrwRAtnSOZCsc95l8d8rNiWnQ4FHdkF3FhMA",
+  "call": "bud",
+  "answered": false,
+  "hash": "c9818a122c844f216bc5a26fd3ac1e60b234b094c3737651c4269986cb20bcb7"
+}
