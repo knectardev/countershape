@@ -1,0 +1,23 @@
+{
+  "v": 4,
+  "game": "cx65itumpe",
+  "mode": "auto",
+  "n": 7,
+  "prev": "f280e031c48728a00d57ab75278a0609b4e33e14e73e0e43b3a07172006f99c5",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": null,
+  "line": null,
+  "texture": null,
+  "end": 1,
+  "at": "2026-12-27T08:48:26.462Z",
+  "sig": "5YHEOh0C454XJxsrueBExRPJFbFVhTxdKsIfRPfTHci5y7_3-_UQJDDAt7SOb0jEi_W0zf2XNKty9Lf2jddotw",
+  "call": null,
+  "answered": true,
+  "hash": "2694253db8e2769ab58471f44cbfdfe335555982617b48485dbecbb43efab195"
+}
