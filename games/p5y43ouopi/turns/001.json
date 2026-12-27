@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "p5y43ouopi",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 22
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [
+        638,
+        322
+      ],
+      [
+        393,
+        334
+      ],
+      [
+        258,
+        521
+      ],
+      [
+        340,
+        745
+      ],
+      [
+        579,
+        775
+      ],
+      [
+        762,
+        610
+      ],
+      [
+        826,
+        366
+      ],
+      [
+        724,
+        206
+      ],
+      [
+        471,
+        207
+      ],
+      [
+        249,
+        246
+      ],
+      [
+        180,
+        477
+      ],
+      [
+        205,
+        726
+      ],
+      [
+        404,
+        875
+      ],
+      [
+        644,
+        823
+      ],
+      [
+        817,
+        647
+      ],
+      [
+        804,
+        452
+      ],
+      [
+        949,
+        249
+      ],
+      [
+        758,
+        134
+      ],
+      [
+        506,
+        148
+      ],
+      [
+        258,
+        196
+      ],
+      [
+        94,
+        370
+      ],
+      [
+        78,
+        622
+      ],
+      [
+        94,
+        870
+      ]
+    ]
+  },
+  "at": "2026-12-27T02:18:52.166Z",
+  "sig": "AzLam7syKaaloIS2JjvgkyxETGGNHMqDFz4DwOAN-8ouO4ZDbsVn8B2ie3G6vikidCPK95w8qm8qghOKO9IPng",
+  "call": null,
+  "answered": true,
+  "hash": "d54288c6ca3a787dac5856d89a456574b151c08aaba6c4f39c8df6bbb60bef61"
+}
