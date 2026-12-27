@@ -9,7 +9,7 @@ import { BOXES } from '../lib/color.js';
 import { SIZE } from '../lib/field.js';
 import { HABITS } from '../lib/habits.js';
 import { auditGame, createKeys, publicKey, sign } from '../lib/ledger.js';
-import { TURNS, VERSION, growAll } from '../lib/rules.js';
+import { TURNS, VERSION, groundFor, growAll } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
 
 process.env.LOCAL_STORE = await mkdtemp(join(tmpdir(), 'countershape-'));
@@ -21,7 +21,7 @@ export async function move(who, game, mode, turns, change = {}) {
   const n = turns.length + 1;
   const turn = {
     v: VERSION, game, mode, n, prev: turns.at(-1)?.hash ?? '', author: { name: who.name, key: who.key },
-    ...(n === 1 ? { box: 'poster', fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && autoMove(turns, growAll(turns))) }), ...change,
+    ...(n === 1 ? { box: 'poster', fill: FILL, line: LINE } : { box: null, line: null, fill: null, ...(n <= TURNS && !(change.line && change.fill) && autoMove(turns, groundFor(growAll(turns)))) }), ...change,
   };
   return { ...turn, sig: await sign(who.keys, turn) };
 }

@@ -12,6 +12,8 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 - **Resting:** the pattern and the fill used in the turn just before yours rest, so you cannot answer in kind.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 
+- **A full page:** when no blank patch is left that is large enough to aim at, the next line starts a new layer on top. It can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
+
 Twelve turns make twelve territories.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
@@ -28,7 +30,7 @@ Every turn is its own git commit, with the player as the commit author.
 
 `npm run verify` replays every game and checks all of this. The build runs it first, so a tampered record never goes live. Names are self-chosen: an ID proves that the same browser drew the turns, not who the person is.
 
-Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. Drawings from earlier editions stay viewable but take no new turns.
+Shapes are computed from the saved line and the previous hash, not stored. If you change the rules or anything in `lib` that grows, fills or colors, older games may look different or stop verifying. Raise `VERSION` in `lib/rules.js` and keep the old logic for old games, as `lib/v1` does for the first edition. In edition 2 a turn filled the previous player's territory; the few places that differ check the turn's `v`. A line marked `over` starts a new layer; turns from before that rule have no mark and still squeeze into what was left, so older drawings keep their look. Drawings from earlier editions stay viewable but take no new turns.
 
 ## How a turn is published
 

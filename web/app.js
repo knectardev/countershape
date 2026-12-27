@@ -3,7 +3,7 @@ import { renderDrawing } from './lib/drawing.js';
 import { SIZE, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, createKeys, publicKey, sign } from './lib/ledger.js';
-import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, growAll, growTurn, resting, seatOf } from './lib/rules.js';
+import { CALLS, LIMITS, TURNS, VERSION, answers, callFor, callText, checkLine, cleanName, describe, groundFor, groundOf, growAll, growTurn, resting, seatOf } from './lib/rules.js';
 import { TISSUES } from './lib/tissue.js';
 import { frame, makeStage, sleep, still } from './stage.js';
 
@@ -103,6 +103,8 @@ const game = {
 };
 let stage;
 const state = () => game.states.at(-1);
+const ground = () => groundFor(state()); // what the next line grows from: the drawing, or nothing when it starts a new layer
+const layered = () => Boolean(game.turns.length && !ground().body);
 const setTurns = (turns) => {
   game.turns = turns;
   while (game.states.length <= turns.length) game.states.push(growAll(turns.slice(0, game.states.length), state()));
@@ -141,7 +143,7 @@ const pressOnly = (box, button) => box.querySelectorAll('[aria-pressed]').forEac
 
 
 // ---------- your turn ----------
-const line = () => (game.points ? { habit: game.habit, reach: game.reach, points: game.points } : null);
+const line = () => (game.points ? { habit: game.habit, reach: game.reach, ...(layered() ? { over: 1 } : {}), points: game.points } : null);
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 function tiles(box, set, rests, get, choose) {
@@ -206,39 +208,42 @@ function redraw() { // at most one preview per frame, however fast a slider move
 
 function drawDraft() {
   if (game.first || game.busy) return;
-  const who = whoseTurn(), live = who.state === 'draw', { body, territories } = state();
+  const who = whoseTurn(), live = who.state === 'draw', { body, territories, layer } = ground();
   $('canvas').classList.toggle('live', live);
   $('paper').setAttribute('fill', BOXES[game.turns[0]?.box ?? game.box].paper);
   if (!live) { stage.show(game.turns, territories); $('overlay').innerHTML = ''; $('hint').textContent = ''; return; }
 
-  const turn = draftTurn(who), call = callFor(game.turns, state());
+  const turn = draftTurn(who), call = callFor(game.turns, ground());
   let problem = '', grown = null;
   if (turn.line) {
     const key = JSON.stringify([turn.n, turn.prev, turn.line]);
-    if (game.grown?.key !== key) game.grown = { key, t: growTurn(state(), turn.line, turn.n, turn.prev) };
+    if (game.grown?.key !== key) game.grown = { key, t: growTurn(ground(), turn.line, turn.n, turn.prev) };
     grown = game.grown.t;
-    problem = checkLine(state(), grown, turn.line) ?? '';
+    problem = checkLine(ground(), grown, turn.line) ?? '';
   }
   stage.show([...game.turns, turn], grown ? [...territories, grown] : territories);
   let over = '';
-  const guide = call && CALLS[call].guide?.(state());
+  const guide = call && CALLS[call].guide?.(ground());
   if (guide) over += `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="#17203a" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/>`;
+  // Lines now grow from the newest layer only, so its edge is marked until one is drawn.
+  if (layer && body && !turn.line) over += edge();
   if (turn.line) {
     const d = `M${curve(turn.line.points).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
     over += `<path class="spine" d="${d}" stroke="#fff" stroke-width="7"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="3"/><circle cx="${turn.line.points[0][0]}" cy="${turn.line.points[0][1]}" r="8" fill="var(--pen)" stroke="#fff" stroke-width="2.5"/>`;
   }
   $('overlay').innerHTML = over;
-  $('hint').textContent = problem || (turn.line ? '' : body ? 'Drag from the drawing into open paper' : 'Press and drag to draw a line');
+  $('hint').textContent = problem || (turn.line ? '' : layered() ? 'The page is full. Draw anywhere to start a new layer on top.' : !body ? 'Press and drag to draw a line' : layer ? 'Draw a line out from the newest layer' : 'Drag from the drawing into open paper');
   $('submit').disabled = Boolean(problem) || !turn.line;
-  const met = turn.line && call && answers(call, turn.line, state());
+  const met = turn.line && call && answers(call, turn.line, ground());
   $('call-state').textContent = !call ? '' : met ? 'Your line answers the call.' : turn.line ? 'Not answered yet. You can still play it.' : 'You choose whether to answer it.';
   $('call-state').className = met ? 'met' : '';
 }
 
-const rim = () => { const s = state(); return (s.rim ??= loops(s.body, 0, 400).flat().filter((p) => p.every((v) => v > 4 && v < SIZE - 4))); };
+const edge = () => { const s = state(); return (s.edge ??= ((d) => `<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="4" stroke-dasharray="14 10" d="${d}"/>`)(loops(s.body, 0, 400).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join(''))); };
+const rim = () => { const s = ground(); return (s.rim ??= loops(s.body, 0, 400).flat().filter((p) => p.every((v) => v > 4 && v < SIZE - 4))); };
 // Turns a freehand stroke into the few whole-number points a turn stores, joined to the drawing.
 function place(path) {
-  const { body } = state();
+  const { body } = ground();
   let pts = path;
   if (body && sample(body, ...pts[0]) > LIMITS.near - 6 && rim().length) pts = [rim().reduce((a, b) => (dist(a, pts[0]) < dist(b, pts[0]) ? a : b)), ...pts];
   const total = length(pts);
@@ -284,7 +289,7 @@ function bindCanvas() {
     if (!canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
     const by = e.shiftKey ? 80 : 40, move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key];
     const start = () => {
-      const around = state().body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
+      const around = ground().body ? rim() : [[500, 500], [300, 300], [700, 300], [700, 700], [300, 700]];
       const p = around[Math.floor(((spot++ * 0.382) % 1) * around.length)].map(Math.round);
       return [p, [p[0], clamp(p[1] + 6, 0, SIZE)]];
     };
@@ -329,7 +334,7 @@ function buildLedger() {
     button.append(el('span', { className: 'n', textContent: turn.n }), el('span', {}, el('b', { textContent: turn.author.name }), ` ${say(turn)}`));
     const details = el('dl', { hidden: true });
     const row = (term, value) => details.append(el('dt', { textContent: term }), el('dd', {}, value));
-    row('Call', (game.first ? game.first.call(game.turns, i) : callText(turn.call, turn.n, game.states[i])) + (turn.call ? (turn.answered ? ' Answered.' : ' Not answered.') : ''));
+    row('Call', (game.first ? game.first.call(game.turns, i) : callText(turn.call, turn.n, groundOf(turn, game.states[i]))) + (turn.call ? (turn.answered ? ' Answered.' : ' Not answered.') : ''));
     row('Player ID', turn.author.kind === 'auto' ? 'Software, replayable from the turn before' : turn.author.id);
     row('Drawn', new Date(turn.at).toLocaleString());
     row('Turn hash', turn.hash.slice(0, 16));
@@ -419,7 +424,7 @@ function refresh() {
     invite: `Turn ${n} of ${TURNS}: second player`, join: `Turn ${n} of ${TURNS}: second player`, done: `${game.turns.length} turns`,
   }[turn.state];
   $('call').textContent = {
-    draw: turn.state === 'draw' ? callText(callFor(game.turns, state()), n, state()) : '', wait: `Waiting for ${turn.name} to answer.`,
+    draw: turn.state === 'draw' ? callText(callFor(game.turns, ground()), n, ground()) : '', wait: `Waiting for ${turn.name} to answer.`,
     invite: 'Invite someone to answer.', join: `${possessive(game.turns[0]?.author.name ?? '')} drawing is waiting for your answer.`, done: game.turns.length < TURNS ? 'An unfinished drawing from earlier rules.' : game.first ? 'A drawing from the first edition of the game.' : 'The drawing is finished.',
   }[turn.state];
   if (turn.state !== 'draw') $('call-state').textContent = '';
@@ -444,7 +449,7 @@ async function receive(turns) {
     if (turn.author.kind === 'auto') {
       $('game').style.setProperty('--pen', penVar(1));
       $('turn-line').textContent = `Turn ${turn.n} of ${TURNS}: Auto`;
-      $('call').textContent = callText(turn.call, turn.n, state());
+      $('call').textContent = callText(turn.call, turn.n, groundOf(turn, state()));
       $('call-state').textContent = '';
       await sleep(still() ? 0 : 500);
     }
