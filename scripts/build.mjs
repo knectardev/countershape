@@ -1,6 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { renderTerritory, sheet } from '../lib/render.js';
-import { growTurn } from '../lib/rules.js';
+import { drawnIn, finished, growTurn } from '../lib/rules.js';
 import { HABITS } from '../lib/habits.js';
 import { TISSUES } from '../lib/tissue.js';
 import { readGamesFolder } from '../server/local.js';
@@ -35,8 +35,8 @@ const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v > 
 const shown = games.slice(0, 48);
 await Promise.all([
   ...shown.map((g) => cp(`${root}/games/${g[0].game}/drawing.svg`, `dist/drawings/${g[0].game}.svg`)),
-  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: g.length, names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
-  writeFile('dist/data/hero.json', JSON.stringify(games.find((g) => g.length === 12) ?? [])),
+  writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: drawnIn(g).length, done: finished(g), names: [g[0], g[1]].filter(Boolean).map((t) => t.author.name) })))),
+  writeFile('dist/data/hero.json', JSON.stringify(games.find((g) => drawnIn(g).length === 12) ?? [])),
   writeFile('dist/data/build.json', JSON.stringify({
     commit: process.env.VERCEL_GIT_COMMIT_SHA ?? 'local',
     repo: process.env.GAME_REPO ?? null,

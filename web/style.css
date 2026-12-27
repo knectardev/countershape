@@ -48,14 +48,15 @@ figcaption { min-height: 3.2rem; padding: .6rem 1rem .8rem; border-top: 1px soli
 .thumbs strong, .thumbs span { display: block; } .thumbs strong { margin-top: .6rem; }
 .thumbs span { color: var(--soft); font-size: .9rem; }
 
-#game { display: grid; grid-template: "score board call" auto "score board panel" 1fr / minmax(14rem, 20rem) min(100dvh - 5rem, 100vw - 40rem) minmax(17rem, 23rem); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); justify-content: center; padding: .25rem clamp(1rem, 2vw, 2.5rem) 1.5rem; }
+#game { display: grid; grid-template: "score board call" auto "score board panel" 1fr / minmax(14rem, 20rem) min(100dvh - 7rem, 100vw - 40rem) minmax(17rem, 23rem); gap: 1rem clamp(1rem, 2.5vw, 2.5rem); justify-content: center; padding: .25rem clamp(1rem, 2vw, 2.5rem) 1.5rem; }
 .call { grid-area: call; min-height: 7.4rem; } .board { grid-area: board; align-self: start; position: relative; } .panel { grid-area: panel; } .score { grid-area: score; }
 .call h1 { font-size: clamp(1.5rem, 2.2vw, 2rem); margin: .3rem 0 .4rem; }
-#turn-line { color: var(--pen); font-weight: 600; }
+.turn-row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 2.25rem; } #turn-line { color: var(--pen); font-weight: 600; } #end { flex: none; min-height: 2.25rem; padding: .15rem .8rem; }
+.ask { margin: auto; width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; border: 0; border-radius: 3px; background: var(--sheet); color: var(--ink); } .ask[open] { display: grid; gap: .8rem; } .ask::backdrop { background: #17203a99; }
 #call-state { color: var(--soft); } #call-state.met { color: #14693f; font-weight: 600; }
 #canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 #canvas.live { cursor: crosshair; } #canvas:focus:not(:focus-visible) { outline: none; }
-.hint { position: absolute; bottom: 1rem; left: 50%; translate: -50%; width: max-content; max-width: 92%; padding: .15rem .6rem; background: var(--sheet); text-align: center; pointer-events: none; color: var(--soft); } .hint:empty { display: none; }
+.hint { min-height: 1.9rem; padding-top: .4rem; font-size: .95rem; line-height: 1.5rem; text-align: center; color: var(--soft); }
 #overlay { pointer-events: none; }
 #layers.focus g[data-turn]:not(.on) { opacity: .08; } #layers g[data-turn] { transition: opacity .15s; }
 .spread { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--w); stroke-dasharray: 1 2; animation: spread var(--t) cubic-bezier(.4, 0, .5, 1) both; }
@@ -67,8 +68,6 @@ fieldset { border: 0; padding: 0; margin-bottom: .9rem; min-width: 0; } legend {
 .tiles.six { grid-template-columns: repeat(6, 1fr); }
 .tiles button { position: relative; display: grid; justify-items: center; align-content: start; gap: .1rem; min-height: 0; padding: .2rem .1rem .25rem; font-weight: 400; font-size: .85rem; line-height: 1.15; border-color: var(--rule); background: #f1f1ee; }
 .tiles img { width: 100%; max-width: 3.6rem; height: auto; aspect-ratio: 1; display: block; border-radius: 2px; }
-.tiles small { position: absolute; top: .3rem; left: 50%; translate: -50%; padding: 0 .4rem; background: var(--ink); color: #fff; border-radius: 2px; font-size: .78rem; }
-.tiles button:disabled { opacity: 1; } .tiles button:disabled img { opacity: .25; } .tiles button:disabled span { opacity: .55; }
 .tiles .shuffle { align-content: center; background: transparent; } .shuffle b { font-size: 1.7rem; line-height: 1; font-weight: 400; }
 .tiles button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 0; } .tiles [aria-pressed=true] img { background: #f1f1ee; }
 .boxes { display: grid; gap: .35rem; }
@@ -100,7 +99,7 @@ input[type=range] { width: 100%; height: 1.75rem; accent-color: var(--pen); }
 }
 @media (max-width: 760px) {
   #game { grid-template: "call" "board" "panel" "score" / minmax(0, 1fr); gap: .8rem; }
-  .call { min-height: 6rem; } .board { position: sticky; top: 0; z-index: 1; width: min(100%, 62dvh); justify-self: center; } #ledger { columns: 1; }
+  .call { min-height: 6rem; } .board { position: sticky; top: 0; z-index: 1; background: var(--table); width: min(100%, 62dvh); justify-self: center; } #ledger { columns: 1; }
   .intro { grid-template-columns: minmax(0, 1fr); } .intro form { order: -1; }
   .thumbs { grid-template-columns: 1fr 1fr; gap: 1rem; }
 }

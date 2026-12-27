@@ -1,19 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { autoMove } from '../lib/auto.js';
-import { cleanName, growAll, resting } from '../lib/rules.js';
+import { auditGame } from '../lib/ledger.js';
+import { cleanName, growAll } from '../lib/rules.js';
 import { takeTurn } from '../server/play.js';
-import { LINE, move, player } from './helpers.js';
+import { FILL, LINE, move, player } from './helpers.js';
 
-test('stale, simultaneous, resting, detached and malformed turns are refused', async () => {
+test('stale, simultaneous, detached and malformed turns are refused', async () => {
   const ana = await player('Ana'), g = 'dddddddddd';
   const first = await move(ana, g, 'auto', []);
   const both = await Promise.all([takeTurn(first), takeTurn(first)]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
-  const { turns } = both.find((r) => r.status === 200).body, good = autoMove(turns, growAll(turns)), rests = resting(turns);
+  const { turns } = both.find((r) => r.status === 200).body, good = autoMove(turns, growAll(turns));
   const refuse = async (change, reason) => assert.match((await takeTurn(await move(ana, g, 'auto', turns, change))).body.error, reason);
-  await refuse({ fill: { ...good.fill, tissue: rests.tissue } }, /fill rests/);
-  await refuse({ line: { ...good.line, habit: rests.habit } }, /pattern rests/);
   await refuse({ line: { ...good.line, points: [[2, 2], [40, 40]] } }, /Start your line on the drawing/);
   await refuse({ line: null }, /Draw a line/);
   await refuse({ fill: null }, /Pick a fill/);
@@ -24,6 +23,18 @@ test('stale, simultaneous, resting, detached and malformed turns are refused', a
   ];
   for (const change of bad) assert.ok((await takeTurn(await move(ana, 'eeeeeeeeee', 'auto', [], change))).status >= 400, JSON.stringify(change));
   for (const input of [null, undefined, 'x', [], {}]) assert.ok((await takeTurn(input)).status >= 400);
+});
+
+test('a player may repeat the pattern and the fill of the turn before', async () => {
+  const [ana, bo] = await Promise.all(['Ana', 'Bo'].map(player)), g = 'rrrrrrrrrr';
+  let turns = [];
+  for (const [who, points] of [[ana, LINE.points], [bo, [[610, 440], [700, 300], [800, 200]]], [ana, [[380, 480], [250, 600], [150, 750]]]]) {
+    const { status, body } = await takeTurn(await move(who, g, 'duo', turns, { fill: FILL, line: { ...LINE, points } }));
+    assert.equal(status, 200, body.error);
+    turns = body.turns;
+  }
+  assert.deepEqual(turns.map((t) => [t.line.habit, t.fill.tissue]), Array(3).fill([LINE.habit, FILL.tissue]));
+  assert.equal(await auditGame(turns), null);
 });
 
 test('names cannot break commits or drawings', () => {

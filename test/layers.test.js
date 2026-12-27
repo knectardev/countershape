@@ -10,7 +10,7 @@ import { FILL, LINE, move, player } from './helpers.js';
 const zigzag = [60, 220, 380, 540, 700, 860, 960].flatMap((y, i) => (i % 2 ? [[960, y], [500, y], [40, y]] : [[40, y], [500, y], [960, y]]));
 const FLOOD = { habit: 'swell', reach: 130, points: zigzag };
 const BUD = { habit: 'swell', reach: 60, points: [[500, 500], [540, 520]] };
-const OTHER = { ...FILL, tissue: 'maze' }, CRAG = { ...BUD, habit: 'crag' }; // Bo's, as what one player used rests for the other
+const OTHER = { ...FILL, tissue: 'maze' }, CRAG = { ...BUD, habit: 'crag' };
 const play = async (...args) => { const { status, body } = await takeTurn(await move(...args)); assert.equal(status, 200, body.error); return body.turns; };
 
 test('two players keep going on a page that one line filled', async () => {

@@ -25,7 +25,7 @@
     <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
     <form id="start" novalidate>
       <h1>Grow a drawing between two hands.</h1>
-      <p>Draw a line and it swells into a territory. Give it a pattern, a fill and a color. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, and every shape carries the name of whoever made it.</p>
+      <p>Draw a line and it swells into a territory. Give it a pattern, a fill and a color. The next player answers with a shape that grows out of yours. Twelve turns finish the drawing, or you can finish it sooner, and every shape carries the name of whoever made it.</p>
       <label for="name">Your name, shown on every turn you draw</label>
       <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required>
       <p class="error" id="name-error" role="alert"></p>
@@ -44,15 +44,15 @@
 
 <main id="game" hidden>
   <div class="call" aria-live="polite">
-    <p id="turn-line"></p>
+    <div class="turn-row"><p id="turn-line"></p><button type="button" id="end" hidden>Finish drawing</button></div>
     <h1 id="call">Opening the drawing.</h1>
     <p id="call-state"></p>
   </div>
-  <div class="sheet board" id="board">
-    <svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
+  <div class="board" id="board">
+    <div class="sheet"><svg id="canvas" viewBox="0 0 1000 1000" tabindex="0" role="application" aria-label="Drawing canvas" aria-describedby="keys">
       <rect id="paper" width="1000" height="1000" fill="#f7f6f2"/>
       <g id="layers"></g><g id="overlay"></g>
-    </svg>
+    </svg></div>
     <p id="hint" class="hint"></p>
     <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Arrow keys grow the line. Backspace shortens it.</p>
   </div>
@@ -82,6 +82,12 @@
     <ol id="ledger"></ol>
   </section>
 </main>
+<dialog id="end-ask" class="ask" aria-labelledby="end-title">
+  <h2 id="end-title">Finish this drawing now?</h2>
+  <p id="end-text"></p>
+  <p class="error" id="end-error" role="alert"></p>
+  <div class="pair"><button type="button" id="end-no">Keep drawing</button><button type="button" class="primary" id="end-yes">Finish drawing</button></div>
+</dialog>
 <noscript><p class="fine">Countershape needs JavaScript to draw.</p></noscript>
 </body>
 </html>

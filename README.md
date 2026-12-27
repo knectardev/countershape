@@ -1,6 +1,6 @@
 # Countershape
 
-A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that grows out of yours. Play against Auto or another person. Twelve turns finish a drawing.
+A call-and-response drawing game in which the picture grows. You draw a line, give it a pattern, a fill and a color, and it swells into a territory. The next player answers with a territory that grows out of yours. Play against Auto or another person. Twelve turns finish a drawing, or a player can finish it sooner.
 
 ## Rules
 
@@ -9,12 +9,12 @@ A turn is one whole territory. Every choice in it changes the line you just drew
 - **Draw a line and pick its pattern:** draw freehand, then pick how the line expands: swell, tendril, crag, fan, lattice or stair. A new line starts on the drawing and must reach open paper. A stair climbs over whatever is under it; the others grow around it.
 - **Pick its fill:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze.
 - **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers.
-- **Resting:** the pattern and the fill used in the turn just before yours rest, so you cannot answer in kind.
+- **Repeating:** you can use any pattern and fill, including the ones from the turn just before yours. Auto never repeats those, to keep its answers varied.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
 
 - **A crowded page:** no line is turned away. A line that runs mostly over the drawing, or has too little room to grow from it, starts a new layer on top. When no blank patch is left that is large enough to aim at, every line does, and it can start anywhere. Later lines grow from that layer, whose edge is marked, until it fills the page too. So there is always a move left.
 
-Twelve turns make twelve territories.
+Twelve turns make twelve territories. "Finish drawing" ends it sooner. Either player who has drawn can use it, also while waiting for the other. That is a signed record of its own, and nothing can be added after it.
 
 The four functions of the first edition live on in the fillings: ribs, weave and cells repeat, a whorl rotates, contours loop, and the color rule colors.
 
