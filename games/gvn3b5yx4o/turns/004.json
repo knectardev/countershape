@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "gvn3b5yx4o",
+  "mode": "duo",
+  "n": 4,
+  "prev": "094d6076c08091d06aa63cc5f3adfc74d75937a28ec0d307c9c926b19972bb16",
+  "author": {
+    "kind": "player",
+    "name": "Bbn",
+    "id": "b87564f082",
+    "key": "BF0Hn1bWj0LPMOuSDmye-H7K3N_2bXq3CrItHlW5BYesdpY3c07uptIQnwj0sat6SMOZSk2fwTzCoDyAx96mGcI"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 43
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 78,
+    "points": [
+      [
+        289,
+        712
+      ],
+      [
+        302,
+        671
+      ],
+      [
+        332,
+        637
+      ],
+      [
+        364,
+        604
+      ],
+      [
+        397,
+        573
+      ],
+      [
+        429,
+        541
+      ],
+      [
+        462,
+        509
+      ],
+      [
+        494,
+        477
+      ],
+      [
+        525,
+        444
+      ],
+      [
+        558,
+        412
+      ],
+      [
+        591,
+        381
+      ],
+      [
+        625,
+        351
+      ],
+      [
+        660,
+        322
+      ],
+      [
+        696,
+        294
+      ],
+      [
+        731,
+        265
+      ],
+      [
+        766,
+        236
+      ],
+      [
+        800,
+        206
+      ],
+      [
+        833,
+        174
+      ],
+      [
+        862,
+        139
+      ],
+      [
+        893,
+        105
+      ],
+      [
+        921,
+        70
+      ],
+      [
+        957,
+        42
+      ],
+      [
+        1000,
+        28
+      ]
+    ]
+  },
+  "at": "2026-12-27T02:53:24.053Z",
+  "sig": "hRq2NqJI1yiB6r_2OZ63DnAZ7A1PKrdciR2wPU-a2BvHdmmEdlJwSNAGKUgy872IZU5ghWNhtv3TszjzMSWJtw",
+  "call": "far",
+  "answered": true,
+  "hash": "00481abf35f1303711d89d7b770bb24a7d97dcf18fd41403acd6420dd357c838"
+}
