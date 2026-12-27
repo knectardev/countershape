@@ -1,0 +1,60 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 5,
+  "prev": "7b8b642a7b5160d85b858dec007eb7a81821584931b2461ff13d13241efa78eb",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "0f6bed9c7c",
+    "key": "BFd04ZlGpnoSizuUxMzA5Wl8XsNNJtk5S1fq_Vyx_9vCdXbcQYu9dLFSjjjAsIGoWm6bPME8nyrJdkYlTfEmZk8"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 38
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 108,
+    "points": [
+      [895, 1572],
+      [812, 1595],
+      [727, 1615],
+      [647, 1595],
+      [576, 1545],
+      [517, 1482],
+      [461, 1416],
+      [417, 1342],
+      [404, 1257],
+      [433, 1183],
+      [495, 1122],
+      [560, 1065],
+      [631, 1015],
+      [710, 983],
+      [796, 969],
+      [866, 1002],
+      [921, 1068],
+      [932, 1154],
+      [933, 1240],
+      [933, 1327],
+      [922, 1413],
+      [899, 1496],
+      [876, 1578]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-27T20:38:58.062Z",
+  "sig": "EwW-TZoDZj3Djcj5ySPplxfd43E9tq-U0ordMByfExNJZHfQ1I_GkjV8v1OOm7L7C5M39v5Bze6ilsuFnekmUg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "origin",
+  "answered": false,
+  "hash": "0bbc11a010690f85380f523a0f28013f408b2a9c66a7d724a3548c92471fc57a"
+}
