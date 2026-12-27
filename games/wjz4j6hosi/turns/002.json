@@ -1,0 +1,46 @@
+{
+  "v": 7,
+  "game": "wjz4j6hosi",
+  "mode": "auto",
+  "n": 2,
+  "prev": "1fc3207b489a98a0a95b0d9ca76cb8c150d029b8c9f17bcfdecf187a71c9fea1",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 96
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 114,
+    "points": [
+      [380, 1504],
+      [347, 1511],
+      [315, 1522],
+      [285, 1538],
+      [258, 1559],
+      [234, 1583],
+      [215, 1611],
+      [199, 1641],
+      [189, 1674],
+      [183, 1707]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-27T20:37:34.166Z",
+  "call": "island",
+  "answered": true,
+  "hash": "65a5c6e8fbde1d02ae0b2ea5ad852c43dfdb650807d693b123b4beeebf0ba09a"
+}
