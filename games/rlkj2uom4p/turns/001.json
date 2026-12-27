@@ -1,0 +1,123 @@
+{
+  "v": 3,
+  "game": "rlkj2uom4p",
+  "mode": "duo",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 65
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [
+        651,
+        264
+      ],
+      [
+        581,
+        263
+      ],
+      [
+        513,
+        279
+      ],
+      [
+        454,
+        314
+      ],
+      [
+        393,
+        349
+      ],
+      [
+        330,
+        375
+      ],
+      [
+        279,
+        423
+      ],
+      [
+        269,
+        489
+      ],
+      [
+        315,
+        541
+      ],
+      [
+        354,
+        599
+      ],
+      [
+        399,
+        652
+      ],
+      [
+        444,
+        706
+      ],
+      [
+        498,
+        749
+      ],
+      [
+        567,
+        757
+      ],
+      [
+        629,
+        733
+      ],
+      [
+        678,
+        684
+      ],
+      [
+        714,
+        624
+      ],
+      [
+        745,
+        562
+      ],
+      [
+        773,
+        498
+      ],
+      [
+        779,
+        429
+      ],
+      [
+        752,
+        367
+      ],
+      [
+        704,
+        316
+      ],
+      [
+        649,
+        273
+      ]
+    ]
+  },
+  "at": "2026-12-27T04:10:09.258Z",
+  "sig": "kh3506o00lUE6M6QltJAJbxRpV7-PcyBG01ashVQ4MC8vdBYesdecdcTsBa0WuN1G2sCDzBfGI3vMu8nguearg",
+  "call": null,
+  "answered": true,
+  "hash": "3a73d62354e481eacab15789c677022ea348bbdfa1127e27a3d320f4fcd32722"
+}
