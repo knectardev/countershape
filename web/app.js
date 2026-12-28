@@ -185,8 +185,8 @@ function bindScreen() {
   $('tabs').addEventListener('pointermove', (e) => { if (from !== null && e.clientY - from > 24) { from = null; swiped = true; drawer(false); } });
   for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { from = null; });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && opened() && !document.querySelector('dialog[open]')) { drawer(false); $('menu').focus({ preventScroll: true }); } });
-  // Where the drawer covers the page, a tap beside it closes it and draws nothing.
-  $('board').addEventListener('pointerdown', (e) => { if (opened() && !wide.matches) { e.stopPropagation(); showAll(); drawer(false); } }, true);
+  // Where the drawer covers the page, a tap beside it closes it and draws nothing. A drawing that moves by touch stays in hand, so its settings can be tried out.
+  $('board').addEventListener('pointerdown', (e) => { if (opened() && !wide.matches && !e.target.matches('.touch')) { e.stopPropagation(); showAll(); drawer(false); } }, true);
   new ResizeObserver(() => { fit(); if (!game.turns.length) redraw(); settle(); }).observe($('board'));
   new ResizeObserver(settle).observe(box);
   $('full').hidden = !document.fullscreenEnabled;
@@ -962,7 +962,7 @@ async function animate() {
   try {
     const { setInMotion } = await import('./motion.js');
     if (stopped) return;
-    motion = setInMotion({ turns, sheet: $('sheet'), say: (text) => { $('motion-now').textContent = text; }, onFail: stop });
+    motion = setInMotion({ turns, sheet: $('sheet'), say: (text) => { $('motion-now').textContent = text; }, hint: whisper, onFail: stop });
   } catch { if (!stopped) stop('The motion did not load. Check your connection and try again.'); }
 }
 

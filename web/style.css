@@ -70,7 +70,7 @@ input[type=range] { width: 100%; height: 1.75rem; accent-color: var(--pen); }
 .maker-side figure { background: var(--sheet); max-width: 15rem; } .maker-side img { display: block; width: 100%; height: auto; aspect-ratio: 1; } .maker-side figcaption { min-height: 0; padding: .2rem .5rem; font-size: .85rem; color: var(--soft); }
 .maker-end { grid-area: end; display: grid; grid-template-columns: auto 1fr; gap: .5rem; }
 /* While a drawing moves, its controls take the place of the turn's. Every color is set here, so no dark theme can wash them out. */
-#sheet { position: relative; } .motion { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sheet { position: relative; } .motion { position: absolute; inset: 0; width: 100%; height: 100%; } .motion.touch { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; } .motion.touch:active { cursor: grabbing; } .motion:focus-visible { outline-offset: -3px; }
 #motion { display: grid; gap: .8rem; color: var(--ink); } #motion .choice button { min-height: 2.75rem; border-color: var(--ink); background: var(--sheet); color: var(--ink); font-weight: 600; } #motion .choice [aria-pressed=true] { background: var(--ink); color: var(--on); }
 #motion .slide { grid-template-columns: 7.5rem 1fr; min-height: 2.5rem; color: var(--ink); } #motion-about { min-height: 4.2em; }
 .check { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 600; color: var(--ink); cursor: pointer; } .check input[type=checkbox] { width: 1.35rem; min-height: 1.35rem; height: 1.35rem; accent-color: var(--pen); }
@@ -153,7 +153,7 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #motion { gap: .4rem; padding-top: 0; } #motion-about { display: none; } #motion .slide { margin: 0; min-height: 2.2rem; } .moving .tabs { height: 2.4rem; }
 /* The menu button makes way for the drawer it opened, and Play rides on top of it. */
 .open #menu { visibility: hidden; } .open .dock { padding-bottom: 0; } .open :is(#hint, .top, #act) { display: none; }
-#motion-close { display: none; } .moving #motion-close { display: grid; } .moving :is(#undo, #wipe, #tool, .go, .top, #tabs button:not(#fold)) { display: none; }
+#motion-close, #motion-touch { display: none; } .moving :is(#motion-close, #motion-touch) { display: grid; } #motion-touch[aria-pressed=true] { background: #f4f4f1; color: #0b0b0e; } .moving :is(#undo, #wipe, #tool, .go, .top, #tabs button:not(#fold)) { display: none; }
 @media (min-width: 761px), (min-aspect-ratio: 5/4) {
   #drawer { position: absolute; right: calc(env(safe-area-inset-right, 0px) + .75rem); bottom: .75rem; width: 22.5rem; max-height: min(calc(100dvh - 5rem), 44rem); border-radius: 1.1rem; }
   .low { padding: 0; } .open #menu { visibility: visible; } .open .dock { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.4rem); } .open #hint { display: block; } .open .top { display: grid; } .open #act:not([hidden]) { display: inline-flex; }
