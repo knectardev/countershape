@@ -1,0 +1,53 @@
+{
+  "v": 8,
+  "game": "ucdexlhqpd",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "blocks",
+  "fill": {
+    "tissue": "tangle",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 1
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [411, 505],
+      [424, 533],
+      [427, 566],
+      [427, 599],
+      [427, 632],
+      [427, 665],
+      [425, 698],
+      [416, 730],
+      [414, 762],
+      [420, 793]
+    ]
+  },
+  "texture": null,
+  "background": "#151515",
+  "at": "2026-12-28T13:37:48.805Z",
+  "sig": "HxEL2qPjLF3zUQgxtnBMs9l_AM-Kbl56E2nIhFH64_Ay80NkzE8NbuP1Z2PxHkCp0vd1XSjcHF3QrLaszW6ARw",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 3,
+    "end": 6,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "998008110f5ee779f313d4b0b5819c06302672fb58063aac88f9a060954344b7"
+}
