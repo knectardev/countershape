@@ -1,0 +1,56 @@
+{
+  "v": 8,
+  "game": "ucdexlhqpd",
+  "mode": "auto",
+  "n": 5,
+  "prev": "4b77ec4a945d00566393363a8e1887fc590050954d0423135830c4cc3721fc2d",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "zebra",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 56
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 109,
+    "points": [
+      [292, 857],
+      [274, 886],
+      [253, 912],
+      [232, 938],
+      [211, 964],
+      [192, 991]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T13:43:47.524Z",
+  "sig": "kzAAdC2pYrldRhEBfpJ0gHICbb_alXLHWJfXI5BqXzNiOIDS9h85U5CZ1IKyIxkeYSYEoD5eMODk0iMZij7iwA",
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [668, 1507],
+        [653, 1477],
+        [650, 1444],
+        [653, 1410],
+        [657, 1377],
+        [661, 1343],
+        [662, 1309],
+        [664, 1276]
+      ]
+    }
+  ],
+  "seat": 0,
+  "page": null,
+  "call": "straight",
+  "answered": true,
+  "hash": "1490fff2a00ef7b4188640fd04791b401bc84010d9c23318d9f4c186f361c3d0"
+}
