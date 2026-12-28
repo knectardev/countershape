@@ -1,0 +1,66 @@
+{
+  "v": 8,
+  "game": "csgnpqm2pk",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "mosaic",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 65
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "points": [
+      [770, 584],
+      [652, 546],
+      [524, 534],
+      [410, 581],
+      [328, 675],
+      [300, 795],
+      [399, 866],
+      [504, 937],
+      [572, 1044],
+      [610, 1165],
+      [653, 1285],
+      [648, 1411],
+      [541, 1457],
+      [421, 1426],
+      [322, 1350],
+      [278, 1229],
+      [315, 1112],
+      [418, 1037],
+      [522, 963],
+      [604, 865],
+      [671, 757],
+      [765, 672],
+      [760, 557]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-28T14:56:43.917Z",
+  "sig": "WfyFiRr7p6dXGagZGgt0hn1UPGfozFCbZlWw1Py-HrzcbjF8Mv9OaoKCyW704HKs2LV2IkqlnoBRJER2og2gMw",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 3,
+    "end": 6,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "eea6f9a53d3a657e7ae03a3cf4435e7f35cf440b2b1e5526e279427b6c1d87ff"
+}
