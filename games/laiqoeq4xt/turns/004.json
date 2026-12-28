@@ -1,0 +1,50 @@
+{
+  "v": 8,
+  "game": "laiqoeq4xt",
+  "mode": "auto",
+  "n": 4,
+  "prev": "6da06e594da53f9929ba411adecdfb3859dcb40b56e12516f1df40f99773ad2f",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 97
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 126,
+    "over": 1,
+    "points": [
+      [420, 1429],
+      [409, 1462],
+      [396, 1495],
+      [382, 1526],
+      [366, 1557],
+      [348, 1588],
+      [329, 1617],
+      [308, 1645],
+      [286, 1672],
+      [262, 1698],
+      [237, 1722],
+      [211, 1746],
+      [184, 1767],
+      [156, 1788]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T14:26:00.077Z",
+  "call": "far",
+  "answered": true,
+  "hash": "e2a89409c92d8d624782b4d32acebe3365633dcbb6653141c9f480174125b21b"
+}
