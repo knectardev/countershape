@@ -2,6 +2,7 @@ import { BOXES, RULES, contrast, groundColor, grounds } from './lib/color.js';
 import { renderDrawing, stack } from './lib/drawing.js';
 import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
+import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
 import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
 import { sheet } from './lib/render.js';
@@ -32,6 +33,7 @@ async function api(path, body) {
 const game = {
   id: null, mode: 'auto', turns: [], states: [blank()], me: null, guest: null, busy: false, commits: new Map(), repo: null, first: null,
   box: 'poster', ground: 0, fill: { tissue: 'contour', rule: 'neighbors', grain: 3, roll: 0 }, habit: 'swell', reach: 95, texture: null, sketch: [],
+  made: null, // the texture that the machine offers for this turn. It is the fill called 'made' until it is played
   house: CLASSIC, // the rules of a drawing that has no turns yet
   people: [], who: 0, // everyone at this screen, and who of them draws now in open play
   page: SIZE, tall: false, // the height of a page that has no turns yet, and whether it takes the shape of the screen
@@ -302,12 +304,14 @@ const drafts = {
   set: (slot, texture) => (texture ? localStorage.setItem(drafts.at(slot), JSON.stringify(texture)) : localStorage.removeItem(drafts.at(slot))),
 };
 const mineId = () => textureId(game.turns.length + 1);
+// The machine invents one from a number. The turn that plays it keeps the number.
+const invent = () => { game.made = { made: 1, seed: Math.floor(Math.random() * SEEDS) }; };
 
 // The texture buttons wear the drawing's markers and the picked color rule, as the fill itself would.
 // Until a new picture is ready, a button keeps the one it had.
 const painted = new Map(), BLANK = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>';
 const boxNow = () => game.turns[0]?.box ?? game.box, lookNow = () => `${boxNow()}:${game.fill.rule}`;
-const pictureOf = (key) => { const texture = key === mineId() ? game.texture : texturesIn(game.turns)[key]; return { id: texture ? JSON.stringify(texture) : key, tissue: key, texture }; };
+const pictureOf = (key) => { const texture = key === 'made' ? game.made : key === mineId() ? game.texture : texturesIn(game.turns)[key]; return { id: texture ? JSON.stringify(texture) : key, tissue: key, texture }; };
 const wear = (key) => painted.get(pictureOf(key).id)?.src ?? BLANK;
 let paint = null;
 function hang({ id, look, src }) {
@@ -354,19 +358,32 @@ function buildFills() {
   tiles($('tissues'), Object.fromEntries(Object.entries(TISSUES).map(([key, { label }]) => [key, { label, src: wear(key) }])), get, (key) => { game.fill.tissue = key; }, $('fills'));
   $('hand').hidden = !open;
   if (!open) {
-    $('hand-note').textContent = 'This drawing began before hand-drawn textures. Start a new drawing to make your own.';
+    $('hand-note').textContent = 'This drawing began before new textures. Start a new drawing to make your own.';
     return;
   }
   const shared = Object.entries(texturesIn(game.turns)).map(([key, texture]) => {
-    const n = textureTurn(key), by = `Drawn by ${turnAt(game.turns, n).author.name} in turn ${nth(n)}`;
+    const n = textureTurn(key), by = `${texture.made ? 'Invented by the machine for' : 'Drawn by'} ${turnAt(game.turns, n).author.name} in turn ${nth(n)}`;
     return [key, { label: `Turn ${nth(n)}`, src: wear(key), title: by }];
   });
   const set = Object.fromEntries([...(game.texture ? [[mineId(), { label: 'Yours', src: wear(mineId()), title: 'Your new texture' }]] : []), ...shared]);
   tiles($('hand'), set, get, (key) => { game.fill.tissue = key; game.fill.roll = 0; }, $('fills')); // starts with one large sketch at the heart
   const pencil = el('button', { type: 'button', className: Object.keys(set).length ? '' : 'wide' }, el('img', { src: '/pencil.svg', alt: '', width: 56, height: 56 }), el('span', { textContent: game.texture ? 'Edit yours' : Object.keys(set).length ? 'Draw one' : 'Draw your own texture' }));
   pencil.addEventListener('click', makeTexture);
-  $('hand').prepend(pencil);
-  $('hand-note').textContent = game.texture ? `Play yours in a turn and ${everyone().toLowerCase()} can use it from then on.` : shared.length ? `Drawn in this game. ${everyone()} can use them.` : `Once played, ${everyone().toLowerCase()} can use it.`;
+  $('hand').prepend(pencil, machineTile());
+  $('hand-note').textContent = game.texture ? `Play yours in a turn and ${everyone().toLowerCase()} can use it from then on.` : shared.length ? `Made in this game. ${everyone()} can use them.` : `Once played, ${everyone().toLowerCase()} can use it.`;
+}
+
+// The first tap picks what the machine shows. Every tap after that has it invent another.
+function machineTile() {
+  const picture = el('img', { src: wear('made'), alt: '', width: 56, height: 56 });
+  const button = pressable([picture, el('b', { textContent: '↻', ariaHidden: true }), el('span', { textContent: 'Machine' }), el('span', { textContent: 'Another' })], game.fill.tissue === 'made', () => {
+    if (game.fill.tissue === 'made') invent();
+    Object.assign(game.fill, { tissue: 'made', roll: 0 });
+    pressOnly($('fills'), button);
+    paintFills();
+    redraw();
+  }, { title: 'A texture the machine invents. Tap again for another.', value: 'made', className: 'machine' });
+  return button;
 }
 
 function addShuffle() {
@@ -408,6 +425,7 @@ function buildControls(keep = false) {
 
   // Start from any fill, so a new line is alive at once.
   if (!keep) game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
+  if (!keep || !game.made) invent(); // a new one for every turn
   const { slot } = whoseTurn().player;
   const draft = drafts.get(slot);
   game.texture = draft && { ...draft, grown: 1 };
@@ -449,11 +467,11 @@ function buildGrounds() {
 
 // The turn as it would be sent, minus the signature.
 function draftTurn(who) {
-  const n = game.turns.length + 1, [first, ...rest] = steps().map((s) => s.line), more = rest.map(({ habit, reach, edge, ...line }) => line);
+  const n = game.turns.length + 1, invented = game.fill.tissue === 'made', [first, ...rest] = steps().map((s) => s.line), more = rest.map(({ habit, reach, edge, ...line }) => line);
   const wet = Boolean(first?.smear); // a smear has no filling
   return {
     v: edition(), game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
-    box: n === 1 ? game.box : null, fill: wet ? null : { ...game.fill }, line: first ?? null, ...(edition() > 3 ? { texture: !wet && game.fill.tissue === textureId(n) ? game.texture : null } : {}),
+    box: n === 1 ? game.box : null, fill: wet ? null : { ...game.fill, ...(invented ? { tissue: textureId(n) } : {}) }, line: first ?? null, ...(edition() > 3 ? { texture: wet ? null : invented ? game.made : game.fill.tissue === textureId(n) ? game.texture : null } : {}),
     ...(edition() > 4 ? { background: n === 1 ? background() : null } : {}),
     ...(edition() > 5 ? { house: n === 1 ? game.house : null, more: more.length ? more : null, seat: who.seat } : {}),
     ...(edition() > 6 ? { page: n === 1 ? game.page : null } : {}),
@@ -990,7 +1008,7 @@ async function submit(event) {
     turn.sig = await sign(who.player.keys, turn);
     if (here() && n === 1) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to clear it by itself
     const { turns, commits } = await send(turn, game.turns);
-    if (turn.texture) drafts.set(who.player.slot, null);
+    if (turn.texture?.strokes) drafts.set(who.player.slot, null);
     commits.forEach((sha, i) => game.commits.set(n + i, sha));
     if (!here()) {
       history.replaceState(null, '', `/?g=${game.id}`);

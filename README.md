@@ -11,7 +11,7 @@ A turn is one whole territory, and every choice in it changes the line you just 
 - **Under or over:** you pick which. **Under** never covers the drawing: the shape grows beneath and around what is there. **Over** lies on top and covers what it crosses. Every turn starts on Under. While you draw, the wide band shows where the shape will lie, and tapping the other one moves the same line.
 - **Join or stay apart:** under the drawing, a line that touches a shape anywhere on its way joins it, and the shapes it joins are outlined until you play. One that touches nothing is an island, with a narrow open channel around it. A line from one island to another joins the two.
 - **Or smear what is there:** pick Smear and drag a finger across the drawing. Whatever is under it is pulled along, most in the middle and not at all at the rim. It moves the outlines of the shapes, and their textures stay where they are: what an outline takes in is filled in the same texture. The options can let it stretch the textures too. A smear adds no shape, so it has no pattern, texture or color, only a width. Auto never smears.
-- **Pick its texture:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze, or one of ten from a paper sketchbook: bones, tangle, mosaic, zebra, thorns, confetti, quilt, warp, geodes or canyon. The textures scroll. Auto uses the sketchbook ones once a player has used one in that drawing. Or draw a fill texture by hand (below).
+- **Pick its texture:** pick what expands inside it: contours, ribs, weave, cells, shatter, whorl or maze, or one of ten from a paper sketchbook: bones, tangle, mosaic, zebra, thorns, confetti, quilt, warp, geodes or canyon. The textures scroll. Auto uses the sketchbook ones once a player has used one in that drawing. Or draw a fill texture by hand, or have the machine invent one (both below).
 - **Color it by a rule:** neighbors never match, flip at every line, drift from the rim to the heart, or stay sparse. The first player picks the box of markers, and a background from the same colors, the outline color or plain paper. A new drawing starts on the outline color, which is black in every box but Meadow, where it is navy. The background applies to the whole drawing. Shapes keep the plain paper color inside.
 - **Repeating:** you can use any pattern and fill, including the ones from the turn just before yours. Auto never repeats those, to keep its answers varied.
 - **The call:** an instruction taken from the last turn, such as "Keep it short. Make a bud." You may ignore it. The record shows who answered.
@@ -57,6 +57,12 @@ The four functions of the first edition live on in the fillings: ribs, weave and
 - **Shuffle** changes how the sketch spreads: a colony (one large, then smaller wherever there is room), sprouts (its loose ends grow smaller sketches), a sunflower, or an echo (few and large, the rest ripples). "Finer" changes the scale, and the color rule colors shapes, dots and ripples.
 
 The strokes are saved in the turn that first uses them, so they are signed and replayed with it. `lib/texture.js` holds the limits and `lib/seedling.js` grows them.
+
+## Textures the machine invents
+
+The "Machine" tile shows a texture that nobody drew and no list holds. Tap it to use it, and tap again for another. It is played, shared, reused and borrowed by Auto just like one drawn by hand.
+
+Each is a number from 0 to 999,999, and only the number is saved in the turn. The number picks one of six ways of building (crossing waves, knots, a loom where each row decides the next, sums on graph paper, a sheet folded again and again, broken orbits) and everything about it: how it bends, whether it runs in rings or mirrors, and what is drawn inside each piece. "Shuffle" lays the same texture out another way. `lib/machine.js` holds the recipes; changing one changes the drawings that used it.
 
 ## Who drew what
 
