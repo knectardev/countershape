@@ -1,0 +1,49 @@
+{
+  "v": 8,
+  "game": "ephd2jqgzd",
+  "mode": "auto",
+  "n": 3,
+  "prev": "f3f747ccc8e8b2926b822e08a8b2c9090d71314ef1f6a620c930de8293f13854",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "quilt",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 0
+  },
+  "line": {
+    "habit": "stair",
+    "reach": 95,
+    "points": [
+      [776, 899],
+      [763, 929],
+      [757, 960],
+      [747, 991],
+      [739, 1023],
+      [730, 1054],
+      [721, 1085],
+      [712, 1117],
+      [703, 1148],
+      [695, 1179],
+      [687, 1211],
+      [675, 1240]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T11:34:40.360Z",
+  "sig": "o6KHznni4zPJYM8luJlbJRCo8nLJLVcP2pWfuuI3Vso12F4-zgCBtxIqSp7qnzt9P7N4rlnU4tNq-LH1KVfW1w",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "hug",
+  "answered": false,
+  "hash": "91819cac0aaf455bde5ca1bca0cccbbb751c4cf032fbc03351591c2f4df5536e"
+}
