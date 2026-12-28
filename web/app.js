@@ -132,7 +132,7 @@ function whisper(text) {
   if (text) { $('hint').textContent = text; faded = setTimeout(() => $('hint').classList.remove('on'), 4500); }
   $('hint').classList.toggle('on', Boolean(text));
 }
-const chip = (name, n) => $('turn-line').replaceChildren(name, n ? el('small', { textContent: `${name ? '  ' : ''}${house().end ? `${nth(n)} of ${house().end}` : `turn ${nth(n)}`}` }) : '');
+const chip = (name, n) => $('turn-line').replaceChildren(name ? el('span', { textContent: name }) : '', ' ', n ? el('small', { textContent: `${house().end ? `${nth(n)} of ${house().end}` : `turn ${nth(n)}`}` }) : '');
 const act = (label, run) => { $('act').hidden = !label; $('act').textContent = label ?? ''; $('act').onclick = run ?? null; };
 const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidden = $('tool').hidden = true; glow(); };
 
@@ -858,6 +858,21 @@ async function submit(event) {
   }
 }
 
+// ---------- the way home ----------
+// Turns that are played stay where they are. Only what is drawn and not played yet would be lost, so then it asks first.
+function bindLeave() {
+  let to = '/#';
+  for (const link of $('game').querySelectorAll('#leave, .ways a')) link.addEventListener('click', (e) => {
+    if (!game.strokes.length || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    to = link.href;
+    $('leave-text').textContent = game.optimistic ? 'Your turn is still being saved. Leave now and it may be lost.' : `What you drew is not played yet, so it will be lost.${game.turns.length ? ' The turns before it stay.' : ''}`;
+    $('leave-ask').showModal();
+  });
+  $('leave-yes').addEventListener('click', () => { location.href = to; });
+  $('leave-no').addEventListener('click', () => $('leave-ask').close());
+}
+
 // ---------- finishing early ----------
 function endText() {
   const left = others(), unplayed = game.strokes.length ? ' What you have not played is left out.' : '', stays = `It stays as it is now, with ${count(drawnIn(game.turns).length)}. Nobody can add to it after that.`;
@@ -1020,6 +1035,7 @@ async function play(params) {
   tint(background());
   game.busy = true; // nothing is drawn until the drawing and its players are here
   bindScreen();
+  bindLeave();
   stage = makeStage($('layers'), 'game');
   const sorry = (message) => {
     $('call').textContent = message;

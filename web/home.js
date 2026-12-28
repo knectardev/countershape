@@ -114,10 +114,17 @@ function clearArt() {
 }
 const covered = (body) => body.reduce((sum, v) => sum + (v < 0), 0) / body.length;
 
+// On the first screen the bar leads to the collection, and everywhere else it leads home.
+function signpost() {
+  const away = view !== 'line' || location.hash === '#gallery';
+  $('to-gallery').hidden = away;
+  $('to-home').hidden = !away;
+}
 function show(next) {
   view = next;
   for (const name of ['line', 'who', 'sign', 'rules']) $(`say-${name}`).hidden = name !== next;
   $('home').dataset.view = next;
+  signpost();
   readWords();
   look(700);
 }
@@ -330,6 +337,11 @@ function bindSteps() {
   const others = stored('people', []);
   (Array.isArray(others) && others.length ? others.slice(0, PLAYERS - 1) : ['']).forEach((name) => person(String(name)));
   $('more-people').addEventListener('click', () => { person(); $('people').lastElementChild.querySelector('input').focus(); readWords(); look(400); });
+  for (const link of $('bar').querySelectorAll('.mark, #to-home')) link.addEventListener('click', (e) => { // on this page already, the steps after the first line are what it leaves
+    if (location.hash === '#gallery' || view === 'line' || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    reset();
+  });
   $('blank').addEventListener('click', () => { run++; mine = shape = null; clearArt(); $('label').hidden = true; ask(); });
   $('clear').addEventListener('click', reset);
   $('signed').addEventListener('click', () => sign(null));
@@ -401,7 +413,7 @@ async function route() {
   document.documentElement.classList.toggle('hall', all);
   $('collection').hidden = !all;
   $('home').hidden = all;
-  $('to-gallery').hidden = all;
+  signpost();
   scrollTo(0, 0);
   if (all) {
     run++;

@@ -17,7 +17,7 @@
 <body>
 <header class="bar" id="bar" hidden>
   <a class="mark" href="/#" aria-label="Countershape" data-clear="2"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg><span>Countershape</span></a>
-  <nav><a id="resume" hidden data-clear="6"></a><a href="#gallery" id="to-gallery" data-clear="6">Collection</a></nav>
+  <nav><a id="resume" hidden data-clear="6"></a><a href="#gallery" id="to-gallery" data-clear="6">Collection</a><a href="/#" id="to-home" hidden data-clear="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.5v10h4.3V14h3.4v5.5H18v-10"/></svg>Home</a></nav>
 </header>
 
 <main id="home" hidden>
@@ -78,6 +78,7 @@
     <g id="under"></g><g id="layers"></g><g id="glow"></g><g id="overlay"></g>
   </svg></div></div>
   <p id="keys" class="sr">Press Enter to start a line on the edge of the drawing, and again to try another place. Every other place is open page, where the line becomes an island. Under and Over in the switch decide whether it goes under the drawing or covers it. Arrow keys grow the line. Backspace shortens it, then removes it. When Fill is chosen, Enter fills the largest empty space, arrow keys pick another one, and Backspace undoes it.</p>
+  <a id="leave" class="round chrome" href="/#" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 9.5v10h4.3V14h3.4v5.5H18v-10"/></svg></a>
   <div class="top chrome">
     <div class="now"><button type="button" id="chip" class="glass" aria-label="Show what to draw"><i></i><span id="turn-line"></span></button><div id="who" role="group" aria-label="Who is drawing" hidden></div></div>
     <div id="say" class="glass" aria-live="polite"><h1 id="call">Opening the drawing.</h1><p id="call-state"></p><p id="asked"></p></div>
@@ -127,7 +128,7 @@
         <div id="hands" class="hands"></div>
         <ol id="ledger" aria-labelledby="score-title"></ol>
         <p id="publish" class="fine" role="status"></p>
-        <p><a href="/#gallery">Collection</a></p>
+        <p class="ways"><a href="/#">Home</a><a href="/#gallery">Collection</a></p>
       </section>
       <form id="motion" hidden>
         <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
@@ -150,6 +151,11 @@
   <p id="end-text"></p>
   <p class="error" id="end-error" role="alert"></p>
   <div class="pair"><button type="button" id="end-no">Keep drawing</button><button type="button" class="primary" id="end-yes">Finish drawing</button></div>
+</dialog>
+<dialog id="leave-ask" class="ask" aria-labelledby="leave-title">
+  <h2 id="leave-title">Leave this drawing?</h2>
+  <p id="leave-text"></p>
+  <div class="pair"><button type="button" id="leave-yes">Leave</button><button type="button" class="primary" id="leave-no">Keep drawing</button></div>
 </dialog>
 <dialog id="maker" aria-labelledby="maker-title">
   <div class="maker-head"><h2 id="maker-title">Draw a texture</h2><p>Draw lines, close a loop to make a colored shape, or tap for a dot. The pen sets how thick the next one is. Your sketch is a seed: it spreads through the shape, never twice the same.</p></div>
