@@ -1,0 +1,66 @@
+{
+  "v": 8,
+  "game": "gxeuezt2sl",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "confetti",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 26
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "points": [
+      [827, 1309],
+      [721, 1309],
+      [615, 1297],
+      [506, 1291],
+      [403, 1260],
+      [315, 1197],
+      [235, 1123],
+      [163, 1042],
+      [137, 937],
+      [152, 830],
+      [202, 734],
+      [281, 660],
+      [375, 605],
+      [478, 569],
+      [586, 570],
+      [676, 629],
+      [750, 709],
+      [806, 802],
+      [831, 907],
+      [833, 1016],
+      [826, 1125],
+      [780, 1221],
+      [711, 1303]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-28T04:24:47.936Z",
+  "sig": "7HT2Bdq43T5csFKFf9PnRg6pTjJZ-gjlAjBVlu6VeRUkT-89J5AQlwbOJq60WT_YmKZDhiHLmhL5g9swMtparg",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "25fe8e77c9caac87a8f1ef262c2ffcb2b71855fb536fd3c37612538512bc4161"
+}
