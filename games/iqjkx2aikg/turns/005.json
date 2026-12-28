@@ -1,0 +1,28 @@
+{
+  "v": 8,
+  "game": "iqjkx2aikg",
+  "mode": "auto",
+  "n": 5,
+  "prev": "738bbb6db8397fd62b3beff5ace42d71aa715a0c0cf63e35693ab2be99aaffac",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": null,
+  "line": null,
+  "texture": null,
+  "background": null,
+  "end": 1,
+  "at": "2026-12-28T21:44:18.691Z",
+  "sig": "NOnc7S9WnzBoRjwiPdOFpMRlMk2DitgURXPulHhMiIfohQ8t3j9PHy29_HSPPa3tTpB9xadMum5UkbmQlCd4Qw",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": null,
+  "answered": true,
+  "hash": "dce1bc77bd25818501d03051df18b9c1e40bce2b4b317b54da72556e906eb0c0"
+}
