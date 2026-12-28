@@ -3,9 +3,9 @@ import { SIZE, clamp, length, resample } from './lib/field.js';
 import { LIMITS } from './lib/rules.js';
 
 // Turns a freehand stroke into the few whole-number points a turn stores.
-export function asPoints(path, height) {
+export function asPoints(path, height, most = LIMITS.points) {
   const total = length(path), pts = total < 14 ? [path[0], [path[0][0] + (path[0][0] > SIZE / 2 ? -40 : 40), path[0][1]]] : path;
-  return resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, LIMITS.points - 2)).map(([x, y]) => [clamp(Math.round(x), 0, SIZE), clamp(Math.round(y), 0, height)]);
+  return resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, most - 2)).map(([x, y]) => [clamp(Math.round(x), 0, SIZE), clamp(Math.round(y), 0, height)]);
 }
 
 export const bringLine = (id, line) => { try { sessionStorage.setItem('line', JSON.stringify({ id, ...line })); } catch { /* the game then starts on a blank page */ } };

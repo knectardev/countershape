@@ -4,9 +4,10 @@ const HEAD = '#version 300 es\nprecision highp float;';
 const map = (down) => `uniform highp sampler2D mesh; vec2 place(vec2 p){ vec2 q = clamp(p, 0., 1.) * vec2(${Q}., ${down}.); ivec2 i = ivec2(min(floor(q), vec2(${Q - 1}., ${down - 1}.))); vec2 f = q - vec2(i);
   return mix(mix(texelFetch(mesh, i, 0).xy, texelFetch(mesh, i + ivec2(1, 0), 0).xy, f.x), mix(texelFetch(mesh, i + ivec2(0, 1), 0).xy, texelFetch(mesh, i + ivec2(1, 1), 0).xy, f.x), f.y); }`;
 
-export function makeView(canvas, height = 1000) {
+// `clear` keeps the page around the shapes see-through.
+export function makeView(canvas, height = 1000, clear = false) {
   const { QY } = downFor(height), points = V * (QY + 1), MAP = map(QY);
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: clear });
   if (!gl) return null;
   const program = (vs, fs) => {
     const p = gl.createProgram();
@@ -34,6 +35,7 @@ export function makeView(canvas, height = 1000) {
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mesh);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, clear);
   let count = 0, ink = [0, 0, 0];
   return {
     close: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
@@ -53,7 +55,7 @@ export function makeView(canvas, height = 1000) {
       gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, V, QY + 1, 0, gl.RG, gl.FLOAT, at);
       gl.disable(gl.BLEND); gl.useProgram(sheet.p); gl.uniform1i(sheet.u('mesh'), 1); gl.uniform1i(sheet.u('art'), 0);
       gl.bindVertexArray(sheetShape); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_INT, 0);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(lines.p);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(lines.p);
       gl.uniform1i(lines.u('mesh'), 1); gl.uniform2f(lines.u('size'), wide, high); gl.uniform3fv(lines.u('ink'), ink);
       gl.bindVertexArray(lineShape); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     },

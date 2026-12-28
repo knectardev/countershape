@@ -1,18 +1,21 @@
 // Keeps an SVG group in step with a drawing and animates new growth along the line that made it.
+import { BOXES, groundColor } from './lib/color.js';
 import { layer, stack } from './lib/drawing.js';
 import { dist, heightOf, loops } from './lib/field.js';
-import { fillerOf, linesOf, turnAt } from './lib/rules.js';
+import { sheet } from './lib/render.js';
+import { fillerOf, linesOf, smears, turnAt } from './lib/rules.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const still = () => calm.matches;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
-export function makeStage(parent, scope) {
+// A stage without a page of its own puts a see-through canvas exactly over the drawing with `lay`. Otherwise the canvas fills whatever holds the drawing.
+export function makeStage(parent, scope, lay) {
   const shown = new Map();
   const waiting = new Set();
   let hurried = false;
-  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name]);
+  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name, t.drags]);
 
   function show(turns, territories) {
     const list = stack(territories), keep = new Set(list.map((t) => t.n));
@@ -49,8 +52,9 @@ export function makeStage(parent, scope) {
   }
 
   // Plays turn `n`: its lines grow one after another, then their filling spreads in all of them together.
-  // Edition 2 filled the territory before it first.
-  async function play(turns, territories, n) {
+  // Edition 2 filled the territory before it first. A turn that smears needs the shapes as they were `before` it.
+  async function play(turns, territories, n, before = territories) {
+    if (smears(turns.find((t) => t.n === n))) return drag(turns, territories, n, before);
     const now = turns.filter((t) => t.n <= n), turn = now.at(-1), own = turn.v > 2, upTo = (k) => territories.filter((t) => t.by <= k), pieces = territories.filter((t) => t.by === n), pace = 1 / Math.sqrt(pieces.length || 1);
     const grow = async (list) => { for (const [i, t] of pieces.entries()) { show(list, [...upTo(n - 1), ...pieces.slice(0, i + 1)]); await reveal(shown.get(t.n)?.node, t, pace); } };
     const spread = async (k) => { show(now, upTo(k)); await Promise.all(territories.filter((t) => t.by === k).map((t) => reveal(shown.get(t.n)?.node.querySelector(':scope > g:nth-of-type(2)'), t))); };
@@ -58,9 +62,30 @@ export function makeStage(parent, scope) {
     if (turn.fill) await spread(own ? n : n - 1);
     if (!own && turn.line) await grow(now);
   }
+  // Smears the drawing in front of the player, as the finger did.
+  async function drag(turns, territories, n, before) {
+    const now = turns.filter((t) => t.n <= n), was = now.slice(0, -1);
+    if (still() || hurried) return show(now, territories);
+    show(was, before);
+    const canvas = Object.assign(document.createElement('canvas'), { className: 'motion wet' });
+    if (lay) lay(canvas, heightOf(before[0].phi)); else parent.closest('svg').after(canvas);
+    let view = null;
+    try {
+      const { makeSmear } = await import('./smear-view.js');
+      if (!hurried && parent.isConnected) view = await makeSmear(canvas, wetPaint(was, before));
+      canvas.classList.toggle('on', Boolean(view));
+      await view?.play(linesOf(now.at(-1)), () => hurried || !parent.isConnected);
+    } catch { /* the smear then appears at once */ }
+    if (parent.isConnected) show(now, territories);
+    await frame();
+    view?.close();
+    canvas.remove();
+  }
   // Ends the growth under way at once. Until it is called with false, new growth appears without waiting.
   const hurry = (on = true) => { hurried = on; for (const wake of waiting) wake(); };
   // The drawing as standalone markup, taken from what is on the page already.
   const svg = (turns, territories) => { show(turns, territories); return [...parent.children].map((node) => new XMLSerializer().serializeToString(node)).join(''); };
-  return { show, play, hurry, svg, clear: () => { shown.clear(); parent.replaceChildren(); } };
+  // What the live smear needs to know of a drawing.
+  const wetPaint = (turns, territories) => { const height = heightOf(territories[0].phi); return { svg: sheet(turns[0].box, svg(turns, territories).replaceAll(' xmlns="http://www.w3.org/2000/svg"', ''), lay ? 'none' : groundColor(turns[0]), height), territories, height, dark: BOXES[turns[0].box].dark, clear: Boolean(lay) }; };
+  return { show, play, hurry, svg, wetPaint, clear: () => { shown.clear(); parent.replaceChildren(); } };
 }

@@ -110,7 +110,10 @@ function clearArt() {
   stage?.hurry();
   $('art-layers').replaceChildren(group);
   $('trace').replaceChildren();
-  stage = makeStage(group, 'home');
+  stage = makeStage(group, 'home', (canvas, page) => {
+    Object.assign(canvas.style, { inset: 'auto', left: `${camera.x}px`, top: `${camera.y}px`, width: `${camera.k * SIZE}px`, height: `${camera.k * page}px` });
+    $('ink').after(canvas);
+  });
 }
 const covered = (body) => body.reduce((sum, v) => sum + (v < 0), 0) / body.length;
 
@@ -169,7 +172,7 @@ async function perform(ids) {
       if (!on()) return;
       shape = { ...outline(states[n].body), box, page };
       if (!stroke) contours.follow(paint, 1500);
-      await stage.play(turns, states[n].territories, turns[n].n);
+      await stage.play(turns, states[n].territories, turns[n].n, states[n - 1]?.territories);
       if (!on()) return;
       await sleep(900);
     }
@@ -180,7 +183,7 @@ async function perform(ids) {
 }
 // Every shape begins as somebody's line.
 async function trace(turn) {
-  if (still() || !turn.line || turn.line.void) return;
+  if (still() || !turn.line || turn.line.void || turn.line.smear) return;
   const d = `M${curve(turn.line.points).map((p) => p.map(Math.round).join(' ')).join('L')}`;
   $('trace').innerHTML = `<path d="${d}" pathLength="1" style="stroke:${penVar(seatIn(turn))};stroke-width:${3.5 / camera.k}"/>`;
   const path = $('trace').lastElementChild;
