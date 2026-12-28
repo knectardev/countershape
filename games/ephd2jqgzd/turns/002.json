@@ -1,0 +1,39 @@
+{
+  "v": 8,
+  "game": "ephd2jqgzd",
+  "mode": "auto",
+  "n": 2,
+  "prev": "a0939b7448f31b8fc38bfcf897d525b8448e1c7a4737f2e6bb8cba228e6fa33c",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 32
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 94,
+    "points": [
+      [297, 1036],
+      [265, 1036],
+      [232, 1037],
+      [200, 1041]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T11:34:24.414Z",
+  "call": "bud",
+  "answered": true,
+  "hash": "f3f747ccc8e8b2926b822e08a8b2c9090d71314ef1f6a620c930de8293f13854"
+}
