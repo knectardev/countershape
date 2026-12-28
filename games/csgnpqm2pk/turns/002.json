@@ -1,0 +1,60 @@
+{
+  "v": 8,
+  "game": "csgnpqm2pk",
+  "mode": "auto",
+  "n": 2,
+  "prev": "eea6f9a53d3a657e7ae03a3cf4435e7f35cf440b2b1e5526e279427b6c1d87ff",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "flip",
+    "grain": 2,
+    "roll": 31
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 84,
+    "points": [
+      [792, 1360],
+      [776, 1330],
+      [795, 1303],
+      [814, 1331],
+      [845, 1342],
+      [874, 1359],
+      [881, 1391],
+      [870, 1422],
+      [847, 1446],
+      [816, 1458],
+      [786, 1473],
+      [754, 1464],
+      [725, 1448]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [328, 1515],
+        [305, 1544],
+        [278, 1567],
+        [247, 1586],
+        [214, 1599],
+        [178, 1605],
+        [142, 1606]
+      ]
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T14:56:43.917Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "4f91998fa201c2e3250cab20539c68824446d5029d83c18481162d31cc2160ef"
+}
