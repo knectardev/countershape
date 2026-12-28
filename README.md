@@ -30,6 +30,12 @@ The first turn fixes the rules of a drawing, and they are signed with it.
 
 A drawing on one screen stays in that browser. The server refuses it, so it is never published.
 
+## The front page
+
+The front page is the first move. A real drawing grows on a black screen until you draw a line of your own. The line swells in place, and only then the page asks who answers: Auto, someone here, or someone far away. The line goes along into the game, where its pattern, texture and color can still change before you press Play. "Start blank" skips it.
+
+The thin lines are contours: they show the distance to the nearest shape or letter, measured again whenever something grows (`web/contours.js`). Collection holds every drawing. "Continue" leads back to the last drawing you were in.
+
 ## The play screen
 
 While you play, the whole screen is the page. The turn, undo and clear float on it as small round buttons, and Play appears once there is a line or a fill. The prompt and the hints fade after a few seconds, and everything fades while you draw. Tap the turn to see the prompt again.

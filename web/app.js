@@ -1,68 +1,18 @@
 import { BOXES, RULES, contrast, groundColor, grounds } from './lib/color.js';
 import { renderDrawing, stack } from './lib/drawing.js';
-import { SIZE, TALLEST, clamp, curve, dist, length, loops, resample, sample } from './lib/field.js';
+import { SIZE, TALLEST, clamp, curve, dist, loops, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
-import { checkChain, createKeys, playerTurn, publicKey, sign } from './lib/ledger.js';
-import { CALLS, CLASSIC, HOUSE, LIMITS, PLAYABLE, PLAYERS, VERSION, add, answered, askers, blank, callFor, callText, cleanHouse, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, growTurn, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
+import { checkChain, playerTurn, sign } from './lib/ledger.js';
+import { CALLS, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, growTurn, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
 import { renderTerritory, sheet } from './lib/render.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
 import { aim, heartOf, pour, voidAt, voidsIn } from './lib/voids.js';
+import { home } from './home.js';
+import { asPoints, broughtLine } from './line.js';
 import { bindMaker, openMaker } from './maker.js';
+import { $, and, count, el, identity, names, penVar, possessive, pressOnly, pressable, readHouse, saved, stored } from './shared.js';
 import { frame, makeStage, sleep, still } from './stage.js';
-
-const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
-const penVar = (seat) => `var(--${['blue', 'red', 'green', 'purple'][seat]})`;
-const count = (n) => `${n} ${n === 1 ? 'turn' : 'turns'}`;
-const and = (list) => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
-const possessive = (name) => `${name}’${/s$/i.test(name) ? '' : 's'}`;
-
-// Players: a signing key stays in this browser. Only its public half is published.
-const db = new Promise((resolve, reject) => {
-  const open = indexedDB.open('countershape', 1);
-  open.onupgradeneeded = () => open.result.createObjectStore('keys');
-  open.onsuccess = () => resolve(open.result);
-  open.onerror = () => reject(open.error);
-});
-const request = async (mode, act) => {
-  const req = act((await db).transaction('keys', mode).objectStore('keys'));
-  return new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
-};
-async function identity(slot) {
-  let keys = await request('readonly', (s) => s.get(slot));
-  if (!keys) {
-    keys = await createKeys();
-    await request('readwrite', (s) => s.put(keys, slot));
-  }
-  return { keys, key: await publicKey(keys), slot };
-}
-const names = {
-  get: (slot) => localStorage.getItem(`name:${slot}`) ?? '',
-  set: (slot, name) => localStorage.setItem(`name:${slot}`, name),
-};
-
-// Drawings made together on one screen stay in this browser. Nothing of them is sent anywhere.
-const saved = (() => {
-  let shelf;
-  const act = async (mode, run) => {
-    shelf ??= new Promise((resolve, reject) => {
-      const open = indexedDB.open('countershape-games', 1);
-      open.onupgradeneeded = () => open.result.createObjectStore('games', { keyPath: 'id' });
-      open.onsuccess = () => resolve(open.result);
-      open.onerror = () => reject(open.error);
-    });
-    const work = (await shelf).transaction('games', mode), req = run(work.objectStore('games'));
-    return new Promise((resolve, reject) => { work.oncomplete = () => resolve(req.result); work.onabort = work.onerror = () => reject(new Error('This device could not save the drawing. Its storage may be full.')); });
-  };
-  return {
-    get: (id) => act('readonly', (s) => s.get(id)), all: () => act('readonly', (s) => s.getAll()), put: (record) => act('readwrite', (s) => s.put(record)),
-    drop: async ({ id, people }) => {
-      await act('readwrite', (s) => s.delete(id));
-      for (const seat of people.keys()) { await request('readwrite', (s) => s.delete(`here:${id}:${seat}`)); localStorage.removeItem(`texture:${id}:here:${id}:${seat}`); }
-    },
-  };
-})();
 
 async function api(path, body) {
   let response;
@@ -74,152 +24,6 @@ async function api(path, body) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.error ?? 'The game did not answer. Try again.'), { status: response.status });
   return data;
-}
-
-// ---------- home ----------
-const stored = (key, or) => { try { return JSON.parse(localStorage.getItem(key)) ?? or; } catch { return or; } };
-const houseCode = ({ play, calls, strokes, end }) => [play, calls, strokes, end].join('-');
-function readHouse(code, mode, players = 2) {
-  const [play, calls, strokes, end] = String(code ?? '').split('-');
-  try { return cleanHouse({ play: mode === 'auto' ? 'turns' : play, calls: Number(calls), strokes: Number(strokes), end: Number(end), players }, mode); } catch { return { ...CLASSIC, players }; }
-}
-const RULE_ROWS = [
-  ['play', 'How you play', { turns: 'Players take turns.', open: 'Anyone draws whenever they like, also twice in a row.' }],
-  ['calls', 'Prompts', { 1: 'Each turn suggests something to draw. You can ignore it.', 0: 'No suggestions. Draw what you like.' }],
-  ['strokes', 'Pen strokes a turn', { 1: 'One line, or one filled space.', 3: 'Lines and filled spaces, all in one texture and color.', 0: 'Lines and filled spaces, up to 12 a turn.' }],
-  ['page', 'Page', { tall: 'Fills a phone screen from edge to edge.', square: 'The same on every screen, with room around it on a phone.' }],
-  ['end', 'Ending', { 0: 'Anyone can ask to finish. It ends when everyone who has drawn agrees.' }],
-];
-const CHOICES = { ...HOUSE, page: { tall: 'Tall', square: 'Square' } };
-const inOrder = (set) => Object.entries(set).sort(([a], [b]) => (a === '0') - (b === '0')); // "no limit" comes last
-
-function startForm() {
-  let mode = ['auto', 'here', 'duo'].includes(localStorage.getItem('with')) ? localStorage.getItem('with') : 'auto';
-  const page = localStorage.getItem('page') ?? (matchMedia('(orientation: portrait)').matches ? 'tall' : 'square'); // a tall page suits a phone
-  const house = { ...readHouse(localStorage.getItem('house'), 'here'), page }, people = $('people');
-  const person = (name = '') => {
-    const n = people.children.length + 2, id = `person-${n}`;
-    people.append(el('div', {}, el('label', { htmlFor: id, textContent: `Player ${n}` }), el('input', { id, maxLength: 24, autocomplete: 'off', value: name })));
-    $('more-people').hidden = people.children.length >= PLAYERS - 1;
-  };
-  const others = stored('people', []);
-  (Array.isArray(others) && others.length ? others.slice(0, PLAYERS - 1) : ['']).forEach((name) => person(String(name)));
-  $('more-people').addEventListener('click', () => { person(); people.lastElementChild.querySelector('input').focus(); });
-
-  const say = () => {
-    const { play, calls, strokes, end, page } = house;
-    $('house-line').textContent = [mode === 'auto' || play === 'turns' ? 'Back-and-forth' : 'Open play', calls ? 'prompts on' : 'prompts off', strokes === 1 ? 'one stroke a turn' : strokes ? `up to ${strokes} strokes a turn` : 'any number of strokes', end ? `${end} turns` : 'ends when you agree', `${page} page`].join(', ');
-    $('people-step').hidden = mode !== 'here';
-    $('rule-play').hidden = mode === 'auto';
-    $('name-label').textContent = mode === 'here' ? 'Player 1' : 'Your name';
-    $('where').textContent = mode === 'here' ? 'This drawing stays on this device, and nothing is published. Clearing this browser’s data deletes it.' : mode === 'duo' ? 'You get a link to send after your first turn. Names and drawings are public.' : 'Auto is the software player. Names and drawings are public.';
-  };
-  $('rows').replaceChildren(...RULE_ROWS.map(([key, title, notes]) => {
-    const note = el('p', { className: 'fine' }), choice = el('div', { className: 'choice', role: 'group', ariaLabel: title });
-    const tell = () => { note.textContent = notes[house[key]] ?? 'You can also finish sooner.'; };
-    choice.append(...inOrder(CHOICES[key]).map(([value, label]) => {
-      const button = pressable(label, String(house[key]) === value, () => { house[key] = isNaN(value) ? value : Number(value); if (key === 'page') localStorage.setItem('page', value); pressOnly(choice, button); tell(); say(); });
-      return button;
-    }));
-    tell();
-    return el('div', { id: `rule-${key}` }, el('p', { className: 'rule-name', textContent: title }), choice, note);
-  }));
-  $('with').querySelectorAll('button').forEach((button) => {
-    button.setAttribute('aria-pressed', button.value === mode);
-    button.addEventListener('click', () => { mode = button.value; pressOnly($('with'), button); say(); });
-  });
-  say();
-
-  $('name').value = names.get('me');
-  $('start').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const wrong = (input, message) => { $('name-error').textContent = message; input.focus(); };
-    const inputs = [$('name'), ...(mode === 'here' ? people.querySelectorAll('input') : [])], list = [];
-    for (const [i, input] of inputs.entries()) {
-      if (i > 1 && !input.value.trim()) continue; // a third or fourth player is optional
-      try { list.push(cleanName(input.value)); } catch (error) { return wrong(input, i ? `Player ${i + 1}: ${error.message}` : error.message); }
-      if (list.slice(0, -1).some((name) => name.toLowerCase() === list.at(-1).toLowerCase())) return wrong(input, 'Two players have the same name. Change one of them.');
-    }
-    $('name-error').textContent = '';
-    names.set('me', list[0]);
-    localStorage.setItem('with', mode);
-    localStorage.setItem('house', houseCode(house));
-    const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join('');
-    if (mode !== 'here') return void (location.href = `/?g=${id}&new=${mode}&house=${houseCode(readHouse(houseCode(house), mode))}&page=${house.page}`);
-    localStorage.setItem('people', JSON.stringify(list.slice(1)));
-    try {
-      await saved.put({ id, people: list, house: readHouse(houseCode(house), 'here', list.length), page: house.page, turns: [], at: new Date().toISOString() });
-      location.href = `/?here=${id}`;
-    } catch (error) { wrong($('name'), error.message || 'This browser does not let the game save drawings here.'); }
-  });
-}
-
-// The drawings on this device, newest first.
-async function shelf() {
-  const list = (await saved.all().catch(() => [])).sort((a, b) => b.at.localeCompare(a.at));
-  const old = list.filter((r) => !r.turns.length);
-  for (const r of old) if (Date.now() - Date.parse(r.at) > 86_400_000) saved.drop(r).catch(() => {}); // started, never drawn in
-  const kept = list.filter((r) => r.turns.length);
-  $('mine').hidden = !kept.length;
-  $('mine-thumbs').replaceChildren(...kept.map((r) => {
-    const drawn = drawnIn(r.turns).length, img = el('img', { alt: '', width: 1000, height: 1000, src: `data:image/svg+xml,${encodeURIComponent(r.svg ?? '')}` });
-    const link = el('a', { href: `/?here=${r.id}` }, el('div', { className: 'sheet' }, img), el('strong', { textContent: and(r.people) }), el('span', { textContent: progress(drawn, r.house.end, finished(r.turns)) }));
-    const drop = el('button', { type: 'button', className: 'quiet', textContent: 'Delete', ariaLabel: `Delete the drawing by ${and(r.people)}` });
-    drop.addEventListener('blur', () => { drop.textContent = 'Delete'; delete drop.dataset.sure; });
-    drop.addEventListener('click', async () => {
-      if (!drop.dataset.sure) { drop.dataset.sure = 1; drop.textContent = 'Delete for good?'; return; }
-      await saved.drop(r).catch(() => {});
-      shelf();
-    });
-    return el('li', {}, link, drop);
-  }));
-}
-const progress = (drawn, of, done) => (done ? (drawn === of ? 'Finished' : `Finished, ${count(drawn)}`) : of ? `${drawn} of ${of} turns` : `${count(drawn)} so far`);
-
-async function home() {
-  $('home').hidden = $('bar').hidden = false;
-  startForm();
-  shelf();
-  const load = (name, or) => fetch(`/data/${name}.json`).then((r) => r.json()).catch(() => or);
-  const [games, show] = await Promise.all([load('games', []), load('shows', [])]);
-  $('thumbs').replaceChildren(...games.map(({ game, v, turns, of, done, names }) => {
-    const link = el('a', { href: `/?g=${game}&watch=1` }, el('div', { className: 'sheet' }, el('img', { src: `/drawings/${game}.svg`, loading: 'lazy', alt: '', width: 1000, height: 1000 })));
-    link.append(el('strong', { textContent: and(names) }), el('span', { textContent: v < PLAYABLE && !done ? `${count(turns)}, earlier rules` : progress(turns, of, done) }));
-    return el('li', {}, link);
-  }));
-  if (!games.length) $('thumbs').replaceWith(el('p', { textContent: 'No drawings yet. The first turn you draw will appear here.' }));
-  if (location.hash === '#gallery') $('gallery').scrollIntoView();
-  if (show.length) hero(show, (id) => load(`shows/${id}`, null)); else $('hero').closest('figure').hidden = true;
-}
-
-// The front page plays one drawing after another in a random order, and does not open with the same one twice in a row.
-async function hero(ids, load) {
-  const order = ids.map((id) => [id, id === localStorage.getItem('hero') ? 2 : Math.random()]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
-  for (let i = 0; ; i = (i + 1) % order.length) {
-    const turns = await load(order[i]);
-    if (!turns) { await sleep(3000); continue; }
-    localStorage.setItem('hero', order[i]);
-    await perform(turns);
-    if (still()) return;
-    await sleep(6000);
-  }
-}
-
-async function perform(turns) {
-  const height = pageOf(turns);
-  $('hero').style.background = groundColor(turns[0]);
-  $('hero').innerHTML = `<svg viewBox="0 0 ${SIZE} ${height}" role="img" aria-label="A drawing by ${and([...new Set(turns.map((t) => t.author.name))])}, growing turn by turn"><rect width="${SIZE}" height="${height}" fill="${groundColor(turns[0])}"/><g></g></svg>`;
-  const stage = makeStage($('hero').querySelector('g'), 'hero');
-  const caption = (t) => $('hero-caption').replaceChildren(el('b', { textContent: `${t.n}. ${t.author.name} `, style: `color:${penVar(seatIn(t))}` }), describe(t));
-  let state;
-  if (still()) { state = growAll(turns); stage.show(turns, state.territories); return caption(turns.at(-1)); }
-  for (const turn of turns) {
-    while (document.hidden) await sleep(500);
-    state = growAll(turns.filter((t) => t.n <= turn.n), state);
-    caption(turn);
-    await stage.play(turns, state.territories, turn.n);
-    await sleep(500);
-  }
 }
 
 // ---------- game ----------
@@ -283,15 +87,6 @@ const pending = () => Boolean(last()?.end) && !finished(game.turns); // someone 
 const others = () => { const asked = askers(game.turns), us = finishers().map((f) => f.player.key); return house().end ? [] : drawers(game.turns).filter((t) => !asked.includes(t.author.key) && !us.includes(t.author.key)).map((t) => t.author.name); };
 
 const canDraw = () => !game.busy && whoseTurn().state === 'draw';
-
-function pressable(label, pressed, onPress, props = {}) {
-  const button = el('button', { type: 'button', ...props });
-  if (typeof label === 'string') button.textContent = label; else button.append(...label);
-  button.setAttribute('aria-pressed', pressed);
-  button.addEventListener('click', onPress);
-  return button;
-}
-const pressOnly = (box, button) => box.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', b === button));
 
 
 // ---------- the page and what floats on it ----------
@@ -433,7 +228,7 @@ const forced = () => { const line = sides() && steps().at(-1)?.line; return Bool
 // Filling is on when it is picked and there is something to fill, or a filled space to change.
 const fillable = () => voidsIn(footing()).length > 0 || Boolean(game.strokes.at(-1)?.void);
 const filling = () => game.tool === 'fill' && fillable();
-const asks = (n, call) => (n > 1 && !call ? '' : n === 1 && filling() ? (game.strokes.length ? 'Tap an empty space to fill it.' : 'Tap the page to fill all of it.') : callText(call, n, ground()));
+const asks = (n, call) => (n === 1 && game.brought && game.strokes[0] === game.brought ? 'Your line is down. Change its pattern, texture or color, or press Play.' : n > 1 && !call ? '' : n === 1 && filling() ? (game.strokes.length ? 'Tap an empty space to fill it.' : 'Tap the page to fill all of it.') : callText(call, n, ground()));
 function setTool(tool) {
   const last = game.strokes.at(-1), stuck = tool === 'under' && held() && forced();
   game.tool = tool;
@@ -695,9 +490,7 @@ function place(path) {
   const { body } = footing();
   let pts = path;
   if (body && !islands(edition()) && sample(body, ...pts[0]) > LIMITS.near - 6 && rim().length) pts = [rim().reduce((a, b) => (dist(a, pts[0]) < dist(b, pts[0]) ? a : b)), ...pts];
-  const total = length(pts);
-  if (total < 14) pts = [pts[0], [pts[0][0] + (pts[0][0] > SIZE / 2 ? -40 : 40), pts[0][1]]];
-  return resample(pts, Math.max(total, 14) / clamp(Math.round(total / 32), 1, LIMITS.points - 2)).map((p) => inside(p.map(Math.round)));
+  return asPoints(pts, high());
 }
 // One more line, or a new last line when the turn has all it may have.
 const addStroke = (stroke) => { if (!stroke.void && onTop()) stroke.over = 1; game.strokes = [...game.strokes.slice(0, most() - 1), stroke]; };
@@ -913,6 +706,13 @@ const showError = (message) => { $('error').textContent = message; };
 const askedBy = () => and([...new Set(game.turns.slice(game.turns.findLastIndex((t) => !t.end) + 1).map((t) => t.author.name))]);
 let spoken = '';
 
+// The front page links back to the drawing someone here is in the middle of.
+function bookmark() {
+  const href = here() ? `/?here=${game.id}` : `/?g=${game.id}`, ours = here() || game.turns.some((t) => [game.me, game.guest].some((p) => p?.key === t.author.key));
+  if (finished(game.turns) || older()) { if (stored('last', {}).href === href) localStorage.removeItem('last'); }
+  else if (game.turns.length && ours) localStorage.setItem('last', JSON.stringify({ href, next: nth(game.turns.length + 1), of: house().end }));
+}
+
 // `keep` leaves the lines and choices of the turn under way as they are.
 function refresh(keep = false) {
   const turn = whoseTurn(), n = game.turns.length + 1, drawing = turn.state === 'draw', open = house().play === 'open';
@@ -948,6 +748,7 @@ function refresh(keep = false) {
   if (!can.length) $('end-ask').close();
   buildLedger();
   drawDraft();
+  bookmark();
   const now = [turn.state, n, turn.seat, $('call').textContent, $('asked').textContent].join('|');
   if (now === spoken) return;
   spoken = now;
@@ -1215,7 +1016,7 @@ async function open(turns, watch = false) {
 }
 
 async function play(params) {
-  document.documentElement.classList.add('playing');
+  document.documentElement.className = 'playing';
   $('game').hidden = false;
   tint(background());
   game.busy = true; // nothing is drawn until the drawing and its players are here
@@ -1270,8 +1071,14 @@ async function play(params) {
   $('animate').addEventListener('click', animate);
   $('download').addEventListener('click', download);
   game.busy = false;
+  const line = !game.turns.length && broughtLine(game.id); // drawn on the front page
+  if (line) {
+    Object.assign(game, { box: line.box, habit: line.habit, reach: line.reach, fill: line.fill, page: line.page, strokes: [game.brought = { points: line.points }] });
+    game.states = [blank(line.page)];
+    lay();
+  }
   fit();
-  refresh();
+  refresh(Boolean(line));
   if (here()) return;
   for (let round = 0; ; round++) {
     await sleep(4000);

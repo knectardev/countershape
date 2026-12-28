@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#dde4e6">
+<meta name="theme-color" content="#0b0b0e">
 <meta name="apple-mobile-web-app-title" content="Countershape">
 <link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -16,36 +16,60 @@
 </head>
 <body>
 <header class="bar" id="bar" hidden>
-  <a class="mark" href="/"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg>Countershape</a>
-  <nav><a href="/#gallery">Gallery</a><a id="repo" hidden>Turn history</a></nav>
+  <a class="mark" href="/#" aria-label="Countershape" data-clear="2"><svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M38 12 24.5 19.8V4.2Z"/></svg><span>Countershape</span></a>
+  <nav><a id="resume" hidden data-clear="6"></a><a href="#gallery" id="to-gallery" data-clear="6">Collection</a></nav>
 </header>
 
 <main id="home" hidden>
-  <section class="intro">
-    <figure class="sheet"><div id="hero"></div><figcaption id="hero-caption"></figcaption></figure>
-    <form id="start" novalidate>
-      <h1>Grow a drawing together.</h1>
-      <p>Draw a line and it swells into a territory, or tap an empty space to fill all of it. Pick a texture and colors, or draw a texture of your own. Then the next player adds to it, and every shape carries the name of whoever made it.</p>
-      <div><p class="rule-name" id="with-label">Play with</p>
-        <div id="with" class="choice" role="group" aria-labelledby="with-label"><button type="button" value="auto">Auto</button><button type="button" value="here">On this screen</button><button type="button" value="duo">By link</button></div>
-      </div>
-      <div class="person"><label for="name" id="name-label">Your name</label>
-        <input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required></div>
+  <canvas id="contours" aria-hidden="true"></canvas>
+  <svg id="ink" aria-hidden="true">
+    <defs><clipPath id="page-clip"><rect id="page-edge" width="1000" height="1000"/></clipPath></defs>
+    <g id="art"><g id="art-layers" clip-path="url(#page-clip)"></g><g id="trace"></g></g>
+    <g id="pen"></g>
+  </svg>
+  <section class="say" id="say-line">
+    <h1 data-letters><span>Draw </span><span>a line.</span></h1>
+    <p id="sub" data-clear="4" data-text="It grows into a shape. Then someone answers.">It grows into a shape. Then someone answers.</p>
+  </section>
+  <section class="say" id="say-who" aria-labelledby="who-title" hidden>
+    <h1 id="who-title" tabindex="-1" data-letters>Who answers?</h1>
+    <div id="with" data-clear="0">
+      <button type="button" value="auto"><b>Auto</b><span>The software player, right now</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="38" cy="14" r="11"/><path class="full" d="M74 14 58 23.2V4.8Z"/></svg></button>
+      <button type="button" value="here"><b>Someone here</b><span>Pass this screen around</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="53" cy="14" r="11"/><path d="M74 14 58 23.2V4.8Z"/></svg></button>
+      <button type="button" value="duo"><b>Someone far away</b><span>Send them a link</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="13" cy="14" r="11"/><path class="far" d="M29 14h25"/><path d="M74 14 58 23.2V4.8Z"/></svg></button>
+    </div>
+    <p class="fine" data-clear="4">Drawings with Auto or by link are public, with your name. On one screen, nothing is published.</p>
+    <p class="also" data-clear="2"><button type="button" class="quiet" id="signed"></button><button type="button" class="quiet" id="house">House rules</button><button type="button" class="quiet" id="clear">Clear</button></p>
+  </section>
+  <form class="say" id="say-sign" aria-labelledby="sign-title" novalidate hidden>
+    <h1 id="sign-title" data-letters>Sign it.</h1>
+    <div class="names" data-clear="6">
+      <div><label for="name" id="name-label">Your name</label><input id="name" maxlength="24" autocomplete="nickname" aria-describedby="name-error" required></div>
       <div id="people-step" hidden><div id="people"></div><button type="button" id="more-people" class="quiet">Add a player</button></div>
       <p class="error" id="name-error" role="alert"></p>
-      <details id="house"><summary><b>House rules</b><span id="house-line"></span></summary><div id="rows"></div></details>
-      <button class="primary">Start drawing</button>
-      <p class="fine" id="where"></p>
-    </form>
+    </div>
+    <p class="also" data-clear="6"><button class="primary" id="sign-go">Start</button><button type="button" class="quiet" id="sign-back">Back</button></p>
+  </form>
+  <section class="say" id="say-rules" data-clear="20" aria-labelledby="rules-title" hidden>
+    <h1 id="rules-title" tabindex="-1">House rules</h1>
+    <p id="house-line" role="status"></p>
+    <div id="rows"></div>
+    <p class="also"><button type="button" class="primary" id="rules-done">Done</button></p>
   </section>
-  <section id="mine" class="gallery" aria-labelledby="mine-title" hidden>
+  <footer id="foot"><a id="label" hidden data-clear="4"></a><button type="button" class="quiet" id="blank" data-clear="0">Start blank</button></footer>
+</main>
+
+<main id="collection" hidden>
+  <h1>Collection</h1>
+  <section id="mine" aria-labelledby="mine-title" hidden>
     <h2 id="mine-title">On this device</h2>
     <ul id="mine-thumbs" class="thumbs"></ul>
   </section>
-  <section id="gallery" class="gallery" aria-labelledby="gallery-title">
-    <h2 id="gallery-title">Gallery</h2>
+  <section aria-labelledby="gallery-title">
+    <h2 id="gallery-title">By everyone</h2>
     <ul id="thumbs" class="thumbs"></ul>
   </section>
+  <p class="also"><a href="/#">Draw a line</a><a id="repo" hidden>Every turn on the record</a></p>
 </main>
 
 <main id="game" hidden>
@@ -102,7 +126,7 @@
         <div id="hands" class="hands"></div>
         <ol id="ledger" aria-labelledby="score-title"></ol>
         <p id="publish" class="fine" role="status"></p>
-        <p><a href="/">All drawings</a></p>
+        <p><a href="/#gallery">Collection</a></p>
       </section>
       <form id="motion" hidden>
         <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
