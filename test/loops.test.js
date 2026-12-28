@@ -6,9 +6,11 @@ import { layer, renderDrawing, stack } from '../lib/drawing.js';
 import { DEFAULTS, Flow } from '../lib/flow.js';
 import { sample } from '../lib/field.js';
 import { auditGame, checkChain } from '../lib/ledger.js';
+import { recipe } from '../lib/machine.js';
 import { caught, closes, hollow, penWidth, trace } from '../lib/pen.js';
 import { portraits } from '../lib/portrait.js';
 import { CLASSIC, LIMITS, add, blank, describe, growAll, place } from '../lib/rules.js';
+import { renderTerritory } from '../lib/render.js';
 import { heavyLines, makeScene } from '../lib/scene.js';
 import { smear } from '../lib/smear.js';
 import { TISSUES } from '../lib/tissue.js';
@@ -162,4 +164,21 @@ test('looking at a line while it is drawn is quick', () => {
   for (let i = 0; i < 20; i++) caught([...points], 2200);
   assert.ok((performance.now() - start) / 20 < 60);
   assert.ok(trace(points).closed);
+});
+
+test('a loop takes a texture that the machine invents, and the loop inside it stays empty', async () => {
+  const kinds = {};
+  for (let seed = 0; seed < 200; seed++) kinds[recipe(seed).build] ??= seed;
+  const fill = { ...FILL, tissue: 'drawn1' }, seen = new Set();
+  for (const points of [RING, NESTED]) for (const seed of Object.values(kinds)) {
+    const t = build(pen(points)).territories[0];
+    const svg = renderTerritory({ ...t }, { box: 'poster', texture: { made: 1, seed }, fill, opener: null, filler: null });
+    sound(svg);
+    assert.match(svg, /clip-path/);
+    seen.add(svg);
+  }
+  assert.equal(seen.size, 12);
+  const player1 = await player('Ana'), turns = await play(player1, 'llllllllll', 'duo', [], { line: pen(NESTED), texture: { made: 1, seed: 7 }, fill });
+  assert.equal(describe(turns[0]), 'drew a loop and filled it with a texture the machine invented');
+  assert.deepEqual([await auditGame(turns), await checkChain(turns)], [null, null]);
 });
