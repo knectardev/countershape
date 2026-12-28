@@ -3,7 +3,7 @@ import { renderDrawing, stack } from './lib/drawing.js';
 import { SIZE, TALLEST, clamp, curve, dist, loops, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
-import { CALLS, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, growTurn, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
+import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, growTurn, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
 import { renderTerritory, sheet } from './lib/render.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
@@ -427,9 +427,8 @@ function drawDraft() {
   let over = '';
   showTool();
   if (turn.n === 1 && $('call').textContent !== asks(1)) $('call').textContent = asks(1);
-  const taps = filling(), guide = call && (!taps || call === 'empty') && CALLS[call].guide?.(ground());
+  const taps = filling();
   // A white line under each mark keeps it visible on any background.
-  if (guide) over += ['#fff" stroke-width="6', '#17203a" stroke-width="2.5'].map((stroke) => `<circle cx="${guide.x}" cy="${guide.y}" r="${guide.r}" fill="none" stroke="${stroke}" stroke-dasharray="1 9" stroke-linecap="round"/>`).join('');
   // Lines now grow from the newest layer only, so its edge is marked until one is drawn.
   if (layer && body && !now && !taps) over += edge();
   if (now && !now.void && !now.over) over += rims(joined(steps().at(-1).before, curve(now.points))); // the shapes it joins stay marked until it is played
