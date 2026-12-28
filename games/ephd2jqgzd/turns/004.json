@@ -1,0 +1,74 @@
+{
+  "v": 8,
+  "game": "ephd2jqgzd",
+  "mode": "auto",
+  "n": 4,
+  "prev": "91819cac0aaf455bde5ca1bca0cccbbb751c4cf032fbc03351591c2f4df5536e",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "contour",
+    "rule": "sparse",
+    "grain": 4,
+    "roll": 84
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 98,
+    "points": [
+      [380, 1256],
+      [399, 1284],
+      [417, 1313],
+      [434, 1343],
+      [449, 1374],
+      [462, 1405],
+      [474, 1438],
+      [485, 1470],
+      [493, 1503],
+      [500, 1537],
+      [505, 1571]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [628, 120],
+        [619, 85],
+        [606, 51],
+        [589, 19],
+        [570, 0],
+        [547, 0],
+        [521, 0]
+      ],
+      "apart": 1
+    },
+    {
+      "points": [
+        [120, 881],
+        [99, 905],
+        [79, 930],
+        [61, 957],
+        [44, 984],
+        [30, 1013],
+        [17, 1043],
+        [7, 1073],
+        [0, 1104]
+      ],
+      "apart": 1
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T11:34:40.360Z",
+  "call": "island",
+  "answered": true,
+  "hash": "5f3551bb1e65706b625542db2599b1f6d6b207b9eba17ee740932b80eda4a0e5"
+}
