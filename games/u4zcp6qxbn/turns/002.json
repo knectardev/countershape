@@ -1,0 +1,46 @@
+{
+  "v": 8,
+  "game": "u4zcp6qxbn",
+  "mode": "auto",
+  "n": 2,
+  "prev": "13d8f978bf9c3e692281334c755e8cadb380bf4d1078b4fc89016eee5220e9db",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 66
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 104,
+    "points": [
+      [536, 787],
+      [505, 770],
+      [475, 752],
+      [444, 735],
+      [414, 717],
+      [383, 700],
+      [353, 682],
+      [322, 665],
+      [292, 647],
+      [261, 629],
+      [231, 612]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T21:15:46.445Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "50245191a72b76f204d5a6336f48d9c3ba8fe42d88e17f1bd786bb14dec6d9f0"
+}
