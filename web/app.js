@@ -3,8 +3,8 @@ import { renderDrawing, stack } from './lib/drawing.js';
 import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
-import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, growTurn, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
-import { renderTerritory, sheet } from './lib/render.js';
+import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
+import { sheet } from './lib/render.js';
 import { pushes, smear } from './lib/smear.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
@@ -14,6 +14,7 @@ import { asPoints, broughtLine } from './line.js';
 import { bindMaker, openMaker } from './maker.js';
 import { $, and, count, el, identity, names, penVar, possessive, pressOnly, pressable, readHouse, saved, stored } from './shared.js';
 import { frame, makeStage, sleep, still } from './stage.js';
+import { painter, swatch } from './swatch.js';
 
 async function api(path, body) {
   let response;
@@ -281,7 +282,7 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 
 function tiles(box, set, get, choose, group = box) {
   box.replaceChildren(...Object.entries(set).map(([key, { label, src, title = '' }]) => {
-    const button = pressable([el('img', { src: src ?? `/icons/${key}.svg`, alt: '', width: 56, height: 56 }), el('span', { textContent: label })], key === get(), () => { choose(key); pressOnly(group, button); redraw(); }, { title });
+    const button = pressable([el('img', { src: src ?? `/icons/${key}.svg`, alt: '', width: 56, height: 56 }), el('span', { textContent: label })], key === get(), () => { choose(key); pressOnly(group, button); redraw(); }, { title, value: key });
     return button;
   }));
 }
@@ -299,13 +300,32 @@ const drafts = {
   set: (slot, texture) => (texture ? localStorage.setItem(drafts.at(slot), JSON.stringify(texture)) : localStorage.removeItem(drafts.at(slot))),
 };
 const mineId = () => textureId(game.turns.length + 1);
-let blob;
-// A texture filling a shape: the line being drawn when there is one, or a plain swell.
-function swatch(texture, { grain, rule, roll } = { grain: 3, rule: 'neighbors', roll: 0 }, box = 'ink', own = null) {
-  blob ??= growTurn({ body: null }, { habit: 'swell', reach: 130, points: [[400, 400], [600, 600]] }, 1, 'sample');
-  const t = { ...(own ?? blob) }, art = renderTerritory(t, { box, scope: 'w', texture, fill: texture ? { tissue: 'drawn', grain, rule, roll } : null, bare: true, opener: null, filler: null });
-  const [a, b, c, d] = t.box, size = own ? Math.max(c - a, d - b) + 24 : 190, view = own ? [(a + c - size) / 2, (b + d - size) / 2] : [405, 405];
-  return `data:image/svg+xml,${encodeURIComponent(sheet(box, art).replace(/viewBox="[^"]*"/, `viewBox="${view.map(Math.round).join(' ')} ${Math.round(size)} ${Math.round(size)}"`))}`;
+
+// The texture buttons wear the drawing's markers and the picked color rule, as the fill itself would.
+// Until a new picture is ready, a button keeps the one it had.
+const painted = new Map(), BLANK = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>';
+const boxNow = () => game.turns[0]?.box ?? game.box, lookNow = () => `${boxNow()}:${game.fill.rule}`;
+const pictureOf = (key) => { const texture = key === mineId() ? game.texture : texturesIn(game.turns)[key]; return { id: texture ? JSON.stringify(texture) : key, tissue: key, texture }; };
+const wear = (key) => painted.get(pictureOf(key).id)?.src ?? BLANK;
+let paint = null;
+function hang({ id, look, src }) {
+  painted.set(id, { look, src });
+  if (look !== lookNow()) return;
+  for (const button of $('fills').querySelectorAll('button[value]')) if (pictureOf(button.value).id === id) button.querySelector('img').src = src;
+}
+function paintFills() {
+  if (!paint) {
+    const onPage = () => { paint = painter(hang); paintFills(); }; // for a browser that cannot paint away from the page
+    try {
+      const worker = new Worker('/swatch-worker.js', { type: 'module' });
+      worker.onerror = () => { worker.terminate(); onPage(); };
+      worker.onmessage = ({ data }) => hang(data);
+      paint = (jobs) => worker.postMessage(jobs);
+    } catch { return onPage(); }
+  }
+  const look = lookNow(), box = boxNow(), { rule, tissue } = game.fill;
+  const jobs = [...$('fills').querySelectorAll('button[value]')].map((b) => pictureOf(b.value)).filter(({ id }) => painted.get(id)?.look !== look);
+  paint(jobs.sort((a, b) => (b.tissue === tissue) - (a.tissue === tissue)).map((job) => ({ ...job, look, box, rule }))); // the picked one first
 }
 
 // The fills scroll in a box of their own: sideways on a phone, down on a wide screen. A soft edge says that there are more.
@@ -329,7 +349,7 @@ new ResizeObserver(fadeFills).observe($('fills'));
 
 function buildFills() {
   const get = () => game.fill.tissue, open = edition() > 3;
-  tiles($('tissues'), TISSUES, get, (key) => { game.fill.tissue = key; }, $('fills'));
+  tiles($('tissues'), Object.fromEntries(Object.entries(TISSUES).map(([key, { label }]) => [key, { label, src: wear(key) }])), get, (key) => { game.fill.tissue = key; }, $('fills'));
   $('hand').hidden = !open;
   if (!open) {
     $('hand-note').textContent = 'This drawing began before hand-drawn textures. Start a new drawing to make your own.';
@@ -337,9 +357,9 @@ function buildFills() {
   }
   const shared = Object.entries(texturesIn(game.turns)).map(([key, texture]) => {
     const n = textureTurn(key), by = `Drawn by ${turnAt(game.turns, n).author.name} in turn ${nth(n)}`;
-    return [key, { label: `Turn ${nth(n)}`, src: swatch(texture), title: by }];
+    return [key, { label: `Turn ${nth(n)}`, src: wear(key), title: by }];
   });
-  const set = Object.fromEntries([...(game.texture ? [[mineId(), { label: 'Yours', src: swatch(game.texture), title: 'Your new texture' }]] : []), ...shared]);
+  const set = Object.fromEntries([...(game.texture ? [[mineId(), { label: 'Yours', src: wear(mineId()), title: 'Your new texture' }]] : []), ...shared]);
   tiles($('hand'), set, get, (key) => { game.fill.tissue = key; game.fill.roll = 0; }, $('fills')); // starts with one large sketch at the heart
   const pencil = el('button', { type: 'button', className: Object.keys(set).length ? '' : 'wide' }, el('img', { src: '/pencil.svg', alt: '', width: 56, height: 56 }), el('span', { textContent: game.texture ? 'Edit yours' : Object.keys(set).length ? 'Draw one' : 'Draw your own texture' }));
   pencil.addEventListener('click', makeTexture);
@@ -351,12 +371,13 @@ function addShuffle() {
   const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
   shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
   $('tissues').append(shuffle);
+  paintFills();
   showFill();
 }
 
 function makeTexture() {
   if (game.busy) return;
-  const box = game.turns[0]?.box ?? game.box, { slot } = whoseTurn().player, own = steps().at(-1)?.grown ?? null;
+  const box = boxNow(), { slot } = whoseTurn().player, own = steps().at(-1)?.grown ?? null;
   openMaker({
     start: game.sketch, box: BOXES[box],
     show: (strokes) => swatch(strokes.length ? { grown: 1, strokes } : null, { ...game.fill, roll: 0 }, box, own),
@@ -392,7 +413,7 @@ function buildControls(keep = false) {
 
   const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
   $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
-    const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; pressOnly($('rules'), button); hint(); redraw(); });
+    const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; pressOnly($('rules'), button); hint(); paintFills(); redraw(); });
     return button;
   }));
   hint();
@@ -400,7 +421,7 @@ function buildControls(keep = false) {
   $('boxes').replaceChildren(...Object.entries(BOXES).map(([key, { label, colors, dark }]) => {
     const swatch = el('span', { className: 'swatch', ariaHidden: true });
     swatch.append(...[dark, ...colors.slice(0, 6)].map((c) => { const i = el('i'); i.style.background = c; return i; }));
-    const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); buildGrounds(); redraw(); });
+    const button = pressable([swatch, el('span', { textContent: label })], key === game.box, () => { game.box = key; pressOnly($('boxes'), button); buildGrounds(); paintFills(); redraw(); });
     return button;
   }));
   buildGrounds();
