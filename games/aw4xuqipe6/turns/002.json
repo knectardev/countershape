@@ -1,0 +1,72 @@
+{
+  "v": 8,
+  "game": "aw4xuqipe6",
+  "mode": "auto",
+  "n": 2,
+  "prev": "c4d1beeac0730075fb70eb9167a15cab9cab83726e998f7bce8a86c6e0562414",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "neighbors",
+    "grain": 4,
+    "roll": 32
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 110,
+    "points": [
+      [260, 1752],
+      [291, 1768],
+      [324, 1779],
+      [359, 1785],
+      [394, 1785],
+      [428, 1781],
+      [462, 1771],
+      [493, 1755],
+      [522, 1736],
+      [548, 1712],
+      [569, 1684]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [628, 374],
+        [658, 358],
+        [685, 338],
+        [708, 314],
+        [727, 286],
+        [742, 256],
+        [751, 223]
+      ],
+      "apart": 1
+    },
+    {
+      "points": [
+        [754, 754],
+        [769, 721],
+        [784, 689],
+        [800, 656],
+        [815, 624],
+        [830, 591],
+        [845, 559]
+      ],
+      "apart": 1
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T14:18:46.264Z",
+  "call": "island",
+  "answered": true,
+  "hash": "69f1caedf90b128504f7fec3902f4f3a2fd5c4785551f6fd8d46b2155d13d124"
+}
