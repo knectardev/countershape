@@ -1,0 +1,51 @@
+{
+  "v": 8,
+  "game": "aw4xuqipe6",
+  "mode": "auto",
+  "n": 5,
+  "prev": "5389e8ce4b8311228ae3b407dae47c9c420312308d4771aaa4a5727d34a8409a",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "bones",
+    "rule": "neighbors",
+    "grain": 1,
+    "roll": 5
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 124,
+    "points": [
+      [462, 431],
+      [471, 461],
+      [482, 490],
+      [500, 515],
+      [531, 517],
+      [563, 518],
+      [593, 525],
+      [625, 528],
+      [656, 531],
+      [686, 539],
+      [716, 549],
+      [744, 537],
+      [770, 520],
+      [799, 508]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T14:21:35.952Z",
+  "sig": "dZ99qfOtQa-9nIC6jrdS8ALaj423djE2VetvtvwbRcUMMo059RJZn1iW7XEjKMVG_gA7Q7xpRmV3WPJNwVyNSg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "bud",
+  "answered": false,
+  "hash": "37ca424066ff6e8402fffe1b9861c0f213e728426ca2f351d6572a5b316967c1"
+}
