@@ -1,0 +1,73 @@
+{
+  "v": 8,
+  "game": "ephd2jqgzd",
+  "mode": "auto",
+  "n": 6,
+  "prev": "fa6b777175e7bf870f603d7620de2c3bb308d1af977b73d31424b941c5b99e92",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "sparse",
+    "grain": 4,
+    "roll": 3
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 107,
+    "points": [
+      [380, 898],
+      [361, 872],
+      [343, 844],
+      [329, 815],
+      [316, 785],
+      [306, 754],
+      [299, 723],
+      [294, 690],
+      [292, 658],
+      [292, 625],
+      [295, 593]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [880, 627],
+        [905, 652],
+        [930, 677],
+        [955, 701],
+        [980, 725],
+        [1000, 749],
+        [1000, 773],
+        [1000, 797],
+        [1000, 820]
+      ],
+      "apart": 1
+    },
+    {
+      "points": [
+        [120, 501],
+        [86, 507],
+        [55, 520],
+        [26, 538],
+        [2, 562],
+        [0, 590],
+        [0, 621]
+      ],
+      "apart": 1
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T11:35:01.918Z",
+  "call": "origin",
+  "answered": true,
+  "hash": "289e49e12757a2bc05d6be95c517f19c5178b05d1b34b99ae625d9beb32bcc2e"
+}
