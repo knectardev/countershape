@@ -1,0 +1,61 @@
+{
+  "v": 8,
+  "game": "u4zcp6qxbn",
+  "mode": "auto",
+  "n": 3,
+  "prev": "50245191a72b76f204d5a6336f48d9c3ba8fe42d88e17f1bd786bb14dec6d9f0",
+  "author": {
+    "kind": "player",
+    "name": "Jeff Hobbs",
+    "id": "0f1bb2708b",
+    "key": "BB2VLHX-Q-Y-dDdVpE49uZ7d4gxNCEkkcahYvGE0X4-hHdQ35j5F-fHsBjqqFFsUINSeyo-uQMUdq0LDc6MULu4"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "whorl",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 69
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 95,
+    "apart": 1,
+    "points": [
+      [313, 1013],
+      [283, 1001],
+      [253, 992],
+      [224, 981],
+      [202, 959],
+      [198, 928],
+      [201, 897],
+      [219, 872],
+      [248, 859],
+      [279, 855],
+      [311, 855],
+      [342, 856],
+      [367, 874],
+      [388, 898],
+      [404, 925],
+      [415, 954],
+      [419, 985],
+      [420, 1017],
+      [406, 1041],
+      [376, 1048],
+      [344, 1048],
+      [312, 1049],
+      [294, 1032]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T21:16:01.502Z",
+  "sig": "60PMjdAdN4F3f77ELC-IrwTw2SmNzqk3qpvJXgqXBpLBNx-_rZIoU-n-9KjHOe9s41CtrGtHuG8dW4iGcC77Jw",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "hug",
+  "answered": false,
+  "hash": "0efe5f354d082628ed141edfb080228b90930db0583991a3bdbc7b8c6d85779a"
+}
