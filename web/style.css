@@ -32,6 +32,8 @@ input:not([type=range]) { width: 100%; min-height: 2.75rem; padding: .5rem .75re
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 
 .ask { margin: auto; width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; border: 0; border-radius: 3px; background: var(--sheet); color: var(--ink); } .ask[open] { display: grid; gap: .8rem; } .ask::backdrop { background: #17203a99; }
+#video > div { display: grid; gap: .8rem; } #video [hidden] { display: none !important; } #video .choice button { min-height: 2.75rem; border-color: var(--ink); font-weight: 600; } #video-kind button { padding-inline: 0; font-size: .92rem; } #video .error:empty { display: none; }
+#video progress { width: 100%; height: .6rem; accent-color: #f4f4f1; } #video-player { display: block; margin: auto; max-width: 100%; max-height: 52dvh; background: #000; } #video .pair:has(> [hidden]) { grid-template-columns: 1fr; }
 #canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 #canvas.live { cursor: crosshair; } #canvas:focus:not(:focus-visible) { outline: none; }
 #overlay, #glow, #under { pointer-events: none; } #glow path { fill: var(--pen); fill-opacity: .42; fill-rule: evenodd; stroke: #fff; stroke-width: 5; } .caught { fill: var(--pen); fill-opacity: .42; }

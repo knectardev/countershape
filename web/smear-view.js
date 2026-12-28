@@ -18,7 +18,7 @@ function mapOf(svg, territories, height) {
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${height}" width="1000" height="${height}" shape-rendering="crispEdges"><rect width="${SIZE}" height="${height}" fill="rgb(0,255,0)"/>${shapes.join('')}</svg>`;
 }
-async function paintOf(svg, wide, high, height) {
+export async function paintOf(svg, wide, high, height) {
   const picture = new Image(), flat = Object.assign(document.createElement('canvas'), { width: wide, height: high });
   picture.src = `data:image/svg+xml,${encodeURIComponent(svg.replace(`width="1000" height="${height}"`, `width="${wide}" height="${high}"`))}`;
   await picture.decode();
@@ -58,9 +58,9 @@ function bordersOf(svg, list, segments, owners, dark) {
   return new Float32Array(lines);
 }
 
-// `svg` is the drawing as a whole picture, and `territories` are its shapes. Gives null where the browser cannot do this.
-export async function makeSmear(canvas, { svg, territories, height, dark, clear }) {
-  const view = makeView(canvas, height, clear), { QY } = downFor(height), count = V * (QY + 1);
+// `svg` is the drawing as a whole picture, and `territories` are its shapes. `size` is as in `makeView`. Gives null where the browser cannot do this.
+export async function makeSmear(canvas, { svg, territories, height, dark, clear, size }) {
+  const view = makeView(canvas, height, clear, size), { QY } = downFor(height), count = V * (QY + 1);
   if (!view) return null;
   const list = stack(territories), { clean, segments, owners } = heavyLines(svg, { list, height });
   const high = Math.min(view.limit, Math.round(((innerWidth < 700 ? 2048 : 3072) * height) / 1000)), wide = Math.round((high * 1000) / height);
@@ -85,23 +85,32 @@ export async function makeSmear(canvas, { svg, territories, height, dark, clear 
   const soon = () => { loop ||= requestAnimationFrame(paint); };
   rest();
   paint();
+  // Smears one after another, as far as they are after a time in milliseconds.
+  const script = (lines) => {
+    let past = 0;
+    const parts = lines.map((line) => { const path = curve(line.points, line.reach / PUSH), time = Math.min(1500, 450 + path.length * line.reach / PUSH * 0.9), part = { path, reach: line.reach, from: past, time, done: 0 }; past += time; return part; });
+    edge = Boolean(lines[0]?.edge);
+    return {
+      time: past,
+      to(now) {
+        for (const part of parts) {
+          const t = Math.min(1, Math.max(0, (now - part.from) / part.time)), to = Math.round(t * t * (3 - 2 * t) * (part.path.length - 1));
+          if (to > part.done) { move(stamps(part.path.slice(part.done, to + 1), part.reach, height)); part.done = to; }
+        }
+        paint();
+      },
+    };
+  };
   return {
     // The drawing after these smears, just as the turn will save them. `only` moves the outlines alone.
     set(lines, only = false) { edge = only; rest(); for (const line of lines) move(pushes(line, height)); paint(); },
     // One more stretch of the smear under the finger.
     push(from, to, reach) { move(stamps(between(from, to, reach / PUSH), reach, height)); soon(); },
-    // Plays smears one after another. `over` tells when to stop.
+    script,
+    // Plays smears as they were drawn. `over` tells when to stop.
     async play(lines, over) {
-      edge = Boolean(lines[0]?.edge);
-      for (const line of lines) {
-        const path = curve(line.points, line.reach / PUSH), time = Math.min(1500, 450 + path.length * line.reach / PUSH * 0.9);
-        let done = 0;
-        for (const start = performance.now(); done < path.length - 1 && !over();) {
-          const now = await new Promise(requestAnimationFrame), t = Math.min(1, Math.max(0, (now - start) / time)), to = Math.round(t * t * (3 - 2 * t) * (path.length - 1));
-          if (to > done) { move(stamps(path.slice(done, to + 1), line.reach, height)); done = to; paint(); }
-        }
-        if (over()) return;
-      }
+      const run = script(lines), start = performance.now();
+      for (let now = 0; now < run.time && !over();) { now = await new Promise(requestAnimationFrame) - start; if (!over()) run.to(now); }
     },
     close() { cancelAnimationFrame(loop); view.close(); },
   };

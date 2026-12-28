@@ -126,7 +126,7 @@
       </form>
       <section class="more">
         <div id="after"></div>
-        <div class="deeds"><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="invite" hidden>Invite</button><button type="button" id="replay">Replay</button><button type="button" id="animate">Animate</button><button type="button" id="download">Save SVG</button><button type="button" id="full" hidden>Full screen</button></div>
+        <div class="deeds"><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="invite" hidden>Invite</button><button type="button" id="replay">Replay</button><button type="button" id="animate">Animate</button><button type="button" id="download">Save SVG</button><button type="button" id="film">Save video</button><button type="button" id="full" hidden>Full screen</button></div>
         <h2 id="score-title">Who drew what</h2>
         <div id="hands" class="hands"></div>
         <ol id="ledger" aria-labelledby="score-title"></ol>
@@ -163,6 +163,28 @@
   <h2 id="leave-title">Leave this drawing?</h2>
   <p id="leave-text"></p>
   <div class="pair"><button type="button" id="leave-yes">Leave</button><button type="button" class="primary" id="leave-no">Keep drawing</button></div>
+</dialog>
+<dialog id="video" class="ask" aria-labelledby="video-title">
+  <h2 id="video-title">Save a video</h2>
+  <div id="video-pick">
+    <div id="video-shape" class="choice" role="group" aria-label="Shape of the video"><button type="button" value="reel">Reel 9:16</button><button type="button" value="post">Post 4:5</button></div>
+    <p id="video-about" class="fine"></p>
+    <div id="video-show" class="choice" role="group" aria-label="What the video shows"><button type="button" value="grow">Growing</button><button type="button" value="move">Moving</button><button type="button" value="both">Both</button></div>
+    <div id="video-kind" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button><button type="button" value="loose">Creatures</button></div>
+    <div class="pair"><button type="button" class="shut">Not now</button><button type="button" class="primary" id="video-make">Make video</button></div>
+  </div>
+  <div id="video-wait" hidden>
+    <p>This can take a minute or two. Keep this page open.</p>
+    <progress id="video-bar" max="1" value="0" aria-label="Progress"></progress>
+    <button type="button" id="video-stop">Cancel</button>
+  </div>
+  <div id="video-done" hidden>
+    <video id="video-player" muted loop playsinline controls></video>
+    <p id="video-tip" class="fine"></p>
+    <div class="pair"><button type="button" id="video-save">Save</button><button type="button" id="video-share">Share</button></div>
+    <div class="pair"><button type="button" id="video-again">Change it</button><button type="button" class="shut">Done</button></div>
+  </div>
+  <p class="error" id="video-error" role="alert"></p>
 </dialog>
 <dialog id="maker" aria-labelledby="maker-title">
   <div class="maker-head"><h2 id="maker-title">Draw a texture</h2><p>Draw lines, close a loop to make a colored shape, or tap for a dot. The pen sets how thick the next one is. Your sketch is a seed: it spreads through the shape, never twice the same.</p></div>

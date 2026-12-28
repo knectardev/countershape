@@ -4,7 +4,7 @@ import { outlines, poseOf, unpack } from './lib/crowd.js';
 const HEAD = '#version 300 es\nprecision highp float;';
 const TINT = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
 
-export function makeCrowdView(canvas, height) {
+export function makeCrowdView(canvas, height, size = 0) { // `size` is the width in pixels where the canvas is not on the page
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: true });
   if (!gl) return null;
   const program = (vs, fs) => {
@@ -60,7 +60,7 @@ export function makeCrowdView(canvas, height) {
       x = new Float32Array(count); y = new Float32Array(count); px = new Float32Array(crowd.rims.cell.length); py = new Float32Array(px.length); ring = new Float32Array(at * 2);
     },
     draw(frame) { // x, y of each point of the nets, as `pack` makes them
-      const wide = Math.round(canvas.clientWidth * Math.min(3, devicePixelRatio || 1)) || 600, high = Math.round((wide * height) / 1000), spots = new Float32Array(frame.length);
+      const wide = size || Math.round(canvas.clientWidth * Math.min(3, devicePixelRatio || 1)) || 600, high = Math.round((wide * height) / 1000), spots = new Float32Array(frame.length);
       if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
       for (let k = 0; k < x.length; k++) { const [a, b] = unpack(frame[k * 2], frame[k * 2 + 1], height); spots[k * 2] = x[k] = a; spots[k * 2 + 1] = y[k] = b; }
       outlines(crowd, x, y, px, py);

@@ -837,8 +837,8 @@ function buildLedger() {
   });
   $('ledger').replaceChildren(...rows);
   focus(pinned());
-  $('replay').disabled = $('download').disabled = $('animate').disabled = !game.turns.length;
-  $('animate').hidden = Boolean(game.first);
+  $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = !game.turns.length;
+  $('animate').hidden = $('film').hidden = Boolean(game.first);
 }
 
 let drawOn = 0; // the request to finish that someone here has put aside to draw on
@@ -1148,7 +1148,7 @@ async function animate() {
   hideTurn();
   $('wait').hidden = true;
   stage.show(game.turns, state().territories); // without the line that has not been played
-  $('replay').disabled = $('download').disabled = $('animate').disabled = true;
+  $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = true;
   $('game').classList.add('moving');
   $('motion').hidden = false;
   drawer(false);
@@ -1178,6 +1178,14 @@ function download() {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   el('a', { href: url, download: `countershape-${game.id}.svg` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function film() {
+  if (game.busy || game.first || !game.turns.length) return;
+  try {
+    const { openVideo } = await import('./video.js');
+    openVideo({ id: game.id, turns: [...game.turns], states: [...game.states] });
+  } catch { showError('The video maker did not load. Check your connection and try again.'); }
 }
 
 // A saved drawing appears one territory at a time while it is worked out. From the gallery it is
@@ -1211,7 +1219,7 @@ async function open(turns, watch = false) {
       $('game').style.setProperty('--pen', penVar(seatIn(turn)));
       chip(turn.author.name, turn.n);
       buildLedger();
-      $('replay').disabled = $('download').disabled = $('animate').disabled = true;
+      $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = true;
       await stage.play(turns, state().territories, turn.n, game.states.at(-2).territories);
       if (!skipped) await sleep(still() ? 350 : 300);
     }
@@ -1277,6 +1285,7 @@ async function play(params) {
   $('replay').addEventListener('click', replay);
   $('animate').addEventListener('click', animate);
   $('download').addEventListener('click', download);
+  $('film').addEventListener('click', film);
   game.busy = false;
   const line = !game.turns.length && broughtLine(game.id); // drawn on the front page
   if (line) {

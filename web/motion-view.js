@@ -4,8 +4,8 @@ const HEAD = '#version 300 es\nprecision highp float;';
 const map = (down) => `uniform highp sampler2D mesh; vec2 place(vec2 p){ vec2 q = clamp(p, 0., 1.) * vec2(${Q}., ${down}.); ivec2 i = ivec2(min(floor(q), vec2(${Q - 1}., ${down - 1}.))); vec2 f = q - vec2(i);
   return mix(mix(texelFetch(mesh, i, 0).xy, texelFetch(mesh, i + ivec2(1, 0), 0).xy, f.x), mix(texelFetch(mesh, i + ivec2(0, 1), 0).xy, texelFetch(mesh, i + ivec2(1, 1), 0).xy, f.x), f.y); }`;
 
-// `clear` keeps the page around the shapes see-through.
-export function makeView(canvas, height = 1000, clear = false) {
+// `clear` keeps the page around the shapes see-through. `size` is the width in pixels where the canvas is not on the page.
+export function makeView(canvas, height = 1000, clear = false, size = 0) {
   const { QY } = downFor(height), points = V * (QY + 1), MAP = map(QY);
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: clear });
   if (!gl) return null;
@@ -68,7 +68,7 @@ export function makeView(canvas, height = 1000, clear = false) {
       ink = [1, 3, 5].map((i) => parseInt(dark.slice(i, i + 2), 16) / 255);
     },
     draw(at, edge = false) { // at: x, y of each mesh point, 0 to 1. `edge` moves only the outlines
-      const wide = Math.round(canvas.clientWidth * Math.min(3, devicePixelRatio || 1)) || 600, high = Math.round((wide * height) / 1000);
+      const wide = size || Math.round(canvas.clientWidth * Math.min(3, devicePixelRatio || 1)) || 600, high = Math.round((wide * height) / 1000);
       if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high });
       gl.viewport(0, 0, wide, high);
       gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, V, QY + 1, 0, gl.RG, gl.FLOAT, at);
