@@ -1,0 +1,61 @@
+{
+  "v": 8,
+  "game": "ucdexlhqpd",
+  "mode": "auto",
+  "n": 2,
+  "prev": "998008110f5ee779f313d4b0b5819c06302672fb58063aac88f9a060954344b7",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "ribs",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 99
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 78,
+    "points": [
+      [480, 577],
+      [504, 601],
+      [539, 598],
+      [561, 571],
+      [583, 546],
+      [580, 511],
+      [558, 485],
+      [526, 471],
+      [496, 454],
+      [463, 462],
+      [434, 442],
+      [405, 425]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [628, 754],
+        [649, 782],
+        [667, 813],
+        [679, 846],
+        [686, 880],
+        [688, 915],
+        [685, 950],
+        [677, 985]
+      ],
+      "apart": 1
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T13:37:48.805Z",
+  "call": "hug",
+  "answered": true,
+  "hash": "a559c0e15b08dab030310ec45e1cbf7163ebabbf1b808d730698cef928744d2e"
+}
