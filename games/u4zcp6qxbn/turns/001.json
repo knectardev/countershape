@@ -1,0 +1,66 @@
+{
+  "v": 8,
+  "game": "u4zcp6qxbn",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Jeff Hobbs",
+    "id": "0f1bb2708b",
+    "key": "BB2VLHX-Q-Y-dDdVpE49uZ7d4gxNCEkkcahYvGE0X4-hHdQ35j5F-fHsBjqqFFsUINSeyo-uQMUdq0LDc6MULu4"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "contour",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 17
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 95,
+    "points": [
+      [634, 758],
+      [592, 728],
+      [537, 734],
+      [481, 747],
+      [429, 768],
+      [382, 798],
+      [340, 836],
+      [304, 879],
+      [285, 931],
+      [276, 986],
+      [267, 1041],
+      [319, 1050],
+      [375, 1050],
+      [432, 1050],
+      [488, 1048],
+      [540, 1028],
+      [576, 985],
+      [604, 937],
+      [623, 884],
+      [645, 832],
+      [662, 778],
+      [669, 723],
+      [619, 711]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-28T21:15:46.445Z",
+  "sig": "Sh_B_4mQXlXSQ5o14TfJqXFW1eQDiHwu0GjMeeYvqRj2dIabMyWp_TeF2GFJ21zwcFcz_IgYTG8M0u5Hdp-gIw",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 1556,
+  "call": null,
+  "answered": true,
+  "hash": "13d8f978bf9c3e692281334c755e8cadb380bf4d1078b4fc89016eee5220e9db"
+}
