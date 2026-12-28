@@ -134,8 +134,12 @@
       </section>
       <form id="motion" hidden>
         <div class="choice"><button type="button" id="motion-play">Pause</button><button type="button" id="motion-back">Reverse</button><button type="button" id="motion-fresh">New path</button></div>
-        <div id="motion-modes" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button><button type="button" value="touch">Touch</button></div>
+        <div id="motion-modes" class="choice" role="group" aria-label="Kind of motion"><button type="button" value="cell">Cell</button><button type="button" value="gneiss">Gneiss</button><button type="button" value="swirl">Swirls</button><button type="button" value="loose">Creatures</button><button type="button" value="touch">Touch</button></div>
         <p id="motion-about" class="fine"></p>
+        <div id="alone" hidden>
+          <label class="check" id="still-row"><input type="checkbox" id="still">Background stays still</label>
+          <label class="check"><input type="checkbox" id="outline">Only outlines bend</label>
+        </div>
         <div id="matter">
           <label class="check"><input type="checkbox" id="memory">Shapes remember</label>
           <label class="slide"><span>Viscosity</span><input type="range" id="thick" min="0" max="1" step="0.01"></label>
