@@ -15,7 +15,7 @@ export function makeStage(parent, scope, lay) {
   const shown = new Map();
   const waiting = new Set();
   let hurried = false;
-  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name, t.drags]);
+  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name, t.been]);
 
   function show(turns, territories) {
     const list = stack(territories), keep = new Set(list.map((t) => t.n));

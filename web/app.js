@@ -36,6 +36,7 @@ const game = {
   people: [], who: 0, // everyone at this screen, and who of them draws now in open play
   page: SIZE, tall: false, // the height of a page that has no turns yet, and whether it takes the shape of the screen
   tool: 'under', // a line goes 'under' the drawing or 'over' it, 'fill' fills the empty space that is tapped, and 'smear' drags what is there already
+  edge: true, // a smear moves only the outlines of the shapes, or their fillings too
   strokes: [], steps: [], drawing: false, // the lines and filled spaces of the turn under way, and the shapes they make
   aside: [], // a turn either draws or smears, so what the other tools made waits here until they are picked again
 };
@@ -201,6 +202,7 @@ function bindScreen() {
 }
 
 // ---------- your turn ----------
+const smearLine = ({ points }) => ({ smear: 1, ...(game.edge ? { edge: 1 } : {}), reach: game.reach, points });
 const most = () => roomFor(game.turns, house()); // how many lines this turn may have
 // The lines as they will be saved, each with the shape it grows. The rules find every line its place: out of the drawing
 // and the lines before it, or on a new layer where there is no room.
@@ -211,7 +213,7 @@ function steps() {
   for (const stroke of game.strokes) {
     if (list.length) before = after(list.at(-1));
     if (stroke.smear) { // it moves the shapes that are there, and one that misses them is left out
-      const line = { smear: 1, reach: game.reach, points: stroke.points }, key = JSON.stringify(line), was = game.steps[list.length];
+      const line = smearLine(stroke), key = JSON.stringify(line), was = game.steps[list.length];
       const step = was?.key === key && was.before === before ? was : { key, before, line, after: smear(before, line) };
       if (step.after) { list.push(step); strokes.push(stroke); }
       continue;
@@ -397,6 +399,10 @@ function makeTexture() {
 function buildControls(keep = false) {
   const own = keep && game.fill.tissue.startsWith('drawn') && !texturesIn(game.turns)[game.fill.tissue]; // filled with a sketch that is not played yet
   tiles($('habits'), HABITS, () => game.habit, (key) => { game.habit = key; });
+  $('what').replaceChildren(...[['Outline', true], ['Outline and texture', false]].map(([label, edge]) => {
+    const button = pressable(label, edge === game.edge, () => { game.edge = edge; pressOnly($('what'), button); redraw(); });
+    return button;
+  }));
   slider($('reach'), 'Wider', 'reach', LIMITS.reach, game);
   $('reach').querySelector('input').addEventListener('input', () => { if (smearing()) ringAt(game.strokes.at(-1)?.points.at(-1) ?? [SIZE / 2, high() / 2], 900); });
 
@@ -443,7 +449,7 @@ function buildGrounds() {
 
 // The turn as it would be sent, minus the signature.
 function draftTurn(who) {
-  const n = game.turns.length + 1, [first, ...rest] = steps().map((s) => s.line), more = rest.map(({ habit, reach, ...line }) => line);
+  const n = game.turns.length + 1, [first, ...rest] = steps().map((s) => s.line), more = rest.map(({ habit, reach, edge, ...line }) => line);
   const wet = Boolean(first?.smear); // a smear has no filling
   return {
     v: edition(), game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
@@ -486,11 +492,11 @@ function dry() {
   view?.close();
   canvas.remove();
 }
-const wetLines = () => game.strokes.map(({ points }) => ({ smear: 1, reach: game.reach, points }));
+const wetLines = () => game.strokes.map(smearLine);
 // Shows the smears at once, and works out the real shapes when nothing has changed for a moment.
 function preview(wait = 180) {
   clearTimeout(wetTimer);
-  if (wet?.view) { wet.view.set(wetLines()); wet.canvas.classList.add('on'); }
+  if (wet?.view) { wet.view.set(wetLines(), game.edge); wet.canvas.classList.add('on'); }
   wetTimer = setTimeout(() => { if (!game.drawing) drawDraft(); }, wait);
 }
 // How wide the finger is.
@@ -626,7 +632,7 @@ function bindCanvas() {
     wiped = game.strokes;
     far = 0;
     game.strokes = game.strokes.slice(0, most() - 1);
-    const show = () => { wet.view.set(wetLines()); wet.canvas.classList.add('on'); for (let i = 1; i < stroke?.length; i++) wet.view.push(stroke[i - 1], stroke[i], game.reach); };
+    const show = () => { wet.view.set(wetLines(), game.edge); wet.canvas.classList.add('on'); for (let i = 1; i < stroke?.length; i++) wet.view.push(stroke[i - 1], stroke[i], game.reach); };
     if (wet.view) show(); else wet.ready = () => { if (wiped) show(); };
     ringAt(stroke[0]);
   };
