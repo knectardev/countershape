@@ -1,0 +1,79 @@
+{
+  "v": 8,
+  "game": "aw4xuqipe6",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "candy",
+  "fill": {
+    "tissue": "whorl",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 39
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [898, 1077],
+      [867, 1079],
+      [837, 1082],
+      [806, 1086],
+      [776, 1092],
+      [746, 1097],
+      [715, 1102],
+      [684, 1103],
+      [654, 1103],
+      [623, 1103],
+      [599, 1115]
+    ]
+  },
+  "texture": null,
+  "background": "#141414",
+  "at": "2026-12-28T14:18:46.264Z",
+  "sig": "7j1br_NWGq3KMOlPsLjcEqdtAD8qqRRG_mBuz9e4h2z61eolb4lhWqTVfySBemNiwXQ3P4EOTG2AQCzGg7U2Gw",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 3,
+    "end": 6,
+    "players": 2
+  },
+  "more": [
+    {
+      "apart": 1,
+      "points": [
+        [438, 1025],
+        [406, 1020],
+        [379, 1002],
+        [356, 978],
+        [337, 952],
+        [317, 926],
+        [297, 900],
+        [277, 874],
+        [257, 848],
+        [253, 816],
+        [244, 785]
+      ]
+    },
+    {
+      "apart": 1,
+      "points": [
+        [634, 598],
+        [613, 614],
+        [589, 629]
+      ]
+    }
+  ],
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "c4d1beeac0730075fb70eb9167a15cab9cab83726e998f7bce8a86c6e0562414"
+}
