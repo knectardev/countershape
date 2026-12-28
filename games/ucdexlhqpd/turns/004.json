@@ -1,0 +1,54 @@
+{
+  "v": 8,
+  "game": "ucdexlhqpd",
+  "mode": "auto",
+  "n": 4,
+  "prev": "e717089810ad27bdbf4c6935c4b9ac1273929aadea5bc3555dd1dc1c9217aa68",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "neighbors",
+    "grain": 2,
+    "roll": 3
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 96,
+    "points": [
+      [300, 862],
+      [311, 891],
+      [326, 918],
+      [344, 943]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": [
+    {
+      "points": [
+        [628, 1515],
+        [652, 1536],
+        [675, 1558],
+        [698, 1581],
+        [719, 1605],
+        [739, 1630],
+        [757, 1655],
+        [775, 1682],
+        [791, 1709]
+      ],
+      "apart": 1
+    }
+  ],
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T13:40:16.850Z",
+  "call": "bud",
+  "answered": true,
+  "hash": "4b77ec4a945d00566393363a8e1887fc590050954d0423135830c4cc3721fc2d"
+}
