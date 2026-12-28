@@ -1,0 +1,60 @@
+{
+  "v": 8,
+  "game": "tjlht4be3q",
+  "mode": "auto",
+  "n": 5,
+  "prev": "9a04b7c26ccc726ac37b2c29ffaaf9a7935849fb3589631a38c5e9e3c8609f32",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 48
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [748, 446],
+      [685, 444],
+      [622, 444],
+      [559, 444],
+      [501, 457],
+      [452, 497],
+      [421, 550],
+      [417, 613],
+      [447, 667],
+      [488, 715],
+      [535, 756],
+      [579, 801],
+      [623, 845],
+      [672, 885],
+      [731, 900],
+      [784, 865],
+      [818, 813],
+      [838, 753],
+      [844, 691],
+      [844, 628],
+      [834, 566],
+      [804, 512],
+      [769, 472]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T01:15:59.111Z",
+  "sig": "1mnisXMNfbusoGB9fKU08wL5aXh-WN8hFf8Q-qqBjrXfxlPbcdN2P4F51c5FsBYGwms3XpAuNRUEtkifhSWEVg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "far",
+  "answered": true,
+  "hash": "300c507836c358cc94686f4796323bf533ba88a5f9baf6015d25288747e4d230"
+}
