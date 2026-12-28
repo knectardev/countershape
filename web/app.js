@@ -5,7 +5,7 @@ import { HABITS } from './lib/habits.js';
 import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
 import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, houseOf, islands, nextSeat, pageOf, place as placeLine, roomFor, seatIn, turnAt } from './lib/rules.js';
-import { caught, penWidth, trace } from './lib/pen.js';
+import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
 import { pushes, smear } from './lib/smear.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
@@ -576,7 +576,7 @@ function drawDraft() {
   $('chip').classList.toggle('met', Boolean(met));
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
   if (smearing()) whisper(!now ? '' : lines.length < room ? `${house().strokes ? `Stroke ${lines.length} of ${room}. ` : ''}Smear again, or play.` : room > 1 ? '' : 'Smear again to replace this one.');
-  else if (now) whisper([met && 'This answers the prompt.', now.pen ? (trace(now.points).closed ? 'The loop is closed, so it is filled.' : 'An open line stays a line. Close a loop to fill it.') : now.void ? (turn.n === 1 && lines.length < 2 ? 'This fills the whole page.' : 'This fills the empty space.') : now.over ? (!state().flat ? 'This starts a new layer on top.' : forced() ? 'No room under the drawing there, so this goes over it.' : 'This lies on top.') : now.apart ? 'This is an island. It joins nothing.' : (body || lines.length > 1) && isles && (state().flat ? 'This joins the outlined shape.' : `This joins the ${onto}.`), more(lines.length, room, taps)].filter(Boolean).join(' '));
+  else if (now) whisper([met && 'This answers the prompt.', now.pen ? (trace(now.points).closed ? hollow(now) ? 'The loop is filled. The one inside it stays empty.' : 'The loop is closed, so it is filled.' : 'An open line stays a line. Close a loop to fill it.') : now.void ? (turn.n === 1 && lines.length < 2 ? 'This fills the whole page.' : 'This fills the empty space.') : now.over ? (!state().flat ? 'This starts a new layer on top.' : forced() ? 'No room under the drawing there, so this goes over it.' : 'This lies on top.') : now.apart ? 'This is an island. It joins nothing.' : (body || lines.length > 1) && isles && (state().flat ? 'This joins the outlined shape.' : `This joins the ${onto}.`), more(lines.length, room, taps)].filter(Boolean).join(' '));
   else if (taps) whisper(turn.n > 1 ? 'Tap an empty space to fill it.' : '');
   else if (looping()) whisper(turn.n > 1 && turn.n < 5 ? 'Draw a line. Close it into a loop to fill it.' : '');
   else if (sides() && onTop()) whisper(roomy() ? '' : 'No room is left under the drawing. Draw over it.');

@@ -6,7 +6,7 @@ import { layer, renderDrawing, stack } from '../lib/drawing.js';
 import { DEFAULTS, Flow } from '../lib/flow.js';
 import { sample } from '../lib/field.js';
 import { auditGame, checkChain } from '../lib/ledger.js';
-import { caught, closes, penWidth, trace } from '../lib/pen.js';
+import { caught, closes, hollow, penWidth, trace } from '../lib/pen.js';
 import { portraits } from '../lib/portrait.js';
 import { CLASSIC, LIMITS, add, blank, describe, growAll, place } from '../lib/rules.js';
 import { heavyLines, makeScene } from '../lib/scene.js';
@@ -49,6 +49,30 @@ test('only a line that closes a loop takes in what it surrounds', () => {
   const inside = (points) => sample(build(pen(points)).territories[0].phi, 500, 500);
   assert.ok(inside(RING) < -150 && inside(ARC) > 0);
   assert.ok(sample(build(pen(RING)).territories[0].phi, 500, 740) > 0); // nothing outside
+});
+
+// A shape with a second loop inside it and a third one below, as a player drew it on a phone.
+const NESTED = [[530, 428], [536, 407], [543, 403], [604, 382], [642, 382], [666, 400], [678, 432], [676, 462], [661, 475], [585, 485], [488, 481], [445, 466], [399, 445], [403, 399], [421, 349], [483, 280], [530, 250], [568, 236], [628, 237], [691, 260], [746, 318], [782, 377], [780, 424], [750, 506], [712, 547], [636, 585], [555, 604], [407, 621], [352, 636], [342, 678], [360, 729], [383, 766], [424, 769], [465, 761], [509, 736], [536, 704], [550, 670], [555, 604], [565, 560], [566, 517], [560, 479], [534, 411]];
+const LEAP = Array.from({ length: 151 }, (_, i) => { const a = (i / 150) * 2 * Math.PI, r = 200 + 340 * Math.cos(a); return [Math.round(300 + r * Math.cos(a)), Math.round(500 + r * Math.sin(a))]; });
+
+test('a loop inside a loop stays empty, and one inside that is filled again', () => {
+  const filled = (points, x, y) => sample(build(pen(points)).territories[0].phi, x, y) < 0, thrice = Array.from({ length: 151 }, (_, i) => { const a = (i / 150) * 2 * Math.PI, r = 210 + 170 * Math.cos(a); return [Math.round(500 + r * Math.cos(3 * a)), Math.round(500 + r * Math.sin(3 * a))]; });
+  for (const points of [NESTED, [...NESTED].reverse()]) {
+    assert.deepEqual([[620, 432], [600, 300], [450, 700], [700, 520], [450, 420], [450, 560]].map(([x, y]) => filled(points, x, y)), [false, true, true, true, true, false]);
+    assert.ok(hollow({ points }) && closes({ points }));
+  }
+  assert.deepEqual([[370, 500], [700, 500], [950, 500]].map(([x, y]) => filled(LEAP, x, y)), [false, true, false]);
+  assert.deepEqual([[840, 500], [420, 500], [560, 490]].map(([x, y]) => filled(thrice, x, y)), [true, false, true]);
+  // One loop beside another, a line across a loop, and a loop that is gone over twice have nothing empty.
+  for (const points of [[...round(400, 500, 100), ...round(600, 500, 100).map(([x, y]) => [1200 - x, y])], [...RING, [500, 500], [150, 520]], [...RING, ...round(503, 502, 203)], [...RING, ...round(500, 500, 212)]]) {
+    assert.ok(!hollow({ points }));
+    assert.ok(closes({ points }) && (filled(points, 500, 420) || filled(points, 400, 500)));
+  }
+  // The empty part is open page: it takes a filling of its own.
+  const s = build(pen(LEAP));
+  assert.notEqual(voidAt(s, [370, 500]), undefined);
+  assert.equal(voidAt(s, [700, 500]), undefined);
+  assert.equal(build(pen(LEAP), { habit: 'swell', reach: 90, void: 1, points: [[370, 500]] }).territories.length, 2);
 });
 
 test('its thickness never decides whether a loop closes, and never lets the filling leak', () => {
@@ -104,8 +128,9 @@ test('Auto answers a loop and an open line', async () => {
   }
 });
 
-test('smears bend the line together with its filling, and every motion copes with thin lines', () => {
-  const lines = [pen(RING), pen([[100, 100], [900, 160]]), pen(round(760, 760, 90)), pen(ARC.map(([x, y]) => [x - 100, y + 100]))];
+// Without the loose tail at the start of the third one, which lies in the filling and not on its rim.
+for (const [what, first] of [['a loop', RING], ['a loop in a loop', LEAP], ['three loops', NESTED.slice(1)]]) test(`smears bend the line together with its filling, and every motion copes with thin lines: ${what}`, () => {
+  const lines = [pen(first), pen([[100, 100], [900, 160]]), pen(round(760, 760, 90)), pen(ARC.map(([x, y]) => [x - 100, y + 100]))];
   const turns = lines.map((line, i) => ({ v: 8, n: i + 1, box: 'poster', background: '#f7f6f2', house: CLASSIC, page: 1000, seat: i % 2, prev: `${i}`, author: { name: 'Ana', id: 'a' }, fill: FILL, line: i ? { ...line, over: 1 } : line }));
   const drag = (more, a, b) => ({ smear: 1, reach: 100, points: [a, b], ...more });
   const plain = growAll(turns), full = smear(plain, drag({}, [500, 500], [760, 560])), edge = smear(plain, drag({ edge: 1 }, [500, 500], [760, 560])), both = smear(smear(edge, drag({}, [300, 300], [420, 420])), drag({ edge: 1 }, [800, 800], [700, 700]));
