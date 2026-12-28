@@ -1,0 +1,45 @@
+{
+  "v": 8,
+  "game": "iqjkx2aikg",
+  "mode": "auto",
+  "n": 3,
+  "prev": "e7a8b575727de7acc8277d3a1ca705b546982e701157822558de1aae4981dde7",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "drawn3",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 0
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "apart": 1,
+    "points": [
+      [561, 1984],
+      [563, 1953],
+      [562, 1921],
+      [560, 1890]
+    ]
+  },
+  "texture": {
+    "made": 1,
+    "seed": 82933
+  },
+  "background": null,
+  "at": "2026-12-28T21:44:01.543Z",
+  "sig": "573aaDWb0DJ5tde1_SCM-Iy7MtNyO5NWfQTwetHVl5PKJivkEk-FSztGoO7ahfbD3HPmIJa6hEWW2V3EbRYtqQ",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "island",
+  "answered": true,
+  "hash": "3d6c63a8e4f9fe1b1dff53f030c467c4e3985649d212978f06fc14f9a1b1cb81"
+}
