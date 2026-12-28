@@ -15,7 +15,7 @@ export function makeStage(parent, scope, lay) {
   const shown = new Map();
   const waiting = new Set();
   let hurried = false;
-  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name, t.been]);
+  const signature = ([first], t, opener, filler) => JSON.stringify([first.box, first.background, linesOf(opener)[t.i], t.seed, opener.author?.id, opener.author?.name, filler?.fill, filler?.texture, filler?.author?.id, filler?.author?.name, t.been]);
 
   function show(turns, territories) {
     const list = stack(territories), keep = new Set(list.map((t) => t.n));
@@ -35,10 +35,10 @@ export function makeStage(parent, scope, lay) {
   }
 
   // Uncovers a piece from the start of its line to the tip.
-  async function reveal(node, t, pace = 1) {
+  async function reveal(node, t, pace = 1, wide = 20) {
     if (still() || hurried || !node) return;
     const line = t.line.filter((_, i) => i % 3 === 0 || i === t.line.length - 1);
-    let far = 20;
+    let far = wide;
     for (const loop of loops(t.D ?? t.phi, 0.5, 30)) for (let i = 0; i < loop.length; i += 6) far = Math.max(far, Math.min(...line.map((p) => dist(p, loop[i]))));
     const id = `${scope}m${t.n}`, time = Math.round((700 + Math.min(900, t.line.length * 14)) * pace);
     parent.insertAdjacentHTML('beforeend', `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1120" height="${heightOf(t.phi) + 120}"><path pathLength="1" d="M${line.map((p) => p.map(Math.round).join(' ')).join('L')}" style="--w:${Math.ceil(far * 2 + 16)}px;--t:${time}ms" class="spread"/></mask>`);
@@ -57,7 +57,7 @@ export function makeStage(parent, scope, lay) {
     if (smears(turns.find((t) => t.n === n))) return drag(turns, territories, n, before);
     const now = turns.filter((t) => t.n <= n), turn = now.at(-1), own = turn.v > 2, upTo = (k) => territories.filter((t) => t.by <= k), pieces = territories.filter((t) => t.by === n), pace = 1 / Math.sqrt(pieces.length || 1);
     const grow = async (list) => { for (const [i, t] of pieces.entries()) { show(list, [...upTo(n - 1), ...pieces.slice(0, i + 1)]); await reveal(shown.get(t.n)?.node, t, pace); } };
-    const spread = async (k) => { show(now, upTo(k)); await Promise.all(territories.filter((t) => t.by === k).map((t) => reveal(shown.get(t.n)?.node.querySelector(':scope > g:nth-of-type(2)'), t))); };
+    const spread = async (k) => { show(now, upTo(k)); await Promise.all(territories.filter((t) => t.by === k).map((t) => reveal(shown.get(t.n)?.node.querySelector(':scope > g:nth-of-type(2)'), t, 1, t.pen ? t.deep : 20))); };
     if (own) await grow([...now.slice(0, -1), { ...turn, fill: null }]);
     if (turn.fill) await spread(own ? n : n - 1);
     if (!own && turn.line) await grow(now);

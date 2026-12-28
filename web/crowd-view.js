@@ -97,7 +97,7 @@ export function makeCrowdView(canvas, height) {
         u = use(pen);
         for (const [width, ink] of look.bands) stroke(u, look.loops, width, ink);
         gl.stencilFunc(gl.ALWAYS, 0, 1);
-        stroke(u, look.loops, look.line, look.dark);
+        if (look.line) stroke(u, look.loops, look.line, look.dark);
         gl.bindVertexArray(dot);
         for (const { x: X, y: Y, r, ink, on } of look.dots) {
           let spot;
