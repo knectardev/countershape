@@ -1,0 +1,39 @@
+{
+  "v": 8,
+  "game": "tjlht4be3q",
+  "mode": "auto",
+  "n": 2,
+  "prev": "d7186a0f980691e881c5813b5a2bf0e21a9e1bd7f112deb46e59fb5460a95f94",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "sparse",
+    "grain": 3,
+    "roll": 75
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 91,
+    "points": [
+      [292, 890],
+      [281, 860],
+      [274, 829],
+      [270, 797]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T01:05:37.309Z",
+  "call": "bud",
+  "answered": true,
+  "hash": "7112fcb568c6af817b14aa61a8d2f3e09f11ff1e218697426656e98df13d2f8a"
+}
