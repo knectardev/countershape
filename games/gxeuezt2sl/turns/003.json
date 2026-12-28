@@ -1,0 +1,39 @@
+{
+  "v": 8,
+  "game": "gxeuezt2sl",
+  "mode": "auto",
+  "n": 3,
+  "prev": "edce4f0ba9525cf3adf759fd251b15f1636ab0b97c8c1834464426bb60a616b7",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "geodes",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 28
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "void": 1,
+    "points": [
+      [556, 956]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T04:25:02.827Z",
+  "sig": "uboR9sHFE1M2hC-_qSHNwVcNlLxXXatfBuQMmKQ8QAhH4OnbbH8FiNeyqeMIp6CzSdG_XisSeDdOqruk8lDe9A",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "curl",
+  "answered": false,
+  "hash": "a69937db4e1a42420e603d16f997588710fd2ef832963dca9190c5cbd333e088"
+}
