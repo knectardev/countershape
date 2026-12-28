@@ -1,0 +1,49 @@
+{
+  "v": 8,
+  "game": "upr7o2rzp5",
+  "mode": "auto",
+  "n": 3,
+  "prev": "d378ebc1fb7b9b142d0b8fe93c22a9d6203713f7311c322291eaa3b8b5674d3d",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "bones",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 8
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 92,
+    "points": [
+      [366, 804],
+      [399, 806],
+      [431, 806],
+      [464, 809],
+      [496, 814],
+      [528, 818],
+      [561, 822],
+      [593, 826],
+      [625, 831],
+      [657, 837],
+      [688, 847],
+      [720, 852]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T21:50:23.778Z",
+  "sig": "vcdiVz6QmW6DvBmLTwUlepx8CjQMmLHREtD8EIa9IYHZDBNuqZgt5I-zNTk4hrLJo-PwPNJMpFCWErw3SU7_mA",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "island",
+  "answered": false,
+  "hash": "b9bb2c22c9d3015ac66e340e82f96c16765354775bdfcb18670ea7c512979a99"
+}
