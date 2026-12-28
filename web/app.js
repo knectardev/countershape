@@ -837,7 +837,7 @@ function buildLedger() {
   });
   $('ledger').replaceChildren(...rows);
   focus(pinned());
-  $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = !game.turns.length;
+  $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = game.busy || !game.turns.length; // each time of being busy ends in a refresh
   $('animate').hidden = $('film').hidden = Boolean(game.first);
 }
 
