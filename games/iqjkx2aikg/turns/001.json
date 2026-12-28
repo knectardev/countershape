@@ -1,0 +1,69 @@
+{
+  "v": 8,
+  "game": "iqjkx2aikg",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "candy",
+  "fill": {
+    "tissue": "drawn1",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 0
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [538, 706],
+      [378, 688],
+      [310, 837],
+      [333, 1004],
+      [505, 1006],
+      [676, 979],
+      [757, 844],
+      [733, 674],
+      [641, 528],
+      [496, 446],
+      [334, 472],
+      [232, 611],
+      [140, 757],
+      [108, 927],
+      [107, 1100],
+      [181, 1257],
+      [242, 1419],
+      [386, 1452],
+      [548, 1393],
+      [690, 1298],
+      [783, 1154],
+      [799, 984],
+      [671, 883]
+    ]
+  },
+  "texture": {
+    "made": 1,
+    "seed": 412151
+  },
+  "background": "#141414",
+  "at": "2026-12-28T20:17:10.727Z",
+  "sig": "gcr0W2dMpHnf4Cus6_s8olGkK2wdZOgR9q5KnUoaPox-DN4A64zlRimVrJmHiHsDe8MO65_aq8SJ7BBSCBzZ6w",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 3,
+    "end": 6,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "e8ea92369cf9adf6259ce33aca726f7adcf5d59062bccd311517945eaa43d882"
+}
