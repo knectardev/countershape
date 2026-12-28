@@ -1,0 +1,66 @@
+{
+  "v": 8,
+  "game": "laiqoeq4xt",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "bones",
+    "rule": "neighbors",
+    "grain": 1,
+    "roll": 85
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 130,
+    "points": [
+      [183, 1012],
+      [231, 1008],
+      [279, 1006],
+      [328, 1003],
+      [375, 997],
+      [424, 994],
+      [472, 992],
+      [520, 992],
+      [568, 997],
+      [616, 1004],
+      [663, 1013],
+      [709, 1027],
+      [722, 1012],
+      [714, 964],
+      [708, 916],
+      [702, 868],
+      [700, 820],
+      [696, 772],
+      [692, 724],
+      [685, 676],
+      [677, 629],
+      [671, 581],
+      [670, 533]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-28T14:24:59.252Z",
+  "sig": "RxVp2sKwrCmnRK1q9ZBqZ8Ngyd7urGSSvOmZ8cHlnF7bewWhvgc_5uWVB_W7MJ8shaG_TYxMqN9Vc-4eIL4OQg",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 3,
+    "end": 6,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 2016,
+  "call": null,
+  "answered": true,
+  "hash": "cdfc4d1cd4ebadadfa78c6fc759b97d22eec45dc83642863226a1d3baca8413e"
+}
