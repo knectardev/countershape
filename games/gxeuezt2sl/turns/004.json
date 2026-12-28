@@ -1,0 +1,49 @@
+{
+  "v": 8,
+  "game": "gxeuezt2sl",
+  "mode": "auto",
+  "n": 4,
+  "prev": "a69937db4e1a42420e603d16f997588710fd2ef832963dca9190c5cbd333e088",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 95
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 85,
+    "points": [
+      [260, 388],
+      [258, 355],
+      [270, 325],
+      [294, 303],
+      [325, 294],
+      [357, 299],
+      [386, 314],
+      [415, 329],
+      [444, 344],
+      [473, 359],
+      [502, 374],
+      [531, 389],
+      [559, 405]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-28T04:25:02.827Z",
+  "call": "empty",
+  "answered": true,
+  "hash": "4ce4816a02f8be91eb0776216f073ab91e6d65f49318004e38183495a1b1991c"
+}
