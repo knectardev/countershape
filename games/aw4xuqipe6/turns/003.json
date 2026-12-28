@@ -1,0 +1,63 @@
+{
+  "v": 8,
+  "game": "aw4xuqipe6",
+  "mode": "auto",
+  "n": 3,
+  "prev": "69f1caedf90b128504f7fec3902f4f3a2fd5c4785551f6fd8d46b2155d13d124",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": null,
+  "line": {
+    "smear": 1,
+    "edge": 1,
+    "reach": 124,
+    "points": [
+      [824, 1214],
+      [838, 1243],
+      [851, 1273],
+      [859, 1305],
+      [866, 1336],
+      [874, 1368]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T14:20:12.111Z",
+  "sig": "psTma8lPMtcKewYmQWC4TH7Jp7iBszJVOf_4B13l-_SCIXmmy2LKm3c3ztAgVdxNthau3l2WNn3iqcZnOs2dpw",
+  "house": null,
+  "more": [
+    {
+      "smear": 1,
+      "points": [
+        [813, 1181],
+        [825, 1208],
+        [836, 1236],
+        [838, 1265],
+        [838, 1294]
+      ]
+    },
+    {
+      "smear": 1,
+      "points": [
+        [346, 1044],
+        [331, 1072],
+        [326, 1105],
+        [324, 1138],
+        [334, 1168],
+        [354, 1194],
+        [368, 1225],
+        [380, 1255]
+      ]
+    }
+  ],
+  "seat": 0,
+  "page": null,
+  "call": "far",
+  "answered": false,
+  "hash": "deccd1dc66928f4f68595a561d0c3e12314970dd6046c1e03cc91845384f70a4"
+}
