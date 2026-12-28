@@ -1,0 +1,60 @@
+{
+  "v": 8,
+  "game": "tjlht4be3q",
+  "mode": "auto",
+  "n": 3,
+  "prev": "7112fcb568c6af817b14aa61a8d2f3e09f11ff1e218697426656e98df13d2f8a",
+  "author": {
+    "kind": "player",
+    "name": "Hi",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "maze",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 12
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 95,
+    "points": [
+      [322, 1465],
+      [338, 1436],
+      [361, 1412],
+      [385, 1389],
+      [410, 1367],
+      [435, 1345],
+      [460, 1324],
+      [484, 1301],
+      [506, 1276],
+      [527, 1250],
+      [546, 1223],
+      [564, 1195],
+      [574, 1164],
+      [574, 1131],
+      [554, 1104],
+      [535, 1077],
+      [522, 1047],
+      [521, 1013],
+      [521, 980],
+      [521, 947],
+      [521, 914],
+      [521, 881],
+      [521, 847]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-28T01:15:39.057Z",
+  "sig": "TZEkVfX5LI23dMuHW6l2u-ol6gVNsNBmZTpVIQXfB0JhTmwFcw7Qhx0ESMW_kywwD1cqMz5wj7uZzND4N5TwyQ",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "empty",
+  "answered": false,
+  "hash": "4a275accb017bbc63137f0e28fffc3f6e3063e8c87e51590f48ebf2b96af2ccb"
+}
