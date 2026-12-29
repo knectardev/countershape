@@ -1,0 +1,60 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 7,
+  "prev": "8b3be62920b9af792336a87c75855eb8bb85dcd0ef76be033d895cf6f08e49e8",
+  "author": {
+    "kind": "player",
+    "name": "zagnev",
+    "id": "7f2a9d2a4d",
+    "key": "BNMhad7Xf0sXjSErlRDslLzw0-YnrW6qNIXMrK0zFfcMQqqYK1qaRLYdDmVQIRZoY1iIBIrcmLepfwU49u24lqY"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 89
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "points": [
+      [709, 259],
+      [688, 109],
+      [655, 35],
+      [500, 16],
+      [358, 1],
+      [201, 37],
+      [62, 78],
+      [104, 0],
+      [267, 0],
+      [431, 0],
+      [594, 0],
+      [758, 0],
+      [921, 0],
+      [1000, 84],
+      [1000, 248],
+      [1000, 411],
+      [961, 537],
+      [797, 537],
+      [634, 530],
+      [483, 474],
+      [421, 326],
+      [407, 163],
+      [407, 0]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-29T00:11:30.860Z",
+  "sig": "OnlIAcJXRRloU5X_cS7LO1ZC6eZ4rwbMYAKFB2wmZ5ySXOXztgy4uwb7bgMgu2ZFYhXTjSWwQFSENN6ZZ40tCg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "edge",
+  "answered": true,
+  "hash": "66b27c4aca27e21be0975d3f474ecc4b7a22f5acc6e59d5904ba8f99bb5c8a5c"
+}
