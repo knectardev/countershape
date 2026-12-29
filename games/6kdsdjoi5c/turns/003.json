@@ -1,0 +1,51 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 3,
+  "prev": "d23fdcf0e4fdfcb6db9380e720571613effd983145f6a86d0803bde87925341e",
+  "author": {
+    "kind": "player",
+    "name": "zagnev",
+    "id": "7f2a9d2a4d",
+    "key": "BNMhad7Xf0sXjSErlRDslLzw0-YnrW6qNIXMrK0zFfcMQqqYK1qaRLYdDmVQIRZoY1iIBIrcmLepfwU49u24lqY"
+  },
+  "box": null,
+  "fill": null,
+  "line": {
+    "smear": 1,
+    "edge": 1,
+    "reach": 95,
+    "points": [
+      [458, 507],
+      [461, 476],
+      [472, 447],
+      [484, 419],
+      [496, 390],
+      [509, 362],
+      [523, 334],
+      [536, 306],
+      [551, 278],
+      [565, 251],
+      [581, 224],
+      [597, 197],
+      [613, 171],
+      [630, 145],
+      [648, 119],
+      [665, 93],
+      [681, 66],
+      [689, 50]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-29T00:07:17.587Z",
+  "sig": "DZfU6apSSetAky80q8I_gDd6C8SPOKZX1CMBB2Rqnq1XBp1Zr8hbAdCtvQHxPjRYy4uYbWtvtvq9782g_RLOWQ",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "bud",
+  "answered": false,
+  "hash": "537790e46e28a8d2767b1a05bf65562547bce9ee06675750bb64a26f34ea9794"
+}
