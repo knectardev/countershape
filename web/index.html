@@ -29,16 +29,17 @@
   </svg>
   <section class="say" id="say-line">
     <h1 data-letters><span>Draw </span><span>a line.</span></h1>
-    <p id="sub" data-clear="4" data-text="It grows into a shape. Then someone answers.">It grows into a shape. Then someone answers.</p>
+    <p id="sub" data-clear="4" data-text="It grows into a shape. Draw on alone or together.">It grows into a shape. Draw on alone or together.</p>
   </section>
   <section class="say" id="say-who" aria-labelledby="who-title" hidden>
-    <h1 id="who-title" tabindex="-1" data-letters>Who answers?</h1>
+    <h1 id="who-title" tabindex="-1" data-letters>Who’s drawing?</h1>
     <div id="with" data-clear="0">
+      <button type="button" value="solo"><b>Just me</b><span>No turns, just draw</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="63" cy="14" r="11"/></svg></button>
       <button type="button" value="auto"><b>Auto</b><span>The software player, right now</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="38" cy="14" r="11"/><path class="full" d="M74 14 58 23.2V4.8Z"/></svg></button>
       <button type="button" value="here"><b>Someone here</b><span>Pass this screen around</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="53" cy="14" r="11"/><path d="M74 14 58 23.2V4.8Z"/></svg></button>
       <button type="button" value="duo"><b>Someone far away</b><span>Send them a link</span><svg viewBox="0 0 76 28" aria-hidden="true"><circle cx="13" cy="14" r="11"/><path class="far" d="M29 14h25"/><path d="M74 14 58 23.2V4.8Z"/></svg></button>
     </div>
-    <p class="fine" data-clear="4">Drawings with Auto or by link are public, with your name. On one screen, nothing is published.</p>
+    <p class="fine" id="with-note" data-clear="4">Drawings with Auto or by link are public, with your name. The others stay on this device.</p>
     <p class="also" data-clear="2"><button type="button" class="quiet" id="signed"></button><button type="button" class="quiet" id="house">House rules</button><button type="button" class="quiet" id="clear">Clear</button></p>
   </section>
   <form class="say" id="say-sign" aria-labelledby="sign-title" novalidate hidden>
@@ -84,7 +85,7 @@
     <div id="say" class="glass" aria-live="polite"><h1 id="call">Opening the drawing.</h1><p id="call-state"></p><p id="asked"></p></div>
   </div>
   <div class="tools chrome">
-    <button type="button" id="undo" class="round" aria-label="Undo the last stroke" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button type="button" id="undo" class="round" aria-label="Undo the last stroke" title="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
     <button type="button" id="wipe" class="round" aria-label="Clear this turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></svg></button>
     <button type="button" id="motion-touch" class="round" aria-pressed="false" aria-label="Move it with your finger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 13.5V8.2a1.5 1.5 0 0 1 3 0v4.3l4.7.9a2 2 0 0 1 1.6 2.2l-.6 4.9H10.8l-4.3-5.2a1.4 1.4 0 0 1 2.1-1.9zM6.7 10.3a4.7 4.7 0 1 1 8 0"/></svg></button>
     <button type="button" id="motion-close" class="round" aria-label="Stop the motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

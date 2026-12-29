@@ -1,8 +1,8 @@
-// The front page. It is the first move of a game: a line drawn on it grows at once, and only then it asks who answers.
+// The front page. It is the first move of a game: a line drawn on it grows at once, and only then it asks who is drawing.
 import { BOXES, RULES } from './lib/color.js';
 import { SIZE, TALLEST, clamp, curve, dist, length, loops } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
-import { HOUSE, PLAYABLE, PLAYERS, VERSION, blank, cleanName, drawnIn, finished, growAll, pageOf, place, seatIn } from './lib/rules.js';
+import { HOUSE, PLAYABLE, PLAYERS, SOLO, VERSION, blank, cleanName, drawnIn, finished, growAll, pageOf, place, seatIn, shapesIn } from './lib/rules.js';
 import { TISSUES } from './lib/tissue.js';
 import { makeContours } from './contours.js';
 import { asPoints, bringLine } from './line.js';
@@ -227,7 +227,6 @@ async function plant(raw) {
   if (me === run) ask();
 }
 function ask() {
-  $('who-title').textContent = mine ? 'Who answers?' : 'Who’s in?';
   $('clear').textContent = mine ? 'Clear' : 'Back';
   $('signed').textContent = names.get('me') ? `Signed ${names.get('me')}` : 'Sign it';
   show('who');
@@ -284,7 +283,7 @@ function bindPen() {
   for (const type of ['pointerup', 'pointercancel']) box.addEventListener(type, finish);
 }
 
-// ---------- who answers ----------
+// ---------- who is drawing ----------
 const sayRules = () => {
   const { play, calls, strokes, end, page } = house;
   $('house-line').textContent = [end ? `${end} turns` : 'Ends when you agree', strokes === 1 ? 'one stroke each' : strokes ? `up to ${strokes} strokes each` : 'any number of strokes', play === 'open' && 'open play', !calls && 'no prompts', `${page} page`].filter(Boolean).join(', ');
@@ -351,7 +350,8 @@ function bindSteps() {
   $('house').addEventListener('click', () => { show('rules'); $('rules-title').focus({ preventScroll: true }); });
   for (const id of ['sign-back', 'rules-done']) $(id).addEventListener('click', ask);
   $('with').querySelectorAll('button').forEach((button) => button.addEventListener('click', () => {
-    if (button.value !== 'here' && names.get('me')) start(button.value, [names.get('me')]); else sign(button.value);
+    if (button.value === 'solo') start('solo', [names.get('me') || 'You']); // nobody else sees the name, so it does not ask for one
+    else if (button.value !== 'here' && names.get('me')) start(button.value, [names.get('me')]); else sign(button.value);
   }));
   $('say-sign').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -372,20 +372,22 @@ async function start(kind, list) {
   busy = true;
   const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join('');
   if (mine) bringLine(id, { ...mine.look, page: mine.page, points: mine.points });
-  if (kind !== 'here') return void (location.href = `/?g=${id}&new=${kind}&house=${houseCode(readHouse(houseCode(house), kind))}&page=${house.page}`);
-  localStorage.setItem('people', JSON.stringify(list.slice(1)));
+  const alone = kind === 'solo';
+  if (!alone && kind !== 'here') return void (location.href = `/?g=${id}&new=${kind}&house=${houseCode(readHouse(houseCode(house), kind))}&page=${house.page}`);
+  if (!alone) localStorage.setItem('people', JSON.stringify(list.slice(1)));
   try {
-    await saved.put({ id, people: list, house: readHouse(houseCode(house), 'here', list.length), page: house.page, turns: [], at: new Date().toISOString() });
+    await saved.put({ id, people: list, house: alone ? SOLO : readHouse(houseCode(house), 'here', list.length), page: house.page, turns: [], at: new Date().toISOString() });
     location.href = `/?here=${id}`;
   } catch (error) {
     busy = false;
-    $('name-error').textContent = error.message || 'This browser does not let the game save drawings here.';
+    $(alone ? 'with-note' : 'name-error').textContent = error.message || 'This browser does not let the game save drawings here.';
   }
 }
 
 // ---------- the collection ----------
 const when = (at) => new Date(at).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
 const work = (href, src, height, title, ...lines) => el('a', { href }, el('img', { src, alt: '', loading: 'lazy', width: SIZE, height }), el('strong', { textContent: title }), ...lines.map((textContent) => el('span', { textContent })));
+const strokes = (turns) => { const n = shapesIn(turns), many = `${n} ${n === 1 ? 'stroke' : 'strokes'}`; return finished(turns) ? `Finished, ${many}` : many; }; // drawn alone, so there are no turns
 // The drawings on this device, newest first.
 async function shelf() {
   const list = (await saved.all().catch(() => [])).sort((a, b) => b.at.localeCompare(a.at));
@@ -393,7 +395,7 @@ async function shelf() {
   const kept = list.filter((r) => r.turns.length);
   $('mine').hidden = !kept.length;
   $('mine-thumbs').replaceChildren(...kept.map((r) => {
-    const link = work(`/?here=${r.id}`, `data:image/svg+xml,${encodeURIComponent(r.svg ?? '')}`, pageOf(r.turns), and(r.people), when(r.at), progress(drawnIn(r.turns).length, r.house.end, finished(r.turns)));
+    const link = work(`/?here=${r.id}`, `data:image/svg+xml,${encodeURIComponent(r.svg ?? '')}`, pageOf(r.turns), and(r.people), when(r.at), r.house.players === 1 ? strokes(r.turns) : progress(drawnIn(r.turns).length, r.house.end, finished(r.turns)));
     const drop = el('button', { type: 'button', className: 'quiet', textContent: 'Delete', ariaLabel: `Delete the drawing by ${and(r.people)}` });
     drop.addEventListener('blur', () => { drop.textContent = 'Delete'; delete drop.dataset.sure; });
     drop.addEventListener('click', async () => {

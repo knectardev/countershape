@@ -1,6 +1,6 @@
 # Countershape
 
-A drawing game for two or more in which the picture grows. You draw a line, give it a pattern, a texture and a color, and it swells into a territory. Or you tap an empty space and fill all of it. The next player answers with a territory that joins yours or stands apart as an island. Play with Auto, with up to four people on one screen, or with another person by link. Twelve turns finish a drawing, unless you agree on other house rules.
+A drawing game in which the picture grows, for two or more or just you. You draw a line, give it a pattern, a texture and a color, and it swells into a territory. Or you tap an empty space and fill all of it. The next player answers with a territory that joins yours or stands apart as an island. Play with Auto, with up to four people on one screen, or with another person by link. Twelve turns finish a drawing, unless you agree on other house rules.
 
 ## Rules
 
@@ -31,9 +31,11 @@ The first turn fixes the rules of a drawing, and they are signed with it.
 
 A drawing on one screen stays in that browser. The server refuses it, so it is never published.
 
+**Just me** is a drawing on one screen for one person, without turns or a Play button. The last stroke stays open to change until the next one begins, Undo goes back as far as the first, and everything is saved in that browser a moment after it is drawn. Every stroke is still a signed turn on the record, so replay, motion and video work as they do elsewhere. It can hold 96 shapes instead of 48.
+
 ## The front page
 
-The front page is the first move. A real drawing grows on a black screen until you draw a line of your own. The line swells in place, and only then the page asks who answers: Auto, someone here, or someone far away. The line goes along into the game, where its pattern, texture and color can still change before you press Play. "Start blank" skips it.
+The front page is the first move. A real drawing grows on a black screen until you draw a line of your own. The line swells in place, and only then the page asks who is drawing: just you, Auto, someone here, or someone far away. The line goes along into the game, where its pattern, texture and color can still change before you press Play. "Start blank" skips it.
 
 The thin lines are contours: they show the distance to the nearest shape or letter, measured again whenever something grows (`web/contours.js`). Collection holds every drawing. "Continue" leads back to the last drawing you were in.
 

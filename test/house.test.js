@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { auditGame, checkChain, playerTurn, sign } from '../lib/ledger.js';
-import { CLASSIC, MANY, SHAPES, VERSION, add, askers, drawnIn, finished, growAll, linesOf, nextSeat, place, shapesIn } from '../lib/rules.js';
+import { ALONE, CLASSIC, MANY, SHAPES, SOLO, VERSION, add, askers, drawnIn, finished, growAll, linesOf, nextSeat, place, roomFor, shapesIn } from '../lib/rules.js';
 import { renderDrawing } from '../lib/drawing.js';
 import { commitFor, takeTurn } from '../server/play.js';
 import { FILL, move, player } from './helpers.js';
@@ -116,6 +116,23 @@ test('odd house rules are refused', async () => {
   const ana = await player('Ana');
   for (const change of [{ play: 'x' }, { play: 'toString' }, { calls: '1' }, { calls: true }, { strokes: 2 }, { end: 13 }, { end: [12] }, { players: 1 }, { players: 3 }]) assert.equal((await takeTurn(await move(ana, 'pppppppppp', 'duo', [], { house: rules(change) }))).status, 422, JSON.stringify(change));
   assert.equal((await takeTurn(await move(ana, 'pppppppppp', 'duo', [], { house: null }))).status, 422);
+});
+
+test('somebody alone draws stroke after stroke, on this device only', async () => {
+  const ana = await player('Ana');
+  let turns = [];
+  for (const [i, bit] of bits.entries()) turns = await here(ana, turns, { ...lay(turns, [bit]), seat: 0, ...(i ? {} : { house: SOLO }) });
+  assert.deepEqual([turns.length, nextSeat(turns), finished(turns), await checkChain(turns)], [4, 0, false, null]);
+  assert.ok(finished(await ask(ana, turns)));
+  await assert.rejects(here(await player('Bo'), turns, { ...lay(turns, [[[500, 500], [560, 520]]]), seat: 0 }));
+  for (const mode of ['duo', 'auto']) assert.equal((await takeTurn(await move(ana, 'qqqqqqqqqq', mode, [], { house: { ...SOLO, play: 'turns' } }))).status, 422);
+  assert.notEqual((await takeTurn(await move(ana, 'qqqqqqqqqq', 'here', [], { house: SOLO }))).status, 200);
+});
+
+test('a drawing by one person holds more shapes, and then it is finished', () => {
+  const house = SOLO, full = (n) => [{ v: VERSION, n: 1, house, line: {}, more: Array(n - 1).fill({}) }];
+  assert.ok(ALONE > SHAPES);
+  assert.deepEqual([roomFor([], house), roomFor(full(ALONE - 1)), finished(full(SHAPES)), finished(full(ALONE - 1)), finished(full(ALONE))], [MANY, 1, false, false, true]);
 });
 
 test('any lines find a place, also several in one turn on a crowded page', async () => {
