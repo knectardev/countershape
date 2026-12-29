@@ -1,0 +1,39 @@
+{
+  "v": 8,
+  "game": "cbugphpoog",
+  "mode": "auto",
+  "n": 3,
+  "prev": "9e72841913164fab0e0ddb0263812c7eff899930cbda6c2b696d4087a647a993",
+  "author": {
+    "kind": "player",
+    "name": "Chiiii",
+    "id": "67d8a4c7b1",
+    "key": "BJMgW4TJh6mdmNDaSi4-rxiD7c46STWC54tBmpEh8sU2VKh44GproiFLqB8urwvzr7iN6KNCJXl6yK-6QUNfx-I"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 97
+  },
+  "line": {
+    "habit": "tendril",
+    "reach": 95,
+    "void": 1,
+    "points": [
+      [485, 726]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-29T03:56:58.386Z",
+  "sig": "q8kmNulg4vDiN78Qk-cNxy-Hacy3y31gFxzplpNhdLDPjSBXpblkFsLsYONmAGP0ahSbrwidudLbQvolg5KnjA",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "hug",
+  "answered": false,
+  "hash": "6ec6db38e36a3f9d258e27dd0fca8eae2b4c4a7dc6bfa5b6f6c801dd7fc1e399"
+}
