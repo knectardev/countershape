@@ -1,0 +1,47 @@
+{
+  "v": 8,
+  "game": "cbugphpoog",
+  "mode": "auto",
+  "n": 6,
+  "prev": "fde7bbe3489e9060ffa4220c87ec7e42774e89ba951d5151e0661b97ce231a5e",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "shatter",
+    "rule": "neighbors",
+    "grain": 4,
+    "roll": 77
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 101,
+    "points": [
+      [620, 1628],
+      [654, 1639],
+      [688, 1644],
+      [724, 1645],
+      [759, 1639],
+      [792, 1629],
+      [824, 1613],
+      [853, 1593],
+      [879, 1569],
+      [901, 1541],
+      [918, 1510]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T03:57:19.612Z",
+  "call": "island",
+  "answered": true,
+  "hash": "e3851d3f74d450b0e7ade6effba2941a7bceeeca72acbcc5acdebd41faede7e5"
+}
