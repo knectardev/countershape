@@ -1,0 +1,51 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 6,
+  "prev": "b9c35030c99ca7f7c58ce1a50f22af4c9032e85d28fa23c2863f8e0808332e87",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "confetti",
+    "rule": "neighbors",
+    "grain": 3,
+    "roll": 23
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 95,
+    "points": [
+      [56, 222],
+      [86, 208],
+      [116, 194],
+      [146, 180],
+      [176, 166],
+      [207, 152],
+      [237, 138],
+      [267, 124],
+      [298, 111],
+      [328, 97],
+      [359, 84],
+      [389, 71],
+      [420, 58],
+      [451, 45],
+      [481, 32],
+      [512, 19]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T00:07:37.601Z",
+  "call": "far",
+  "answered": true,
+  "hash": "8b3be62920b9af792336a87c75855eb8bb85dcd0ef76be033d895cf6f08e49e8"
+}
