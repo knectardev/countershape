@@ -1,0 +1,46 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 12,
+  "prev": "f7c16761ac75fa84caee1447aa0ad79b92720fe3a7aa3fe26d2a593b882b46bb",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "cells",
+    "rule": "sparse",
+    "grain": 2,
+    "roll": 12
+  },
+  "line": {
+    "habit": "swell",
+    "reach": 89,
+    "over": 1,
+    "points": [
+      [580, 250],
+      [614, 251],
+      [647, 252],
+      [681, 253],
+      [714, 254],
+      [748, 255],
+      [781, 256],
+      [815, 256],
+      [848, 257],
+      [882, 258]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T00:12:16.690Z",
+  "call": "straight",
+  "answered": true,
+  "hash": "91b61630c08833c3ff09725e107316f630073746c2ec283b5ba8dec9a4141a7f"
+}
