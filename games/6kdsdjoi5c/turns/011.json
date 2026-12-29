@@ -1,0 +1,43 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 11,
+  "prev": "8e7dd47629f553f1dcb4f2a203f07be89c6e400dfede0343c9ea742581f52db2",
+  "author": {
+    "kind": "player",
+    "name": "zagnev",
+    "id": "7f2a9d2a4d",
+    "key": "BNMhad7Xf0sXjSErlRDslLzw0-YnrW6qNIXMrK0zFfcMQqqYK1qaRLYdDmVQIRZoY1iIBIrcmLepfwU49u24lqY"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "quilt",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 41
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "over": 1,
+    "points": [
+      [27, 482],
+      [11, 507],
+      [6, 480],
+      [33, 485],
+      [26, 475]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-29T00:12:16.690Z",
+  "sig": "jU7tLtXpidSZKvR77UROTCzBEwXT9_84QmNyPtc9mggztCj2fJ-GsGplDYtqG4dSFhny2WcKufGLHxSm4q7lIg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "curl",
+  "answered": true,
+  "hash": "f7c16761ac75fa84caee1447aa0ad79b92720fe3a7aa3fe26d2a593b882b46bb"
+}
