@@ -1,0 +1,48 @@
+{
+  "v": 8,
+  "game": "cbugphpoog",
+  "mode": "auto",
+  "n": 4,
+  "prev": "6ec6db38e36a3f9d258e27dd0fca8eae2b4c4a7dc6bfa5b6f6c801dd7fc1e399",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "canyon",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 67
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 75,
+    "points": [
+      [140, 512],
+      [150, 480],
+      [155, 446],
+      [156, 413],
+      [152, 379],
+      [144, 346],
+      [131, 315],
+      [114, 286],
+      [93, 259],
+      [69, 236],
+      [42, 216],
+      [12, 199]
+    ],
+    "apart": 1
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T03:56:58.386Z",
+  "call": "edge",
+  "answered": true,
+  "hash": "41742c17f34bbab3786276bc12392ea423a626d2ae21b20b32f4da3561b237a6"
+}
