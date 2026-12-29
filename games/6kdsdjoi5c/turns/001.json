@@ -1,0 +1,66 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 1,
+  "prev": "",
+  "author": {
+    "kind": "player",
+    "name": "zagnev",
+    "id": "7f2a9d2a4d",
+    "key": "BNMhad7Xf0sXjSErlRDslLzw0-YnrW6qNIXMrK0zFfcMQqqYK1qaRLYdDmVQIRZoY1iIBIrcmLepfwU49u24lqY"
+  },
+  "box": "poster",
+  "fill": {
+    "tissue": "confetti",
+    "rule": "drift",
+    "grain": 3,
+    "roll": 88
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "points": [
+      [280, 430],
+      [449, 333],
+      [380, 430],
+      [272, 600],
+      [115, 701],
+      [247, 574],
+      [445, 556],
+      [616, 493],
+      [495, 476],
+      [492, 678],
+      [376, 733],
+      [483, 584],
+      [679, 567],
+      [806, 612],
+      [696, 474],
+      [704, 675],
+      [575, 691],
+      [652, 529],
+      [833, 553],
+      [890, 593],
+      [856, 503],
+      [810, 698],
+      [678, 604]
+    ]
+  },
+  "texture": null,
+  "background": "#16161c",
+  "at": "2026-12-29T00:06:57.581Z",
+  "sig": "OiDTAVvfnPyQqYXIWJ33q2pvcirsujD45z95BU0023o1km-uQTplXJonqhVHhhb9_InTAi08jg7JODxsNlISbg",
+  "house": {
+    "play": "turns",
+    "calls": 1,
+    "strokes": 1,
+    "end": 12,
+    "players": 2
+  },
+  "more": null,
+  "seat": 0,
+  "page": 1000,
+  "call": null,
+  "answered": true,
+  "hash": "263ba153e7ca5d5df02ea97f2a5ce26b6dab8d1d46a21480530b4e91643f9c5f"
+}
