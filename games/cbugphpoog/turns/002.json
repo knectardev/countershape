@@ -1,0 +1,50 @@
+{
+  "v": 8,
+  "game": "cbugphpoog",
+  "mode": "auto",
+  "n": 2,
+  "prev": "62f24869e84e4f19dcba0af9a1ca2acc9e812977dfd2a3fe3320043c984601cd",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "drift",
+    "grain": 2,
+    "roll": 30
+  },
+  "line": {
+    "habit": "lattice",
+    "reach": 112,
+    "points": [
+      [396, 1349],
+      [362, 1358],
+      [329, 1371],
+      [298, 1387],
+      [268, 1405],
+      [240, 1427],
+      [215, 1451],
+      [191, 1477],
+      [171, 1506],
+      [153, 1536],
+      [138, 1568],
+      [126, 1601],
+      [118, 1635],
+      [112, 1670],
+      [110, 1705]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T03:56:37.549Z",
+  "call": "far",
+  "answered": true,
+  "hash": "9e72841913164fab0e0ddb0263812c7eff899930cbda6c2b696d4087a647a993"
+}
