@@ -1,0 +1,39 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 8,
+  "prev": "66b27c4aca27e21be0975d3f474ecc4b7a22f5acc6e59d5904ba8f99bb5c8a5c",
+  "author": {
+    "kind": "auto",
+    "name": "Auto",
+    "id": "auto"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "confetti",
+    "rule": "drift",
+    "grain": 2,
+    "roll": 13
+  },
+  "line": {
+    "habit": "fan",
+    "reach": 121,
+    "points": [
+      [94, 772],
+      [84, 800],
+      [75, 829],
+      [67, 859]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "house": null,
+  "more": null,
+  "seat": 1,
+  "page": null,
+  "at": "2026-12-29T00:11:30.860Z",
+  "call": "bud",
+  "answered": true,
+  "hash": "929198e4de2bb9d88a1cfb1d28c32f76b45fb921452ae051d1b4bec8d2228f63"
+}
