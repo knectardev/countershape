@@ -1,0 +1,44 @@
+{
+  "v": 8,
+  "game": "6kdsdjoi5c",
+  "mode": "auto",
+  "n": 9,
+  "prev": "929198e4de2bb9d88a1cfb1d28c32f76b45fb921452ae051d1b4bec8d2228f63",
+  "author": {
+    "kind": "player",
+    "name": "zagnev",
+    "id": "7f2a9d2a4d",
+    "key": "BNMhad7Xf0sXjSErlRDslLzw0-YnrW6qNIXMrK0zFfcMQqqYK1qaRLYdDmVQIRZoY1iIBIrcmLepfwU49u24lqY"
+  },
+  "box": null,
+  "fill": {
+    "tissue": "weave",
+    "rule": "flip",
+    "grain": 3,
+    "roll": 58
+  },
+  "line": {
+    "habit": "crag",
+    "reach": 95,
+    "apart": 1,
+    "points": [
+      [888, 970],
+      [862, 958],
+      [872, 926],
+      [905, 916],
+      [917, 945],
+      [891, 963]
+    ]
+  },
+  "texture": null,
+  "background": null,
+  "at": "2026-12-29T00:11:56.120Z",
+  "sig": "cUJTtphmJ5tN1-lTCosS_Iu6UQrqcFgGFwQ3Ilvl38Op1K3u67WzGk22vCE1lVk0V8c0azBw_giUDL62UKEJyg",
+  "house": null,
+  "more": null,
+  "seat": 0,
+  "page": null,
+  "call": "island",
+  "answered": true,
+  "hash": "20a2bba7182fe751d50cfb96e8c5dca51ae3530ca30a13487932f874ceb9d1ec"
+}
