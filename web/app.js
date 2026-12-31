@@ -1286,6 +1286,7 @@ async function keepAll() {
     if (ticket === keeping && mark === unsaved) unsaved = 0;
     try { sessionStorage.removeItem('line'); } catch { /* no line came along */ } // the one from the front page is saved now, and undoing it stays undone
     bookmark();
+    return ticket === keeping && mark === unsaved;
   } catch (error) { showError(error.message); }
 }
 // Undo goes all the way back. Several smears in a row come off one by one.
@@ -1374,6 +1375,28 @@ async function submit(event) {
 // ---------- the way home ----------
 // Turns that are played stay where they are. Only what is drawn and not played yet would be lost, so then it asks first.
 function bindLeave() {
+  const restart = $('restart-ask'), confirm = $('restart-yes'), cancel = $('restart-no');
+  $('restart').onclick = () => {
+    if (!solo() || !canDraw() || game.drawing || stale) return;
+    $('restart-error').hidden = true;
+    restart.showModal();
+  };
+  cancel.onclick = () => restart.close();
+  restart.oncancel = e => { if (confirm.disabled) e.preventDefault(); };
+  confirm.onclick = async () => {
+    if (confirm.disabled || !solo() || !canDraw()) return;
+    confirm.disabled = cancel.disabled = true;
+    try {
+      if (!await keepAll()) throw new Error('Could not save this drawing. Please try again.');
+      const id = [...crypto.getRandomValues(new Uint8Array(10))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join('');
+      await saved.put({ id, people: game.people.map(p => p.name), house: house(), page: game.tall ? 'tall' : 'square', turns: [], at: new Date().toISOString() });
+      location.href = '/?here=' + id;
+    } catch (error) {
+      $('restart-error').textContent = error.message;
+      $('restart-error').hidden = false;
+      confirm.disabled = cancel.disabled = false;
+    }
+  };
   let to = '/#';
   for (const link of $('game').querySelectorAll('#leave, .ways a')) link.addEventListener('click', async (e) => {
     if (!(game.strokes.length || game.aside.length || unsaved) || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;

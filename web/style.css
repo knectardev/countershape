@@ -255,3 +255,7 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #solid-palette [aria-pressed=true] { box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--ink); }
 #fills button[value=solid] { order:-2; }
 #drawer.solid :is(#grain,#rules,#rule-hint,#cutout-label,.shuffle) { display:none!important; }
+
+#restart { display:none; }
+#game.solo:not(.editing,.moving) .tools:has(#undo:not([hidden])) #restart { display:block; padding:0 .95rem; border-radius:2rem; min-height:2.75rem; font-weight:600; }
+#game.solo:has(#undo:not([hidden])) .top { --tools:11.5rem; }

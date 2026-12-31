@@ -85,6 +85,7 @@
     <div id="say" class="glass" aria-live="polite"><h1 id="call">Opening the drawing.</h1><p id="call-state"></p><p id="asked"></p></div>
   </div>
   <div class="tools chrome">
+    <button type="button" id="restart" class="glass">Start over</button>
     <button type="button" id="undo" class="round" aria-label="Undo the last stroke" title="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14M5 9.5h9a5 5 0 0 1 0 10h-3"/></svg></button>
     <button type="button" id="wipe" class="round" aria-label="Clear this turn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></svg></button>
     <button type="button" id="motion-touch" class="round" aria-pressed="false" aria-label="Move it with your finger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 13.5V8.2a1.5 1.5 0 0 1 3 0v4.3l4.7.9a2 2 0 0 1 1.6 2.2l-.6 4.9H10.8l-4.3-5.2a1.4 1.4 0 0 1 2.1-1.9zM6.7 10.3a4.7 4.7 0 1 1 8 0"/></svg></button>
@@ -174,6 +175,12 @@
   <p id="end-text"></p>
   <p class="error" id="end-error" role="alert"></p>
   <div class="pair"><button type="button" id="end-no">Keep drawing</button><button type="button" class="primary" id="end-yes">Finish drawing</button></div>
+</dialog>
+<dialog id="restart-ask" class="ask" aria-labelledby="restart-title">
+  <h2 id="restart-title">Start a blank drawing?</h2>
+  <p>This drawing will stay in Collection under ?On this device?.</p>
+  <p id="restart-error" role="alert" hidden></p>
+  <div class="pair"><button type="button" id="restart-no" autofocus>Keep drawing</button><button type="button" class="primary" id="restart-yes">Start over</button></div>
 </dialog>
 <dialog id="leave-ask" class="ask" aria-labelledby="leave-title">
   <h2 id="leave-title">Leave this drawing?</h2>
