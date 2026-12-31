@@ -253,3 +253,11 @@ test('transparent gaps are optional and survive signed replay', async () => {
   assert.match(svg, /mask="url\(#cgaps1\)"/);
   assert.doesNotMatch(renderDrawing([{ ...turns[0], fill: FILL }]), /cgaps1/);
 });
+
+test('solid colors survive replay and reject invalid paint values', async () => {
+  const ana = await player('Ana'), fill = { ...FILL, tissue: 'solid', solid: '#3c80ac' };
+  const turns = await play(ana, 'solidcolor', 'duo', [], { fill });
+  assert.equal(await auditGame(turns), null);
+  assert.match(renderDrawing(turns), /fill="#3c80ac"/);
+  await refuse(/solid color/, ana, 'solidwrong', 'duo', [], { fill: { ...fill, solid: 'url(#bad)' } });
+});

@@ -374,6 +374,25 @@ $('fills').addEventListener('scroll', fadeFills, { passive: true });
 new ResizeObserver(fadeFills).observe($('fills'));
 
 function syncCutouts() {
+  const solid = game.fill.tissue === 'solid';
+  $('drawer').classList.toggle('solid', solid);
+  $('solid-panel').hidden = !solid;
+  if (solid) {
+    const box = boxNow(), palette = $('solid-palette'), picker = $('solid-color');
+    const choose = color => { game.fill.solid = color; redraw(); };
+    picker.value = game.fill.solid ?? BOXES[box].colors[0];
+    picker.oninput = () => choose(picker.value);
+    if (palette.dataset.box !== box) {
+      palette.dataset.box = box;
+      palette.replaceChildren(...grounds(box).map(color => {
+        const button = el('button', { type:'button', value:color, title:color, ariaLabel:color });
+        button.style.background = color;
+        button.onclick = () => choose(color);
+        return button;
+      }));
+    }
+    for (const button of palette.children) button.setAttribute('aria-pressed', button.value === picker.value);
+  }
   const input = $('cutouts'), windows = game.fill.tissue === 'windows';
   input.disabled = windows;
   input.checked = windows || !!game.fill.cutouts;
@@ -545,10 +564,13 @@ function buildGrounds() {
 // The turn as it would be sent, minus the signature.
 function draftTurn(who) {
   const n = game.turns.length + 1, invented = game.fill.tissue === 'made', [first, ...rest] = steps().map((s) => s.line), more = rest.map(({ habit, reach, edge, ...line }) => line);
+  const fill = { ...game.fill };
+  if (fill.tissue === 'solid') delete fill.cutouts;
+  else delete fill.solid;
   const wet = Boolean(first?.smear); // a smear has no filling
   return {
     v: edition(), game: game.id, mode: game.mode, n, prev: last()?.hash ?? '', author: { name: who.name, key: who.player.key },
-    box: n === 1 ? game.box : null, fill: wet ? null : { ...game.fill, ...(invented ? { tissue: textureId(n) } : {}) }, line: first ?? null, ...(edition() > 3 ? { texture: wet ? null : invented ? game.made : game.fill.tissue === textureId(n) ? game.texture : null } : {}),
+    box: n === 1 ? game.box : null, fill: wet ? null : { ...fill, ...(invented ? { tissue: textureId(n) } : {}) }, line: first ?? null, ...(edition() > 3 ? { texture: wet ? null : invented ? game.made : game.fill.tissue === textureId(n) ? game.texture : null } : {}),
     ...(edition() > 4 ? { background: n === 1 ? background() : null } : {}),
     ...(edition() > 5 ? { house: n === 1 ? game.house : null, more: more.length ? more : null, seat: who.seat } : {}),
     ...(edition() > 6 ? { page: n === 1 ? game.page : null } : {}),

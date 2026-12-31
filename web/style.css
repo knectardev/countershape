@@ -247,3 +247,11 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 
 #cutout-label { display:flex; align-items:center; gap:.6rem; min-height:2.6rem; margin-bottom:.35rem; }
 #cutouts { width:1.25rem; height:1.25rem; }
+
+#solid-panel label { display:flex; gap:.75rem; align-items:center; font-weight:600; }
+#solid-color { width:3rem; height:2.5rem; cursor:pointer; }
+#solid-palette { display:flex; gap:.55rem; overflow:auto; padding:.55rem .3rem .8rem; }
+#solid-palette button { flex:none; width:2.55rem; min-height:2.55rem; border-radius:50%; border:1px solid #888; }
+#solid-palette [aria-pressed=true] { box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--ink); }
+#fills button[value=solid] { order:-2; }
+#drawer.solid :is(#grain,#rules,#rule-hint,#cutout-label,.shuffle) { display:none!important; }
