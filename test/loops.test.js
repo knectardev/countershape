@@ -233,3 +233,13 @@ test('automatic shadows follow overlap across moves and replay', async () => {
   const back = smear(away, { smear: 1, move: 2, reach: 45, points: [[360,0],[0,0]] });
   assert.equal(renderDrawing(turns, 'c', back).split('data-shadow').length, 2);
 });
+
+test('Windows leaves the paper and cell centers open through signed replay', async () => {
+  const ana = await player('Ana'), fill = { ...FILL, tissue: 'windows' };
+  const turns = await play(ana, 'windowsaaa', 'duo', [], { fill });
+  assert.equal(await auditGame(turns), null);
+  const svg = renderDrawing(turns);
+  assert.match(svg, /fill-rule="evenodd" d="M[^"]*Q[^"]*ZM[^"]*Q/);
+  assert.doesNotMatch(svg, /M-40-40H1040/);
+  assert.match(svg, /<\/title><path fill="none" d=/);
+});

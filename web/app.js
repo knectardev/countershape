@@ -9,7 +9,7 @@ import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
 import { moveBy, pushes, smear } from './lib/smear.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
-import { TISSUES } from './lib/tissue.js';
+import { everyday, TISSUES } from './lib/tissue.js';
 import { aim, heartOf, pour, voidAt, voidsIn } from './lib/voids.js';
 import { home } from './home.js';
 import { asPoints, broughtLine } from './line.js';
@@ -446,13 +446,13 @@ function buildControls(keep = false) {
   $('reach').querySelector('input').addEventListener('input', () => { if (smearing()) ringAt(game.strokes.at(-1)?.points.at(-1) ?? [SIZE / 2, high() / 2], 900); });
 
   // Start from any fill, so a new line is alive at once.
-  if (!keep) game.fill = { ...game.fill, tissue: any(Object.keys(TISSUES)), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
+  if (!keep) game.fill = { ...game.fill, tissue: any(everyday), rule: any(Object.keys(RULES)), roll: Math.floor(Math.random() * 100) };
   if (!keep || !game.made) invent(); // a new one for every turn
   const { slot } = whoseTurn().player;
   const draft = drafts.get(slot);
   game.texture = draft && { ...draft, grown: 1 };
   game.sketch = draft?.strokes ?? [];
-  if (own) game.fill.tissue = game.texture ? mineId() : any(Object.keys(TISSUES));
+  if (own) game.fill.tissue = game.texture ? mineId() : any(everyday);
   buildFills();
   addShuffle();
   slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
@@ -1214,7 +1214,7 @@ function lock() {
   stale = true;
   if (turn.texture?.strokes) drafts.set(slot, null);
   if (game.fill.tissue === 'made') { game.fill.tissue = textureId(turn.n); game.made = null; }
-  if (!game.picked.tissue) game.fill.tissue = any(Object.keys(TISSUES));
+  if (!game.picked.tissue) game.fill.tissue = any(everyday);
   if (!game.picked.rule) game.fill.rule = any(Object.keys(RULES));
   game.fill.roll = Math.floor(Math.random() * 100);
   locking = done.then((whole) => { game.turns = game.turns.with(turn.n - 1, whole); }, (error) => {

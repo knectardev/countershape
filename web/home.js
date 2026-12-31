@@ -3,7 +3,7 @@ import { BOXES, RULES } from './lib/color.js';
 import { SIZE, TALLEST, clamp, curve, dist, length, loops } from './lib/field.js';
 import { HABITS } from './lib/habits.js';
 import { HOUSE, PLAYABLE, PLAYERS, SOLO, VERSION, blank, cleanName, drawnIn, finished, growAll, pageOf, place, seatIn, shapesIn } from './lib/rules.js';
-import { TISSUES } from './lib/tissue.js';
+import { everyday } from './lib/tissue.js';
 import { makeContours } from './contours.js';
 import { asPoints, bringLine } from './line.js';
 import { $, and, count, el, houseCode, names, penVar, pressOnly, pressable, progress, readHouse, saved, stored } from './shared.js';
@@ -208,7 +208,7 @@ function grown(raw, look) {
   return { raw, look, page, cam, turn, territory, points: line.points, shape: { path, box: within(box, page), page, most: cam.k * 1.6 } };
 }
 async function plant(raw) {
-  const me = ++run, set = { box: any(['poster', 'candy', 'blocks']), habit: any(Object.keys(HABITS)), reach: 95, fill: { tissue: any(Object.keys(TISSUES)), rule: any(Object.keys(RULES)), grain: 3, roll: Math.floor(Math.random() * 100) } };
+  const me = ++run, set = { box: any(['poster', 'candy', 'blocks']), habit: any(Object.keys(HABITS)), reach: 95, fill: { tissue: any(everyday), rule: any(Object.keys(RULES)), grain: 3, roll: Math.floor(Math.random() * 100) } };
   mine = grown(raw, set);
   clearArt();
   $('label').hidden = true;
