@@ -218,3 +218,18 @@ test('opacity belongs to the whole stroke and survives a signed replay', async (
   }
   await refuse(/Opacity/, ana, 'opacitybad', 'duo', [], { fill: { ...FILL, opacity: 101 } });
 });
+
+test('automatic shadows follow overlap across moves and replay', async () => {
+  const id = 'autoshadow', ana = await player('Ana'), bo = await player('Bo');
+  const fill = { ...FILL, shadow: { auto: 1, strength: 45, distance: 16, blur: 10, angle: 45, light: 1 } };
+  const first = await play(ana, id, 'duo', [], { fill, line: pen(round(300, 500, 120)) });
+  assert.ok(!renderDrawing(first).includes('data-shadow'));
+  const turns = await play(bo, id, 'duo', first, { fill, line: pen(round(420, 500, 120), { over: 1 }) });
+  assert.equal(await auditGame(turns), null);
+  const state = growAll(turns);
+  assert.equal(renderDrawing(turns).split('data-shadow').length, 2);
+  const away = smear(state, { smear: 1, move: 2, reach: 45, points: [[0,0],[360,0]] });
+  assert.ok(!renderDrawing(turns, 'c', away).includes('data-shadow'));
+  const back = smear(away, { smear: 1, move: 2, reach: 45, points: [[360,0],[0,0]] });
+  assert.equal(renderDrawing(turns, 'c', back).split('data-shadow').length, 2);
+});

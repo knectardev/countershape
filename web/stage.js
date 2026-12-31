@@ -1,6 +1,6 @@
 // Keeps an SVG group in step with a drawing and animates new growth along the line that made it.
 import { BOXES, groundColor } from './lib/color.js';
-import { layer, stack } from './lib/drawing.js';
+import { casts, layer, stack } from './lib/drawing.js';
 import { dist, heightOf, loops } from './lib/field.js';
 import { sheet } from './lib/render.js';
 import { fillerOf, linesOf, smears, turnAt } from './lib/rules.js';
@@ -22,11 +22,11 @@ export function makeStage(parent, scope, lay) {
     for (const [n, { node }] of shown) if (!keep.has(n)) { node.remove(); shown.delete(n); }
     let last = null;
     for (const t of list) {
-      const mark = signature(turns, t, turnAt(turns, t.by), fillerOf(t, turns));
+      const cast = casts(t, turns, list), mark = String(cast) + signature(turns, t, turnAt(turns, t.by), fillerOf(t, turns));
       let entry = shown.get(t.n);
       if (entry?.mark !== mark) {
         entry?.node.remove();
-        parent.insertAdjacentHTML('beforeend', layer(t, turns, scope));
+        parent.insertAdjacentHTML('beforeend', layer(t, turns, scope, cast));
         shown.set(t.n, entry = { mark, node: parent.lastElementChild });
       }
       if (last ? last.nextElementSibling !== entry.node : parent.firstElementChild !== entry.node) { if (last) last.after(entry.node); else parent.prepend(entry.node); }

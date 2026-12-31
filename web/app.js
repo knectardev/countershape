@@ -466,20 +466,24 @@ function buildControls(keep = false) {
     redraw();
   };
 
-  if (!keep && !solo()) delete game.fill.shadow;
+  if (!keep && !solo()) { delete game.fill.shadow; delete game.shadowChosen; }
   const paper = game.turns.length ? groundColor(game.turns[0]) : background();
+  if (!game.shadowChosen) game.fill.shadow = { auto: 1, strength: 45, distance: 16, blur: 10, angle: 45, light: Number(contrast(paper, '#ffffff') > contrast(paper, '#000000')) };
   const settings = { strength: 45, distance: 16, blur: 10, angle: 45, light: Number(contrast(paper, '#ffffff') > contrast(paper, '#000000')), ...game.fill.shadow };
-  const cast = $('cast'), light = $('light-shadow');
+  const auto = $('shadow-auto'), cast = $('cast'), light = $('light-shadow');
+  auto.checked = !!game.fill.shadow?.auto;
+  delete settings.auto;
   cast.checked = !!game.fill.shadow;
   light.checked = !!settings.light;
   $('shadow-settings').hidden = !cast.checked;
   function updateShadow() {
     $('shadow-settings').hidden = !cast.checked;
-    if (cast.checked) game.fill.shadow = { ...settings, light: Number(light.checked) };
+    game.shadowChosen = true;
+    if (cast.checked) game.fill.shadow = { ...settings, ...(auto.checked ? { auto: 1 } : {}), light: Number(light.checked) };
     else delete game.fill.shadow;
     redraw();
   }
-  cast.onchange = light.onchange = updateShadow;
+  cast.onchange = auto.onchange = light.onchange = updateShadow;
   $('shadow-sliders').replaceChildren(...[
     ['strength', 'Strength', 1, 100, '%'], ['distance', 'Distance', 0, 60, ''],
     ['blur', 'Softness', 0, 40, ''], ['angle', 'Direction', 0, 360, '\u00b0'],
@@ -1510,6 +1514,14 @@ async function play(params) {
   $('tool').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!game.busy) setTool(b.value); }));
   bindMaker();
   $('controls').addEventListener('submit', submit);
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.isComposing || e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    if (e.target.isContentEditable || e.target.closest('textarea, select, input:not([type=range]):not([type=checkbox])') || document.querySelector('dialog[open]')) return;
+    const undo = $('undo');
+    if (undo.hidden || undo.disabled || !undo.getClientRects().length || game.drawing || !canDraw()) return;
+    e.preventDefault();
+    if (!e.repeat) undo.click();
+  });
   $('undo').addEventListener('click', () => { if (game.busy) return; if (solo() && !game.strokes.length) return takeBack(); game.strokes = game.strokes.slice(0, -1); drawDraft(); });
   $('wipe').addEventListener('click', () => { if (game.busy) return; game.strokes = []; drawDraft(); });
   $('invite').addEventListener('click', () => { if (game.busy) return; localStorage.removeItem(`alone:${game.id}`); refresh(true); });
