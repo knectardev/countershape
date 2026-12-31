@@ -455,6 +455,17 @@ function buildControls(keep = false) {
   addShuffle();
   slider($('grain'), 'Finer', 'grain', LIMITS.grain, game.fill);
 
+  if (!keep && !solo()) delete game.fill.opacity;
+  const alpha = $('opacity').querySelector('input'), percent = $('opacity').querySelector('output');
+  Object.assign(alpha, { min: LIMITS.opacity[0], max: LIMITS.opacity[1], value: game.fill.opacity ?? 100 });
+  percent.value = alpha.value + '%';
+  alpha.oninput = () => {
+    percent.value = alpha.value + '%';
+    if (alpha.valueAsNumber === 100) delete game.fill.opacity;
+    else game.fill.opacity = alpha.valueAsNumber;
+    redraw();
+  };
+
   const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
   $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
     const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; game.picked.rule = true; pressOnly($('rules'), button); hint(); paintFills(); redraw(); });

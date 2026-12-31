@@ -11,14 +11,14 @@ export function makeCrowdView(canvas, height, size = 0) { // `size` is the width
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, HEAD + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
     gl.linkProgram(p);
-    return { p, u: Object.fromEntries(['page', 'art', 'plain', 'size', 'width', 'ink'].map((n) => [n, gl.getUniformLocation(p, n)])) };
+    return { p, u: Object.fromEntries(['page', 'art', 'plain', 'size', 'width', 'ink', 'fade'].map((n) => [n, gl.getUniformLocation(p, n)])) };
   };
   const skin = program('layout(location=0) in vec2 at; layout(location=1) in vec2 to; uniform vec2 page; out vec2 uv; void main(){ uv = to; vec2 p = at / page; gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0., 1.); }',
     'uniform sampler2D art; uniform vec3 plain; in vec2 uv; out vec4 c; void main(){ vec2 o = abs(uv - .5); vec4 t = max(o.x, o.y) > .5 ? vec4(0) : texture(art, uv); c = vec4(t.rgb + plain * (1. - t.a), 1); }');
   // A line with round ends, or a dot where both ends meet.
   const pen = program(`layout(location=2) in vec2 a; layout(location=3) in vec2 b; uniform vec2 page; uniform vec2 size; uniform float width; out vec2 at; flat out vec2 p; flat out vec2 q;
     void main(){ vec2 s = size / page; p = a * s; q = b * s; vec2 d = q - p; float m = length(d); d = m > 1e-4 ? d / m : vec2(1, 0); float e = width * s.x / 2. + 1.; at = (gl_VertexID & 1) == 0 ? p - d * e : q + d * e; at += vec2(-d.y, d.x) * (gl_VertexID < 2 ? -e : e); vec2 o = at / size; gl_Position = vec4(o.x * 2. - 1., 1. - o.y * 2., 0., 1.); }`,
-    'uniform vec2 page; uniform vec2 size; uniform float width; uniform vec3 ink; in vec2 at; flat in vec2 p; flat in vec2 q; out vec4 c; void main(){ vec2 d = q - p, o = at - p; float t = clamp(dot(o, d) / max(dot(d, d), 1e-6), 0., 1.); c = vec4(ink, clamp(width * size.x / page.x / 2. + .5 - length(o - d * t), 0., 1.)); }');
+    'uniform vec2 page; uniform vec2 size; uniform float width; uniform vec3 ink; uniform float fade; in vec2 at; flat in vec2 p; flat in vec2 q; out vec4 c; void main(){ vec2 d = q - p, o = at - p; float t = clamp(dot(o, d) / max(dot(d, d), 1e-6), 0., 1.); c = vec4(ink, fade * clamp(width * size.x / page.x / 2. + .5 - length(o - d * t), 0., 1.)); }');
   const [net, seat, rim, box, squares] = [0, 1, 2, 3, 4].map(() => gl.createBuffer()), [mesh, quad, line, dot] = [0, 1, 2, 3].map(() => gl.createVertexArray());
   const feed = (vao, at, buffer, stride = 0, from = 0) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, stride, from); };
   feed(mesh, 0, net); feed(mesh, 1, seat); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, squares);
@@ -85,6 +85,11 @@ export function makeCrowdView(canvas, height, size = 0) { // `size` is the width
         for (const { at, n } of look.loops) gl.drawArrays(gl.TRIANGLE_FAN, at, n);
         gl.colorMask(true, true, true, true); gl.stencilFunc(gl.EQUAL, 1, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
         gl.bindTexture(gl.TEXTURE_2D, art[body.u]); gl.uniform3fv(u.plain, look.plain);
+        if (look.alpha < 1) {
+          gl.enable(gl.BLEND);
+          gl.blendColor(0, 0, 0, look.alpha);
+          gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        }
         if (turn) {
           let [l, t, r, b] = [1e9, 1e9, -1e9, -1e9];
           for (let k = body.rim0; k < body.rim1; k++) { l = Math.min(l, px[k]); r = Math.max(r, px[k]); t = Math.min(t, py[k]); b = Math.max(b, py[k]); }
@@ -94,7 +99,9 @@ export function makeCrowdView(canvas, height, size = 0) { // `size` is the width
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         } else { gl.bindVertexArray(mesh); gl.drawElements(gl.TRIANGLES, (body.cell1 - body.cell0) * 6, gl.UNSIGNED_INT, body.cell0 * 24); }
         gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         u = use(pen);
+        gl.uniform1f(u.fade, look.alpha ?? 1);
         for (const [width, ink] of look.bands) stroke(u, look.loops, width, ink);
         gl.stencilFunc(gl.ALWAYS, 0, 1);
         if (look.line) stroke(u, look.loops, look.line, look.dark);

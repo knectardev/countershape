@@ -182,3 +182,18 @@ test('a loop takes a texture that the machine invents, and the loop inside it st
   assert.equal(describe(turns[0]), 'drew a loop and filled it with a texture the machine invented');
   assert.deepEqual([await auditGame(turns), await checkChain(turns)], [null, null]);
 });
+
+test('opacity belongs to the whole stroke and survives a signed replay', async () => {
+  const ana = await player('Ana'), bo = await player('Bo'), g = 'opacityabc';
+  const turns = await play(ana, g, 'duo', [], { fill: { ...FILL, opacity: 40 } });
+  const next = await play(bo, g, 'duo', turns, { fill: { ...FILL, opacity: 65 }, line: pen(RING, { over: 1 }) });
+  assert.deepEqual([await auditGame(next), await checkChain(next)], [null, null]);
+  const svg = renderDrawing(next);
+  assert.match(svg, /data-territory="1" opacity="0.4"/);
+  assert.match(svg, /data-territory="2" opacity="0.65"/);
+  for (const outline of [true, false]) {
+    const { units } = portraits(stack(growAll(next).territories), next, outline);
+    assert.deepEqual(units.map(u => u.alpha), [0.4, 0.65]);
+  }
+  await refuse(/Opacity/, ana, 'opacitybad', 'duo', [], { fill: { ...FILL, opacity: 101 } });
+});
