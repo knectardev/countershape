@@ -1386,16 +1386,39 @@ function bindLeave() {
   confirm.onclick = async () => {
     if (confirm.disabled || !solo() || !canDraw()) return;
     confirm.disabled = cancel.disabled = true;
+    // Invalidate pending autosaves before replacing this same local record.
+    clearTimeout(keepTimer);
+    keeping++;
+    game.busy = true;
     try {
-      if (!await keepAll()) throw new Error('Could not save this drawing. Please try again.');
-      const id = [...crypto.getRandomValues(new Uint8Array(10))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join('');
-      await saved.put({ id, people: game.people.map(p => p.name), house: house(), page: game.tall ? 'tall' : 'square', turns: [], at: new Date().toISOString() });
-      location.href = '/?here=' + id;
+      await saved.put({ id: game.id, people: game.people.map(p => p.name), house: house(), page: game.tall ? 'tall' : 'square', turns: [], at: new Date().toISOString() });
     } catch (error) {
       $('restart-error').textContent = error.message;
       $('restart-error').hidden = false;
+      keepSoon();
+      return;
+    } finally {
+      game.busy = false;
       confirm.disabled = cancel.disabled = false;
     }
+    clearTimeout(keepTimer);
+    unsaved = 0;
+    drafted = false;
+    ready = locking = null;
+    const box = boxNow(), ground = Math.max(0, papers(box).indexOf(game.turns[0]?.background ?? background()));
+    Object.assign(game, { box, ground, house: house(), turns: [], strokes: [], aside: [], steps: [], brought: null, svg: undefined });
+    if (game.tool === 'smear') game.tool = 'under';
+    if (game.fill.tissue.startsWith('drawn')) game.fill.tissue = 'contour';
+    try {
+      sessionStorage.removeItem('line');
+      if (stored('last', {}).href === '/?here=' + game.id) localStorage.removeItem('last');
+    } catch { /* storage may be restricted */ }
+    restart.close();
+    dry();
+    stage.clear();
+    fit();
+    whisper('');
+    refresh(true);
   };
   let to = '/#';
   for (const link of $('game').querySelectorAll('#leave, .ways a')) link.addEventListener('click', async (e) => {
