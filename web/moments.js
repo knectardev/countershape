@@ -11,9 +11,20 @@ export const sheetRest = (QY) => { const rest = new Uint16Array(V * (QY + 1) * 2
 export const herdRest = (crowd, height) => Uint16Array.from({ length: crowd.x.length * 2 }, (_, i) => pack(crowd.x[i >> 1], crowd.y[i >> 1], height)[i & 1] * 65535 + 0.5);
 
 // A smooth curve through the four saved moments nearest to `head`.
-export function pose(frames, head, at) {
+export function pose(frames, head, at, creatures = false) {
   const n = frames.length - 1, i = Math.min(Math.floor(head), n), t = Math.min(head - i, 1), f = (k) => frames[Math.min(n, Math.max(0, k))], a = f(i - 1), b = f(i), c = f(i + 1), d = f(i + 2);
-  const t2 = t * t, t3 = t2 * t, wa = (-t + 2 * t2 - t3) / 2, wb = (2 - 5 * t2 + 3 * t3) / 2, wc = (t + 4 * t2 - 3 * t3) / 2, wd = (t3 - t2) / 2;
+  const t2 = t * t, t3 = t2 * t;
+  if (creatures) {
+    // Cubic B-spline weights cannot overshoot a collision. Extrapolate
+    // the missing end samples so rewind still lands exactly on the drawing.
+    let wa = (1-t)**3 / 6, wb = (4-6*t2+3*t3) / 6, wc = (1+3*t+3*t2-3*t3) / 6, wd = t3 / 6;
+    if (!i) { wb += 2*wa; wc -= wa; wa = 0; }
+    if (i === n-1) { wc += 2*wd; wb -= wd; wd = 0; }
+    if (i === n) { wa = wc = wd = 0; wb = 1; }
+    for (let k = 0; k < at.length; k++) at[k] = (a[k]*wa + b[k]*wb + c[k]*wc + d[k]*wd) / 65535;
+    return;
+  }
+  const wa = (-t + 2 * t2 - t3) / 2, wb = (2 - 5 * t2 + 3 * t3) / 2, wc = (t + 4 * t2 - 3 * t3) / 2, wd = (t3 - t2) / 2;
   for (let k = 0; k < at.length; k++) at[k] = (a[k] * wa + b[k] * wb + c[k] * wc + d[k] * wd) / 65535;
 }
 

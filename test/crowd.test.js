@@ -51,3 +51,21 @@ test('every creature gets a whole picture of itself, stretched along or only cut
     assert.equal(units.some((u) => u.alone), outline);
   }
 });
+
+test('creatures keep moving without sustained recoil late in a crowded run', () => {
+  const crowd = makeCrowd(arrange(saved('aw4xuqipe6').territories, true));
+  const herd = run(crowd, 3, 193);
+  let prev = herd.px.slice(), last = prev, jitter = 0, travel = 0;
+  for (let frame = 0; frame < 67; frame++) {
+    herd.step(0.1);
+    if (frame >= 2) for (let k = 0; k < last.length; k++) {
+      const dx = herd.px[k] - last[k];
+      jitter += (dx - (last[k] - prev[k])) ** 2;
+      travel += dx ** 2;
+    }
+    prev = last; last = herd.px.slice();
+  }
+  assert.ok(Math.sqrt(jitter / (65 * last.length)) < 1.6);
+  assert.ok(Math.sqrt(travel / (65 * last.length)) > 1);
+  assert.ok(herd.off() < 0.05);
+});

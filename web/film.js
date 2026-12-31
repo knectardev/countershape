@@ -170,7 +170,7 @@ export async function makeFilm({ turns: all, states, shape, show, motion, onProg
 
   // Away from the drawing and back to it, exactly.
   function moving(work) {
-    let view = null, sheet = null, at = null, frames = null;
+    let view = null, sheet = null, at = null, frames = null, creatures = false;
     const part = (ms, head) => ({ ms, async open() {
       if (!view) {
         const { art, herd, frames: made } = await Promise.race([work.result, new Promise((_, no) => signal.addEventListener('abort', () => no(stopped()), { once: true }))]);
@@ -183,9 +183,9 @@ export async function makeFilm({ turns: all, states, shape, show, motion, onProg
         if (!pictures) throw stopped();
         if (herd) view.load(herd.crowd, herd.looks, pictures); else view.load(pictures[0].sheet, art.segments, BOXES[turns[0].box].dark);
         for (const { sheet: flat } of pictures) flat.width = flat.height = 0;
-        frames = made; at = new Float32Array(made[0].length);
+        creatures = !!herd; frames = made; at = new Float32Array(made[0].length);
       }
-      return (s) => { clear(); pose(frames, head(s) * (frames.length - 1), at); view.draw(at); lay(sheet); };
+      return (s) => { clear(); pose(frames, head(s) * (frames.length - 1), at, creatures); view.draw(at); lay(sheet); };
     } });
     return [part(OUT, (s) => glide(s)), part(TURN, () => 1), part(BACK, (s) => 1 - glide(s))];
   }

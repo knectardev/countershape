@@ -152,7 +152,7 @@ export function setInMotion({ turns, sheet, say, hint, onFail }) {
     loop = requestAnimationFrame(tick);
     const dt = Math.min(0.25, (now - before) / 1000), last = frames.length - 1; before = now;
     if (live) return chase(now, dt);
-    if (waiting) { pose(frames, head, at); return view.draw(at); }
+    if (waiting) { pose(frames, head, at, loose); return view.draw(at); }
     const speed = 10 * 4 ** (Number($('speed').value) * 2 - 1), room = way > 0 ? (ended ? last - head : Infinity) : head;
     let pace = !playing || now < hush ? 0 : way * Math.min(speed * (hurry ? 6 : way < 0 ? 1.5 : 1), room * (hurry ? 6 : 1.6) + (hurry ? 3 : 0.4));
     if (way > 0 && !ended) pace = Math.min(pace, Math.max(0, last - 1 - head) * 5); // on a slow device it eases off rather than stutters
@@ -162,7 +162,7 @@ export function setInMotion({ turns, sheet, say, hint, onFail }) {
     if (playing && way > 0 && ended && head >= last - 0.02) { head = last; if (!then) then = now + 500; else if (now > then) { then = 0; way = -1; rate = 0; label(); } } else if (way > 0) then = 0;
     if (way < 0 && head <= 0.02) { begin(); hush = now + 1100; }
     if (!ended && way > 0) worker.postMessage({ want: Math.ceil(head) + 12 });
-    pose(frames, head, at);
+    pose(frames, head, at, loose);
     show(now);
   }
   function chase(now, dt) {
