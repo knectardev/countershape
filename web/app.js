@@ -373,7 +373,18 @@ function showFill() {
 $('fills').addEventListener('scroll', fadeFills, { passive: true });
 new ResizeObserver(fadeFills).observe($('fills'));
 
+function syncCutouts() {
+  const input = $('cutouts'), windows = game.fill.tissue === 'windows';
+  input.disabled = windows;
+  input.checked = windows || !!game.fill.cutouts;
+}
 function buildFills() {
+  syncCutouts();
+  $('cutouts').onchange = e => {
+    if (e.target.checked) game.fill.cutouts = 1;
+    else delete game.fill.cutouts;
+    redraw();
+  };
   const get = () => game.fill.tissue, open = edition() > 3;
   tiles($('tissues'), Object.fromEntries(Object.entries(TISSUES).map(([key, { label }]) => [key, { label, src: wear(key) }])), get, (key) => { game.fill.tissue = key; game.picked.tissue = true; }, $('fills'));
   $('hand').hidden = !open;
@@ -546,6 +557,7 @@ function draftTurn(who) {
 
 let queued = false;
 function redraw() { // at most one preview per frame, however fast a slider moves
+  syncCutouts();
   if (smearing() && game.strokes.length && wet?.view) return preview();
   if (queued) return;
   queued = true;

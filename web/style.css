@@ -244,3 +244,6 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #edit-name { margin-right:auto; }
 #edit-bar button { min-height: 2.6rem; padding:0 .7rem; }
 #game.editing :is(#tool,#menu,#undo,#wipe,#fold,#tabs [value=pattern],#tabs [value=more],.top,#hint) { display:none !important; }
+
+#cutout-label { display:flex; align-items:center; gap:.6rem; min-height:2.6rem; margin-bottom:.35rem; }
+#cutouts { width:1.25rem; height:1.25rem; }

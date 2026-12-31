@@ -243,3 +243,13 @@ test('Windows leaves the paper and cell centers open through signed replay', asy
   assert.doesNotMatch(svg, /M-40-40H1040/);
   assert.match(svg, /<\/title><path fill="none" d=/);
 });
+
+test('transparent gaps are optional and survive signed replay', async () => {
+  const ana = await player('Ana'), fill = { ...FILL, tissue: 'cells', cutouts: 1 };
+  const turns = await play(ana, 'cutoutsaaa', 'duo', [], { fill });
+  assert.equal(await auditGame(turns), null);
+  const svg = renderDrawing(turns);
+  assert.match(svg, /<mask id="cgaps1"/);
+  assert.match(svg, /mask="url\(#cgaps1\)"/);
+  assert.doesNotMatch(renderDrawing([{ ...turns[0], fill: FILL }]), /cgaps1/);
+});
