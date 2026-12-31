@@ -670,7 +670,16 @@ function joined({ body, territories }, path, found = new Set()) {
   }
   return found;
 }
-const rims = (found) => [...found].map((t) => { const d = (t.rimmed ??= loops(t.phi.map((v) => -v), 0, 200).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join('')); return `<path fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="6" stroke-linejoin="round" d="${d}"/>`; }).join('');
+// A move or smear replaces phi. Keep preview paths off the shape so copies cannot inherit stale outlines.
+const outlines = new WeakMap();
+const rims = (found) => [...found].map(({ phi }) => {
+  let d = outlines.get(phi);
+  if (d === undefined) {
+    d = loops(phi.map((v) => -v), 0, 200).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join('');
+    outlines.set(phi, d);
+  }
+  return `<path fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="6" stroke-linejoin="round" d="${d}"/>`;
+}).join('');
 const edge = () => { const s = state(); return (s.edge ??= ((d) => `<path fill="none" stroke="#fff" stroke-width="9" d="${d}"/><path fill="none" stroke="var(--pen)" stroke-width="4" stroke-dasharray="14 10" d="${d}"/>`)(loops(s.body, 0, 400).map((l) => `M${l.filter((_, i) => i % 2 === 0).map((p) => p.map(Math.round).join(' ')).join('L')}Z`).join(''))); };
 const rim = () => { const s = footing(); return (s.rim ??= loops(s.body, 0, 400).flat().filter((p) => p[0] > 4 && p[0] < SIZE - 4 && p[1] > 4 && p[1] < high() - 4)); };
 // Open spots for an island, for players who draw with the keyboard.
