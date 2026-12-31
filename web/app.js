@@ -1,7 +1,7 @@
 import { BOXES, RULES, contrast, groundColor, grounds } from './lib/color.js';
 import { renderDrawing, stack } from './lib/drawing.js';
 import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/field.js';
-import { HABITS } from './lib/habits.js';
+import { PATTERNS } from './lib/habits.js';
 import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
 import { ALONE, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
@@ -448,7 +448,7 @@ function makeTexture() {
 // Everything here changes the line being drawn now, in the order it matters: pattern, fill, color.
 function buildControls(keep = false) {
   const own = keep && game.fill.tissue.startsWith('drawn') && !texturesIn(game.turns)[game.fill.tissue]; // filled with a sketch that is not played yet
-  tiles($('habits'), HABITS, () => game.habit, (key) => { game.habit = key; });
+  tiles($('habits'), PATTERNS, () => game.habit, (key) => { game.habit = key; });
   $('what').replaceChildren(...[['Outline', true], ['Outline and texture', false]].map(([label, edge]) => {
     const button = pressable(label, edge === game.edge, () => { game.edge = edge; pressOnly($('what'), button); redraw(); });
     return button;
@@ -1608,7 +1608,7 @@ async function play(params) {
   game.busy = false;
   const line = !game.turns.length && broughtLine(game.id); // drawn on the front page
   if (line) {
-    Object.assign(game, { box: line.box, habit: line.habit, reach: line.reach, fill: line.fill, page: line.page, strokes: [game.brought = { points: line.points }] });
+    Object.assign(game, { box: line.box, habit: Object.hasOwn(PATTERNS, line.habit) ? line.habit : 'swell', reach: line.reach, fill: line.fill, page: line.page, strokes: [game.brought = { points: line.points }] });
     game.states = [blank(line.page)];
     lay();
   }

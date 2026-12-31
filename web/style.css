@@ -44,7 +44,7 @@ input:not([type=range]) { width: 100%; min-height: 2.75rem; padding: .5rem .75re
 
 fieldset { border: 0; padding: 0; margin-bottom: .9rem; min-width: 0; } legend { font-weight: 600; margin-bottom: .4rem; padding: 0; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
-.tiles.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#habits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tiles button { position: relative; display: grid; justify-items: center; align-content: start; gap: .1rem; min-height: 0; padding: .2rem .1rem .25rem; font-weight: 400; font-size: .85rem; line-height: 1.15; border-color: var(--rule); background: #f1f1ee; }
 .tiles img { width: 100%; max-width: 3.6rem; height: auto; aspect-ratio: 1; display: block; border-radius: 2px; }
 .tiles .shuffle { align-content: center; background: transparent; } .shuffle b { font-size: 1.7rem; line-height: 1; font-weight: 400; }
