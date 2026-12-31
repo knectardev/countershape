@@ -183,6 +183,19 @@ test('a loop takes a texture that the machine invents, and the loop inside it st
   assert.deepEqual([await auditGame(turns), await checkChain(turns)], [null, null]);
 });
 
+test('drop shadows survive signed replay and apply once per shape', async () => {
+  const who = await player('Ana'), shadow = { strength: 60, distance: 20, blur: 8, angle: 90, light: 1 };
+  const fill = { ...FILL, opacity: 75, shadow };
+  for (const [id, data] of [['shadowaaaa', { fill }], ['shadowbbbb', { fill, line: pen(RING) }]]) {
+    const turns = await play(who, id, 'duo', [], data);
+    assert.equal(await auditGame(turns), null);
+    const svg = renderDrawing(turns);
+    assert.equal(svg.split('drop-shadow(').length, 2);
+    assert.ok(svg.includes('drop-shadow(0px 20px 8px rgba(255,255,255,0.6))'));
+  }
+  await refuse(/Shadow softness/, who, 'shadowcccc', 'duo', [], { fill: { ...fill, shadow: { ...shadow, blur: -1 } } });
+});
+
 test('opacity belongs to the whole stroke and survives a signed replay', async () => {
   const ana = await player('Ana'), bo = await player('Bo'), g = 'opacityabc';
   const turns = await play(ana, g, 'duo', [], { fill: { ...FILL, opacity: 40 } });

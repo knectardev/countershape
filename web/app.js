@@ -466,6 +466,35 @@ function buildControls(keep = false) {
     redraw();
   };
 
+  if (!keep && !solo()) delete game.fill.shadow;
+  const paper = game.turns.length ? groundColor(game.turns[0]) : background();
+  const settings = { strength: 45, distance: 16, blur: 10, angle: 45, light: Number(contrast(paper, '#ffffff') > contrast(paper, '#000000')), ...game.fill.shadow };
+  const cast = $('cast'), light = $('light-shadow');
+  cast.checked = !!game.fill.shadow;
+  light.checked = !!settings.light;
+  $('shadow-settings').hidden = !cast.checked;
+  function updateShadow() {
+    $('shadow-settings').hidden = !cast.checked;
+    if (cast.checked) game.fill.shadow = { ...settings, light: Number(light.checked) };
+    else delete game.fill.shadow;
+    redraw();
+  }
+  cast.onchange = light.onchange = updateShadow;
+  $('shadow-sliders').replaceChildren(...[
+    ['strength', 'Strength', 1, 100, '%'], ['distance', 'Distance', 0, 60, ''],
+    ['blur', 'Softness', 0, 40, ''], ['angle', 'Direction', 0, 360, '\u00b0'],
+  ].map(([key, label, min, max, unit]) => {
+    const input = el('input', { type: 'range', min, max, value: settings[key] });
+    input.setAttribute('aria-label', label);
+    const output = el('output', { value: settings[key] + unit });
+    input.oninput = () => {
+      settings[key] = input.valueAsNumber;
+      output.value = settings[key] + unit;
+      updateShadow();
+    };
+    return el('label', { className: 'slide' }, el('span', { textContent: label }), input, output);
+  }));
+
   const hint = () => { $('rule-hint').textContent = RULES[game.fill.rule].hint; };
   $('rules').replaceChildren(...Object.entries(RULES).map(([key, { label }]) => {
     const button = pressable(label, key === game.fill.rule, () => { game.fill.rule = key; game.picked.rule = true; pressOnly($('rules'), button); hint(); paintFills(); redraw(); });
