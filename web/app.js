@@ -4,7 +4,7 @@ import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/
 import { HABITS } from './lib/habits.js';
 import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
-import { ALONE, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
+import { ALONE, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
 import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
 import { moveBy, pushes, smear } from './lib/smear.js';
@@ -95,7 +95,7 @@ const pending = () => Boolean(last()?.end) && !finished(game.turns); // someone 
 // The other people who still have to agree once everyone at this device has.
 const others = () => { const asked = askers(game.turns), us = finishers().map((f) => f.player.key); return house().end ? [] : drawers(game.turns).filter((t) => !asked.includes(t.author.key) && !us.includes(t.author.key)).map((t) => t.author.name); };
 
-const canDraw = () => !game.busy && whoseTurn().state === 'draw';
+const canDraw = () => !editing && !game.busy && whoseTurn().state === 'draw';
 
 
 // ---------- the page and what floats on it ----------
@@ -146,7 +146,9 @@ const act = (label, run) => { $('act').hidden = !label; $('act').textContent = l
 const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidden = $('tool').hidden = true; glow(); dry(); };
 
 const opened = () => !$('drawer').hidden;
+let editing = null;
 function drawer(on) {
+  if (!on && editing) return finishEdit(false);
   $('drawer').hidden = !on;
   $('game').classList.toggle('open', on);
   $('menu').setAttribute('aria-expanded', on);
@@ -178,7 +180,7 @@ function settle() {
     board.style.transform = `translateX(${-clamp(over, 0, page.offsetLeft)}px)`;
     return;
   }
-  const free = board.clientHeight - box.offsetHeight, shape = game.steps.at(-1)?.grown?.box;
+  const free = board.clientHeight - box.offsetHeight, shape = editing?.target.box ?? game.steps.at(-1)?.grown?.box;
   if (['more', 'motion'].includes(box.dataset.tab)) {
     const by = Math.min(1, free / page.offsetHeight);
     board.style.transform = `translateY(${(free - page.offsetHeight * by) / 2 - page.offsetTop * by}px) scale(${by})`;
@@ -467,9 +469,9 @@ function buildControls(keep = false) {
   };
 
   if (!keep && !solo()) { delete game.fill.shadow; delete game.shadowChosen; }
-  const paper = game.turns.length ? groundColor(game.turns[0]) : background();
-  if (!game.shadowChosen) game.fill.shadow = { auto: 1, strength: 45, distance: 16, blur: 10, angle: 45, light: Number(contrast(paper, '#ffffff') > contrast(paper, '#000000')) };
-  const settings = { strength: 45, distance: 16, blur: 10, angle: 45, light: Number(contrast(paper, '#ffffff') > contrast(paper, '#000000')), ...game.fill.shadow };
+  const defaults = { strength: 54, distance: 49, blur: 22, angle: 47, light: 0 };
+  if (!game.shadowChosen) game.fill.shadow = { auto: 1, ...defaults };
+  const settings = { ...defaults, ...game.fill.shadow };
   const auto = $('shadow-auto'), cast = $('cast'), light = $('light-shadow');
   auto.checked = !!game.fill.shadow?.auto;
   delete settings.auto;
@@ -593,6 +595,10 @@ const touching = ({ body }, line) => { const { x, y, r } = pushes(line, high());
 const reel = () => LIMITS.drags - game.strokes.reduce((sum, s) => sum + s.points.length, 0) - 8 * (most() - 1 - game.strokes.length);
 
 function drawDraft() {
+  if (editing) {
+    stage.show([...game.turns, editTurn()], state().territories);
+    return;
+  }
   if (game.first || game.busy) return;
   clearTimeout(wetTimer);
   const who = whoseTurn(), live = who.state === 'draw', { body, territories, layer } = ground();
@@ -636,7 +642,7 @@ function drawDraft() {
   $('call-state').textContent = !call ? '' : met ? `Your ${now.void ? 'fill' : 'line'} answers this.` : now ? 'Not answered yet. You can still play it.' : '';
   $('chip').classList.toggle('met', Boolean(met));
   if (solo() && now && !now.smear && shapesIn([...game.turns, turn]) >= ALONE) return whisper('The page can’t hold more strokes. This is the last one.');
-  if (solo() && now && !now.smear && !now.void && turn.n <= 3) return whisper('Hold a shape, then drag to move it.');
+  if (solo() && now && !now.smear && !now.void && turn.n <= 3) return whisper('Tap a shape to edit. Hold and drag to move.');
   if (solo() && turn.n > 3 && !(now && !now.smear && forced())) { if (opened()) settle(); return whisper(''); } // the hints are for the first strokes
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
   if (smearing()) whisper(!now ? '' : lines.length < room ? solo() ? '' : `${house().strokes ? `Stroke ${lines.length} of ${room}. ` : ''}Smear again, or play.` : room > 1 ? '' : 'Smear again to replace this one.');
@@ -700,7 +706,50 @@ const fine = (path) => asPoints(path, high(), LIMITS.pen, 16); // keeps the shap
 // One more line, or a new last line when the turn has all it may have.
 const addStroke = (stroke) => { if (!stroke.void && looping()) stroke.pen = 1; else if (!stroke.void && onTop()) stroke.over = 1; game.strokes = [...game.strokes.slice(0, most() - 1), stroke]; };
 
+// A style change is its own signed action. Earlier geometry and later seeds stay intact.
+function editTurn() {
+  return { ...draftTurn(whoseTurn()), line: { edit: editing.target.by } };
+}
+async function startEdit(target) {
+  await catchUp();
+  if (!canDraw() || !state().territories.includes(target)) return;
+  const { fill, picked, shadowChosen, made } = game;
+  const original = fillerOf(target, game.turns).fill;
+  editing = { target, original, tab, previous: { fill, picked, shadowChosen, made } };
+  Object.assign(game, { fill: structuredClone(original), picked: {}, shadowChosen: true });
+  $('game').classList.add('editing');
+  $('edit-name').textContent = 'Edit stroke ' + target.by;
+  $('edit-bar').hidden = false;
+  buildControls(true);
+  tabs('color');
+  drawer(true);
+  drawDraft();
+}
+async function finishEdit(save) {
+  if (!editing || game.busy) return;
+  const { previous, original, tab: oldTab } = editing;
+  const turn = save ? editTurn() : null;
+  if (turn && JSON.stringify(turn.fill) !== JSON.stringify(original)) {
+    game.busy = true;
+    try {
+      const sig = await sign(whoseTurn().player.keys, turn);
+      const whole = await playerTurn({ ...turn, sig }, game.turns, new Date().toISOString(), state());
+      setTurns([...game.turns, whole]);
+      keepSoon();
+    } catch (error) { showError(error.message); return; }
+    finally { game.busy = false; }
+  }
+  editing = null;
+  Object.assign(game, previous);
+  $('game').classList.remove('editing');
+  $('edit-bar').hidden = true;
+  drawer(false);
+  tab = oldTab;
+  refresh(true);
+}
 function bindCanvas() {
+  $('apply-edit').onclick = () => finishEdit(true);
+  $('cancel-edit').onclick = () => finishEdit(false);
   const svg = $('canvas');
   let kept = null; // the lines that were there when a new one began
   let wiped = null, far = 0, spent = false; // the smears that were there when a new one began, how far it has gone, and whether it has gone as far as it may
@@ -725,10 +774,11 @@ function bindCanvas() {
   svg.addEventListener('contextmenu', e => { if (solo()) e.preventDefault(); });
   function offerMove(e) {
     const target = stack(state().territories).reverse().find(t => sample(t.phi,...stroke[0]) <= 0);
-    if (!target || target.void) return;
+    if (!target) return;
     const node = svg.querySelector('[data-territory="' + target.n + '"]');
     if (!node) return;
-    hold = { x:e.clientX, y:e.clientY, timer:setTimeout(() => {
+    hold = { target, x:e.clientX, y:e.clientY, timer:setTimeout(() => {
+      if (target.void) return;
       hold = null;
       if (!stroke || !canDraw()) return;
       moving = { node, target };
@@ -750,7 +800,8 @@ function bindCanvas() {
     node.removeAttribute('transform');
     game.drawing = false;
     $('game').classList.remove('drawing');
-    if (e.type !== 'pointerup' || !shift.some(Boolean) || !canDraw()) return catchUp();
+    if (e.type !== 'pointerup' || !canDraw()) return catchUp();
+    if (!shift.some(Boolean)) return startEdit(target);
     game.busy = true;
     try {
       await locking;
@@ -834,7 +885,15 @@ function bindCanvas() {
   };
   const finish = async (e) => {
     if (!stroke || e.pointerId !== pointer) return;
+    const tapped = hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) <= 7 && hold.target;
     cancelHold();
+    if (tapped && e.type === 'pointerup' && canDraw()) {
+      stroke = null;
+      game.drawing = false;
+      $('under').innerHTML = $('overlay').innerHTML = '';
+      $('game').classList.remove('drawing');
+      return startEdit(tapped);
+    }
     if (moving) return drop(e);
     if (wiped) return end(e);
     let missed = false, short = false;

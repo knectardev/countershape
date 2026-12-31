@@ -148,3 +148,20 @@ test('moving one solo shape preserves the signed replay and leaves the old space
   assert.ok(before.body.some((v,i) => v<0 && after.body[i]>0));
   assert.doesNotMatch(renderDrawing(turns), /NaN/);
 });
+
+test('a solo edit changes a moved shape without regrowing later strokes', async () => {
+  const { playerTurn } = await import('../lib/ledger.js');
+  const { SOLO } = await import('../lib/rules.js');
+  const ana = await player('Ana'), turns = [];
+  for (const change of [{ house: SOLO }, smeared({ smear: 1, move: 1, reach: 45, points: [[0,0],[200,120]] }),
+    { line: { ...LINE, over: 1 }, fill: FILL }, { line: { edit: 1 }, fill: { ...FILL, opacity: 42 } }]) {
+    const input = await move(ana,'editsoloaa','here',turns,change);
+    turns.push(await playerTurn(input, turns, new Date().toISOString()));
+  }
+  const before = turns.slice(0,-1);
+  const geometry = list => growAll(list).territories.map(({ phi, line }) => ({ phi, line }));
+  assert.deepEqual(geometry(turns), geometry(before));
+  assert.match(renderDrawing(turns), /data-territory="1" opacity="0.42"/);
+  assert.doesNotMatch(renderDrawing(before), /opacity="0.42"/);
+  assert.equal(await auditGame(turns), null);
+});

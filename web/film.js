@@ -153,7 +153,7 @@ export async function makeFilm({ turns: all, states, shape, show, motion, onProg
     const parts = [];
     for (const turn of turns) {
       const { territories } = states[turn.n], list = turns.filter((t) => t.n <= turn.n), before = list.slice(0, -1), own = turn.v > 2;
-      if (turn.line?.move) {
+      if (turn.line?.move || turn.line?.edit) {
         parts.push({ ms: GAP, async open() {
           const after = await paint(list, territories);
           return () => { clear(); lay(after); settle(after); };

@@ -239,3 +239,8 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 @media (max-width: 640px) { #resume span { display: none; } }
 @media (max-width: 350px) { .bar nav { gap: 1rem; } .mark span { display: none; } #with button { padding-block: .4rem; } #with b { font-size: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { .say { animation: none; } #with button { transition: none; } }
+
+#edit-bar:not([hidden]) { display:flex; align-items:center; gap:.6rem; padding:.25rem .8rem; }
+#edit-name { margin-right:auto; }
+#edit-bar button { min-height: 2.6rem; padding:0 .7rem; }
+#game.editing :is(#tool,#menu,#undo,#wipe,#fold,#tabs [value=pattern],#tabs [value=more],.top,#hint) { display:none !important; }

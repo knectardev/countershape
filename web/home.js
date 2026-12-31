@@ -183,7 +183,7 @@ async function perform(ids) {
 }
 // Every shape begins as somebody's line.
 async function trace(turn) {
-  if (still() || !turn.line || turn.line.void || turn.line.smear) return;
+  if (still() || !turn.line || turn.line.void || turn.line.edit || turn.line.smear) return;
   const d = `M${curve(turn.line.points).map((p) => p.map(Math.round).join(' ')).join('L')}`;
   $('trace').innerHTML = `<path d="${d}" pathLength="1" style="stroke:${penVar(seatIn(turn))};stroke-width:${3.5 / camera.k}"/>`;
   const path = $('trace').lastElementChild;
