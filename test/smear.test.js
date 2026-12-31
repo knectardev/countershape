@@ -133,3 +133,18 @@ test('a smeared drawing can still be set in motion', async () => {
   assert.ok(clean.length < renderDrawing(body.turns).length);
   for (let i = 0; i < segments.length; i += 5) assert.ok(dist(segments.slice(i, i + 2), segments.slice(i + 2, i + 4)) < 20);
 });
+
+test('moving one solo shape preserves the signed replay and leaves the old space free', async () => {
+  const { playerTurn } = await import('../lib/ledger.js');
+  const { SOLO } = await import('../lib/rules.js');
+  const ana = await player('Ana'), turns = [];
+  for (const change of [{ house: SOLO }, smeared({ smear: 1, move: 1, reach: 45, points: [[0,0],[200,120]] })]) {
+    const input = await move(ana,'movesoloaa','here',turns,change);
+    turns.push(await playerTurn(input, turns, new Date().toISOString()));
+  }
+  const before = growAll(turns.slice(0,1)), after = growAll(turns);
+  assert.equal(after.territories.length,1);
+  assert.deepEqual(after.territories[0].line, before.territories[0].line.map(([x,y]) => [x+200,y+120]));
+  assert.ok(before.body.some((v,i) => v<0 && after.body[i]>0));
+  assert.doesNotMatch(renderDrawing(turns), /NaN/);
+});

@@ -54,6 +54,7 @@ export function makeStage(parent, scope, lay) {
   // Plays turn `n`: its lines grow one after another, then their filling spreads in all of them together.
   // Edition 2 filled the territory before it first. A turn that smears needs the shapes as they were `before` it.
   async function play(turns, territories, n, before = territories) {
+    if (turns.find(t => t.n === n)?.line?.move) return show(turns, territories);
     if (smears(turns.find((t) => t.n === n))) return drag(turns, territories, n, before);
     const now = turns.filter((t) => t.n <= n), turn = now.at(-1), own = turn.v > 2, upTo = (k) => territories.filter((t) => t.by <= k), pieces = territories.filter((t) => t.by === n), pace = 1 / Math.sqrt(pieces.length || 1);
     const grow = async (list) => { for (const [i, t] of pieces.entries()) { show(list, [...upTo(n - 1), ...pieces.slice(0, i + 1)]); await reveal(shown.get(t.n)?.node, t, pace); } };

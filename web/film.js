@@ -153,6 +153,13 @@ export async function makeFilm({ turns: all, states, shape, show, motion, onProg
     const parts = [];
     for (const turn of turns) {
       const { territories } = states[turn.n], list = turns.filter((t) => t.n <= turn.n), before = list.slice(0, -1), own = turn.v > 2;
+      if (turn.line?.move) {
+        parts.push({ ms: GAP, async open() {
+          const after = await paint(list, territories);
+          return () => { clear(); lay(after); settle(after); };
+        } });
+        continue;
+      }
       if (smears(turn)) { parts.push(smear(turn, list, territories, states[turn.n - 1].territories), hold(GAP)); continue; }
       const upTo = (k) => territories.filter((t) => t.by <= k), by = (k) => territories.filter((t) => t.by === k), pieces = by(turn.n), pace = 1 / Math.sqrt(pieces.length || 1);
       const time = (list) => Math.max(...list.map((t) => 700 + Math.min(900, t.line.length * 14)));

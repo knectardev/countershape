@@ -7,7 +7,7 @@ import { checkChain, playerTurn, sign } from './lib/ledger.js';
 import { ALONE, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
 import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
-import { pushes, smear } from './lib/smear.js';
+import { moveBy, pushes, smear } from './lib/smear.js';
 import { textureId, textureTurn, texturesIn } from './lib/texture.js';
 import { TISSUES } from './lib/tissue.js';
 import { aim, heartOf, pour, voidAt, voidsIn } from './lib/voids.js';
@@ -632,6 +632,7 @@ function drawDraft() {
   $('call-state').textContent = !call ? '' : met ? `Your ${now.void ? 'fill' : 'line'} answers this.` : now ? 'Not answered yet. You can still play it.' : '';
   $('chip').classList.toggle('met', Boolean(met));
   if (solo() && now && !now.smear && shapesIn([...game.turns, turn]) >= ALONE) return whisper('The page can’t hold more strokes. This is the last one.');
+  if (solo() && now && !now.smear && !now.void && turn.n <= 3) return whisper('Hold a shape, then drag to move it.');
   if (solo() && turn.n > 3 && !(now && !now.smear && forced())) { if (opened()) settle(); return whisper(''); } // the hints are for the first strokes
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
   if (smearing()) whisper(!now ? '' : lines.length < room ? solo() ? '' : `${house().strokes ? `Stroke ${lines.length} of ${room}. ` : ''}Smear again, or play.` : room > 1 ? '' : 'Smear again to replace this one.');
@@ -707,6 +708,50 @@ function bindCanvas() {
     $('under').innerHTML = under ? wide : '';
     $('overlay').innerHTML = `${under ? rims(met) : wide}<path class="spine" d="${d}" stroke="#fff" stroke-width="8"/><path class="spine" d="${d}" stroke="var(--pen)" stroke-width="4"/>`;
   };
+  let hold, moving;
+  svg.addEventListener('contextmenu', e => { if (solo()) e.preventDefault(); });
+  function offerMove(e) {
+    const target = stack(state().territories).reverse().find(t => sample(t.phi,...stroke[0]) <= 0);
+    if (!target || target.void) return;
+    const node = svg.querySelector('[data-territory="' + target.n + '"]');
+    if (!node) return;
+    hold = { x:e.clientX, y:e.clientY, timer:setTimeout(() => {
+      hold = null;
+      if (!stroke || !canDraw()) return;
+      moving = { node, target };
+      $('overlay').innerHTML = $('under').innerHTML = '';
+      node.style.filter = 'drop-shadow(0 0 8px #fff) drop-shadow(0 0 5px #145aff)';
+      svg.style.cursor = 'grabbing';
+      whisper('Drag to move. Release to place.');
+    }, 450) };
+  }
+  function cancelHold() {
+    clearTimeout(hold?.timer);
+    hold = null;
+  }
+  const offset = e => moveBy(moving.target, point(e).map((v,i) => v-stroke[0][i]));
+  async function drop(e) {
+    const {node,target} = moving, shift = offset(e);
+    moving = stroke = null;
+    node.style.filter = svg.style.cursor = '';
+    node.removeAttribute('transform');
+    game.drawing = false;
+    $('game').classList.remove('drawing');
+    if (e.type !== 'pointerup' || !shift.some(Boolean) || !canDraw()) return catchUp();
+    game.busy = true;
+    try {
+      await locking;
+      stale = false;
+      if (!state().territories.includes(target)) return;
+      const who = whoseTurn(), start = shift.map(v => Math.max(0,-v));
+      const line = { smear:1, move:target.n, reach:45, points:[start,start.map((v,i) => v+shift[i])] };
+      const turn = { ...draftTurn(who), line, texture:null, fill:null };
+      const sig = await sign(who.player.keys, turn);
+      const whole = await playerTurn({ ...turn, sig }, game.turns, new Date().toISOString(), state());
+      setTurns([...game.turns,whole]);
+    } catch (err) { showError(err.message); }
+    finally { game.busy = false; refresh(true); keepSoon(); }
+  }
   svg.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // no magnifier, and no swipe back from the edge
   svg.addEventListener('pointerdown', (e) => {
     showAll();
@@ -729,6 +774,7 @@ function bindCanvas() {
     drawDraft();
     [on, met] = [base(), new Set()];
     ghost();
+    if (solo()) offerMove(e);
   });
   const begin = () => {
     $('game').classList.add('drawing');
@@ -745,6 +791,8 @@ function bindCanvas() {
     if (!stroke && e.pointerType === 'mouse' && canDraw() && smearing()) return void ringAt(point(e));
     if (!stroke && e.pointerType === 'mouse' && canDraw() && filling()) return void glow(point(e));
     if (!stroke || e.pointerId !== pointer) return;
+    if (moving) return moving.node.setAttribute('transform', 'translate(' + offset(e).join(' ') + ')');
+    if (hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) > 7) cancelHold();
     const p = point(e);
     if (tap) return void glow(p);
     if (spent || dist(p, stroke.at(-1)) < (wiped ? 2 : 5)) return;
@@ -773,6 +821,8 @@ function bindCanvas() {
   };
   const finish = async (e) => {
     if (!stroke || e.pointerId !== pointer) return;
+    cancelHold();
+    if (moving) return drop(e);
     if (wiped) return end(e);
     let missed = false, short = false;
     if (canDraw() && !tap && looping()) { if ((short = length(stroke) < 24)) game.strokes = kept; else addStroke({ points: fine(stroke) }); }
@@ -1139,7 +1189,7 @@ function takeBack() {
   game.turns = game.turns.slice(0, -1);
   game.states.length = game.turns.length + 1;
   game.steps = [];
-  if (smears(turn)) {
+  if (smears(turn) && !turn.line.move) {
     const lines = linesOf(turn).slice(0, -1);
     Object.assign(game, { strokes: lines.map(({ points }) => ({ smear: 1, points })), reach: turn.line.reach, edge: Boolean(turn.line.edge) });
     if (lines.length) game.tool = 'smear';
