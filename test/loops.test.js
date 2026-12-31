@@ -190,8 +190,9 @@ test('drop shadows survive signed replay and apply once per shape', async () => 
     const turns = await play(who, id, 'duo', [], data);
     assert.equal(await auditGame(turns), null);
     const svg = renderDrawing(turns);
-    assert.equal(svg.split('drop-shadow(').length, 2);
-    assert.ok(svg.includes('drop-shadow(0px 20px 8px rgba(255,255,255,0.6))'));
+    assert.equal(svg.split('data-shadow=').length, 2);
+    assert.ok(svg.includes('translate(0 20)" opacity="0.6" fill="#fff"'));
+    assert.ok(svg.includes('<feGaussianBlur stdDeviation="8"/>'));
   }
   await refuse(/Shadow softness/, who, 'shadowcccc', 'duo', [], { fill: { ...fill, shadow: { ...shadow, blur: -1 } } });
 });
