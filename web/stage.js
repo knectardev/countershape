@@ -31,7 +31,7 @@ export function makeStage(parent, scope, lay) {
         shown.set(t.n, entry = { mark, node: parent.lastElementChild });
       }
       if (last ? last.nextElementSibling !== entry.node : parent.firstElementChild !== entry.node) { if (last) last.after(entry.node); else parent.prepend(entry.node); }
-      if (scope==='game') { entry.volumeKey=volumeKey(t,turns); entry.territory=t }
+      if (scope==='game') { entry.volumeKey=volumeKey(t,turns); entry.territory=t; entry.turns=turns }
       last = entry.node;
     }
     if(scope==='game') parent.refreshVolume?.()

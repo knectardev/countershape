@@ -175,6 +175,79 @@ function activeObject() {
   return state().territories.find(t => move ? t.n === move : t.by === (edit ?? turn.n));
 }
 const relief=new Map()
+// "All shapes 3D": a choice for this device. Shapes with no setting of their own are lifted at this depth.
+let allDepth = 0
+try { allDepth = Number(localStorage.getItem('all3d')) || 0 } catch { /* storage is off */ }
+let lifting = null
+const failed = new Set()
+// What a shape looks like, so that its render is made again only when that changes.
+function lookOf(t, turns) {
+  let sum = 0
+  for (let i = 0; i < t.phi.length; i += 7) sum = (sum * 31 + Math.round(t.phi[i])) | 0
+  return JSON.stringify([fillerOf(t, turns).fill, sum, allDepth])
+}
+function waiting() {
+  if (!allDepth || !solo() || game.first || game.drawing) return
+  for (const { volumeKey: key, territory, turns } of stage.shown.values()) {
+    const saved = relief.get(key)
+    if (saved && !saved.auto) continue
+    const look = lookOf(territory, turns)
+    if (saved?.look !== look && !failed.has(key + look)) return { key, territory, turns, look }
+  }
+}
+// Renders one shape at a time, so the page stays responsive.
+function liftAll() {
+  lifting ??= (async () => {
+    let made = 0
+    for (let next = waiting(); next; next = waiting()) {
+      const { key, territory, turns, look } = next, depth = allDepth
+      try {
+        await import('./volume.js')
+        const { volumeItems } = await import('./volume-items.js')
+        const renderer = await window.volume(volumeItems(turns, { territories: [territory] }), pageOf(turns), undefined, 0, false, true)
+        let print
+        try { print = renderer.render(depth) } finally { renderer.dispose() }
+        if (depth !== allDepth || (relief.get(key) && !relief.get(key).auto)) continue
+        relief.set(key, { ...print, auto: true, look, origin: translation(territory) })
+        made++
+        $('layers').refreshVolume()
+      } catch (error) { console.error(error); failed.add(key + look) }
+      await sleep(0)
+    }
+    if (made) keepSoon()
+  })().finally(() => { lifting = null })
+  return lifting
+}
+function setAll(depth) {
+  const toggled = Boolean(depth) !== Boolean(allDepth)
+  allDepth = depth
+  try { depth ? localStorage.setItem('all3d', depth) : localStorage.removeItem('all3d') } catch { /* storage is off */ }
+  // Switching it starts every shape afresh; only shapes lifted by hand stay up when it goes off.
+  if (toggled) for (const [key, value] of relief) if (value.auto || (!value.up && !value.removed)) relief.delete(key)
+  failed.clear()
+  if (toggled && editing) {
+    editing.preview = relief.get(editing.key)
+    editing.touched = false
+    $('lift-object').checked = Boolean(depth || editing.preview?.up)
+    $('object-depth').value = editing.preview?.depth ?? (depth || 30)
+    $('object-depth').disabled = !$('lift-object').checked
+    if ($('lift-object').checked && !editing.preview) updateDepth(editing)
+  }
+  $('layers').refreshVolume()
+  keepSoon()
+}
+function bindAll() {
+  $('all-depth').hidden = !solo() || Boolean(game.first)
+  $('lift-all').checked = Boolean(allDepth)
+  $('all-depth-slide').hidden = !allDepth
+  if (allDepth) $('all-object-depth').value = allDepth
+  $('lift-all').onchange = () => {
+    $('all-depth-slide').hidden = !$('lift-all').checked
+    setAll($('lift-all').checked ? +$('all-object-depth').value : 0)
+  }
+  $('all-object-depth').onchange = () => setAll(+$('all-object-depth').value)
+  $('layers').refreshVolume()
+}
 let videoAngle=[0,0]
 import { translation } from './stage.js';
 async function updateDepth(session){
@@ -182,7 +255,7 @@ async function updateDepth(session){
   const up=$('lift-object').checked
   $('object-depth').disabled=!up
   const version=++session.version
-  if(!up){session.preview=null;$('layers').refreshVolume();return}
+  if(!up){session.preview=allDepth?{up:false}:null;$('layers').refreshVolume();return}
   try{
     const turn=editTurn()
     const signature=JSON.stringify([turn.fill,turn.line])
@@ -893,11 +966,11 @@ function showEditor() {
   editing.key=stage.shown.get(editing.target.n).volumeKey
   editing.version=0
   editing.preview=relief.get(editing.key)
-  $('lift-object').checked=!!editing.preview?.up
-  $('object-depth').value=editing.preview?.depth??30
+  $('lift-object').checked=editing.preview?editing.preview.up:!!allDepth
+  $('object-depth').value=editing.preview?.depth??(allDepth||30)
   $('object-depth').disabled=!$('lift-object').checked
-  $('lift-object').onchange=()=>updateDepth(editing)
-  $('object-depth').oninput=queueDepth
+  $('lift-object').onchange=()=>{editing.touched=true;updateDepth(editing)}
+  $('object-depth').oninput=()=>{editing.touched=true;queueDepth()}
 }
 async function finishEdit(save) {
   if (!editing || game.busy) return;
@@ -922,7 +995,8 @@ async function finishEdit(save) {
     } catch (error) { showError(error.message); return; }
     finally { game.busy = false; }
   }
-  if(save){
+  // Left alone while everything is 3D, a shape keeps following that choice.
+  if(save && (session.touched || !allDepth)){
     const changedDepth = session.preview !== relief.get(session.key);
     if(session.preview)relief.set(session.key,session.preview)
     else relief.delete(session.key)
@@ -1772,12 +1846,13 @@ async function film() {
   if (game.busy || game.first || !game.turns.length) return;
   try {
     const { openVideo } = await import('./video.js');
+    if (waiting()) await liftAll();
     const lifted=state().territories.some(t=>relief.get(stage.shown.get(t.n)?.volumeKey)?.up)
     const volume=lifted ? async (size,mode,independent)=>{
       await import('./volume.js')
       const {volumeItems}=await import('./volume-items.js')
       const scene=volumeItems(game.turns,state())
-      for(const item of scene)item.saved=relief.get(item.key)
+      for(const item of scene){const saved=relief.get(item.key);if(saved?.up)item.saved=saved}
       return window.volume(scene,pageOf(game.turns),groundColor(game.turns[0]),0,true,{size,mode,independent,angle:videoAngle})
     } : null
     openVideo({volume, id: game.id, turns: [...game.turns], states: [...game.states] });
@@ -1919,7 +1994,7 @@ async function play(params) {
     for (const entry of entries) {
       const {node,volumeKey,territory}=entry
       entry.liftedImage=null
-      const saved=editing?.key===volumeKey ? editing.preview : relief.get(volumeKey)
+      const saved=editing?.key===volumeKey && (!allDepth || (editing.preview && !editing.preview.auto)) ? editing.preview : relief.get(volumeKey)
       node.classList.toggle('lifted',Boolean(saved?.removed || saved?.print))
       if(saved?.print){
         const img=entry.liftedImage=add(saved.print)
@@ -1930,6 +2005,7 @@ async function play(params) {
     }
     for(const extra of extras) add(extra.saved.print)
     prints.replaceChildren(...pictures)
+    if(waiting()) liftAll()
   }
   const button3d = $('volume')
   if(solo()){
@@ -1955,6 +2031,7 @@ async function play(params) {
     if (active) return active.firstElementChild?.shadowRoot?.querySelector('#exit')?.click()
     if (game.busy || game.drawing || editing || $('game').classList.contains('moving')) return
     if (game.first) return showError('3D is available for newer drawings.')
+    if (waiting()) { button3d.disabled = true; await liftAll(); button3d.disabled = false }
     if (opened()) drawer(false)
     const host = document.createElement('div')
     host.id = 'studio-host'
@@ -1987,7 +2064,8 @@ async function play(params) {
       const items = turns.length ? volumeItems(turns,{territories}) : []
       const keys = items.map((item,index) => {
 
-        item.saved = relief.get(item.key)
+        const saved = relief.get(item.key)
+        item.saved = saved?.up || saved?.removed ? saved : undefined
         if (item.saved && !item.saved.removed) item.form = item.saved.form
         return item.key
       })
@@ -2004,6 +2082,7 @@ async function play(params) {
     }
   }
   $('film').addEventListener('click', all(film));
+  bindAll();
   document.addEventListener('visibilitychange', () => { if (document.hidden && solo() && unsaved) keepAll(); }); // a phone may close the page at any time after this
   game.busy = false;
   const line = !game.turns.length && broughtLine(game.id); // drawn on the front page
