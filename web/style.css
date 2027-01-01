@@ -294,3 +294,6 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #object-depth{flex:1;min-width:0}
 #object-depth:disabled{opacity:.35}
 #tool #volume{color:#d3ee87}
+
+#angle-bar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;text-align:center;font-weight:600;font-size:14px;color:#ced1cc}
+#angle-bar button{pointer-events:auto;border-radius:22px;padding:.5rem 1.1rem;color:#fff}

@@ -4,7 +4,7 @@ import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/
 import { PATTERNS } from './lib/habits.js';
 import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
-import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
+import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt, growTurn } from './lib/rules.js';
 import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
 import { moveBy, pushes, smear } from './lib/smear.js';
@@ -235,6 +235,76 @@ function setAll(depth) {
   }
   $('layers').refreshVolume()
   keepSoon()
+}
+// Loops drawn on the screen while the drawing is turned. Each keeps the plane it was drawn in.
+let angled = null
+const angledKey = () => 'angled:' + game.id
+function angledList() {
+  if (!angled) { try { angled = JSON.parse(localStorage.getItem(angledKey())) || [] } catch { angled = [] } }
+  return angled
+}
+const keepAngled = () => { try { localStorage.setItem(angledKey(), JSON.stringify(angled)) } catch { showError('This device has no room to keep the new shape.') } }
+async function angledItem({ turn, pose, depth }, turns) {
+  const { volumeItems } = await import('./volume-items.js')
+  const n = turns.length + 1, whole = [...turns, { ...turn, n }], height = pageOf(whole)
+  const shape = { ...growTurn(blank(height), turn.line, turn.n, turn.prev, 0), by: n }
+  const item = volumeItems(whole, { territories: [shape] })[0]
+  return Object.assign(item, { form: 'Blob', rise: 0, pose, saved: { up: true, form: 'Blob', depth, skin: 'Original', pitch: 130 } })
+}
+function angledTurn(path) {
+  const points = fine(path)
+  if (!trace(points).closed) points.push(points[0])
+  const made = game.fill.tissue === 'made'
+  const turn = { ...draftTurn(whoseTurn()), line: { habit: game.habit, reach: game.reach, points, pen: 1 }, more: null }
+  if (made) { turn.fill = { ...turn.fill, tissue: any(everyday) }; turn.texture = null }
+  if (!game.turns.length) turn.box = game.box
+  // Vary the new shape only: the choices on the page still belong to the stroke drawn last.
+  if (turn.fill) {
+    turn.fill = { ...turn.fill, roll: Math.floor(Math.random() * 100) }
+    if (!game.picked.tissue) { turn.fill.tissue = any(everyday); turn.texture &&= null }
+    if (!game.picked.rule) turn.fill.rule = any(Object.keys(RULES))
+  }
+  return turn
+}
+// Adds the Loop and Undo controls to the turned view.
+function bindAngled(host, turns, items) {
+  const loop = $('tool').querySelector('[value=loop]'), bar = document.createElement('div')
+  bar.id = 'angle-bar'
+  bar.innerHTML = '<span></span><button type="button" class="glass">Undo</button>'
+  const [note, undo] = bar.children
+  let on = false, busy = false
+  const say = text => { note.textContent = text }
+  const show = () => {
+    undo.hidden = !angledList().length
+    loop.setAttribute('aria-pressed', String(on))
+    say(on ? 'Draw a loop on the screen. Tap Loop again to rotate.' : 'Drag to rotate. Tap Loop to draw.')
+  }
+  host.toggleLoop = () => { on = !on; host.studio.draw(on); show() }
+  host.studio.onStroke = async path => {
+    if (busy) return
+    if (path.length < 4 || length(path) < 60) return say('Draw a bigger loop.')
+    busy = true
+    try {
+      const { points, pose } = host.studio.place(path)
+      const record = { turn: angledTurn(points), pose, depth: allDepth || 30 }
+      const item = await angledItem(record, turns)
+      await host.studio.add(item)
+      items.push(item)
+      angledList().push(record)
+      keepAngled()
+      show()
+    } catch (error) { console.error(error); say('Could not make that shape.') }
+    finally { busy = false }
+  }
+  undo.onclick = () => {
+    if (busy || !items.length) return
+    host.studio.remove(items.pop())
+    angledList().pop()
+    keepAngled()
+    show()
+  }
+  host.append(bar)
+  show()
 }
 function bindAll() {
   $('all-depth').hidden = !solo() || Boolean(game.first)
@@ -1691,6 +1761,7 @@ function bindLeave() {
     unsaved = 0;
     drafted = false;
     relief.clear();
+    angled = []; keepAngled();
     ready = locking = null;
     const box = boxNow(), ground = Math.max(0, papers(box).indexOf(game.turns[0]?.background ?? background()));
     Object.assign(game, { box, ground, house: house(), turns: [], strokes: [], aside: [], steps: [], brought: null, svg: undefined });
@@ -2017,6 +2088,7 @@ async function play(params) {
     $('tool').addEventListener('click',event=>{
       const target=event.target.closest('button')
       if(!target || target===button3d || !$('studio-host'))return
+      if(target.value==='loop' && $('studio-host').toggleLoop){event.stopImmediatePropagation();$('studio-host').toggleLoop();return}
       if(button3d.disabled){event.stopImmediatePropagation();return}
       button3d.click()
       target.focus()
@@ -2072,7 +2144,11 @@ async function play(params) {
       const scene = items.filter(item => !item.saved?.removed).concat(extras)
 
       host.close=angle=>{if(!playing && angle)videoAngle=angle;close()}
+      const drawn = []
+      if (solo()) for (const record of angledList()) drawn.push(await angledItem(record, turns))
+      scene.push(...drawn)
       await window.volume(scene, turns.length ? pageOf(turns) : game.tall ? 1600 : 1000, undefined, typeof selected==="number" ? selected : scene.findIndex(o=>o.key===selected), playing)
+      if (docked) bindAngled(host, turns, drawn)
       button3d.disabled=false
       button3d.setAttribute('aria-pressed','true')
     } catch(error) {

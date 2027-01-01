@@ -12482,7 +12482,7 @@ void main() {
         Q.fabric.wrapS=Q.fabric.wrapT=zr
         Q.fabric.anisotropy=4
       }
-      Q.map = new Fi(Z), Q.map.colorSpace = xe, Q.group = new sn(), Q.group.position.z = 1 + (Q.rise ?? 0) + N * 0.55, d.add(Q.group), o("#pick").add(new Option("", N)), D(Q);
+      Q.map = new Fi(Z), Q.map.colorSpace = xe, Q.group = new sn(), Q.group.position.z = 1 + (Q.rise ?? 0) + N * 0.55, d.add(Q.group), o("#pick").add(new Option("", N)), Q.pose && (Q.group.quaternion.fromArray(Q.pose.q), Q.group.position.fromArray(Q.pose.p)), D(Q);
     }
     let Y = [];
     function X() {
@@ -12620,6 +12620,33 @@ void main() {
           I.group.position.z = 1 + (I.rise ?? 0) + Z * 0.55, o("#pick").add(new Option("Object " + (Z + 1) + " / " + (I.up ? "3D" : "2D"), Z));
         }), tt(N);
       };
+      // Drawing on the screen's plane, through the middle of what is there.
+      const scene=document.querySelector("#studio-host")
+      if(scene) scene.studio={
+        draw(on){R=on?"loop":"";l.domElement.style.cursor=on?"crosshair":"grab"},
+        place(points){
+          d.updateMatrixWorld(true)
+          let sum=0,count=0
+          for(const group of d.children)for(const mesh of group.children??[]){
+            if(!mesh.geometry||group===guide)continue
+            mesh.geometry.computeBoundingBox()
+            sum+=mesh.localToWorld(mesh.geometry.boundingBox.getCenter(new B())).z;count++
+          }
+          const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+          const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
+          const back=d.quaternion.clone().invert()
+          const at=new B(cx-500,t/2-cy,count?sum/count:0).applyQuaternion(back)
+          return {points:points.map(p=>[p[0]-cx+500,p[1]-cy+t/2]),pose:{q:back.toArray(),p:at.toArray()}}
+        },
+        async add(item){i.push(item);await V(item,i.length-1);tt(i.length-1)},
+        remove(item){
+          const at=i.indexOf(item)
+          if(at<0)return
+          i.splice(at,1);d.remove(item.group);z(item.group);item.map?.dispose();item.fabric?.dispose();item.shell?.dispose()
+          o("#pick").options[o("#pick").options.length-1]?.remove()
+          i.length?tt(i.length-1):x()
+        }
+      }
       if(playing) startMotion()
       H(0, 0, ""), o("#orbit").onclick = () => H(d.rotation.x, d.rotation.y), o("#examples").onclick = async () => {
         H(0, 0);
@@ -12669,15 +12696,15 @@ void main() {
     st.onpointerdown = (Q) => {
       if (!Q.isPrimary || E) return;
       let [N, I] = lt(Q);
-      if (!(R && (N < 0 || N > 1e3 || I < 0 || I > t)) && (st.setPointerCapture(Q.pointerId), E = { x: Q.clientX, y: Q.clientY, a: d.rotation.x, b: d.rotation.y, p: [lt(Q)] }, R)) {
+      if (!(R && R !== "loop" && (N < 0 || N > 1e3 || I < 0 || I > t)) && (st.setPointerCapture(Q.pointerId), E = { x: Q.clientX, y: Q.clientY, a: d.rotation.x, b: d.rotation.y, p: [lt(Q)] }, R)) {
         E.overlay = document.createElement("canvas"), E.overlay.width = st.clientWidth, E.overlay.height = st.clientHeight, E.overlay.style.pointerEvents = "none", a.append(E.overlay);
         let Z = E.overlay.getContext("2d");
-        Z.strokeStyle = o("#ink").value, Z.lineWidth = 13 * h.zoom * st.clientWidth / (2 * h.right), Z.lineCap = Z.lineJoin = "round", Z.moveTo(Q.offsetX, Q.offsetY);
+        Z.strokeStyle = R === "loop" ? "#d3ee87" : o("#ink").value, Z.lineWidth = 13 * h.zoom * st.clientWidth / (2 * h.right), Z.lineCap = Z.lineJoin = "round", Z.moveTo(Q.offsetX, Q.offsetY);
       }
     }, st.onpointermove = (Q) => {
       if (!E || !Q.isPrimary) return;
       if (R) {
-        let [Z, K] = lt(Q), J = [Math.max(0, Math.min(1e3, Z)), Math.max(0, Math.min(t, K))];
+        let [Z, K] = lt(Q), J = R === "loop" ? [Z, K] : [Math.max(0, Math.min(1e3, Z)), Math.max(0, Math.min(t, K))];
         if (lo(J, E.p.at(-1)) < 3) return;
         let ct = E.overlay.getContext("2d");
         ct.lineTo(((J[0] - 500 - h.position.x)*h.zoom + h.right) * st.clientWidth / (2 * h.right), ((J[1] - t / 2 + h.position.y)*h.zoom + h.top) * st.clientHeight / (2 * h.top)), ct.stroke(), E.p.push(J);
@@ -12692,6 +12719,7 @@ void main() {
       let N = E;
       if (E = null, N.overlay?.remove(), R) {
         if (N.p.length < 2) return;
+        if (R === "loop") return void document.querySelector("#studio-host").studio.onStroke?.(N.p);
         if (R === "area") {
           let Z = N.p.map((J) => J[0]), K = N.p.map((J) => J[1]);
           if (N.p.length < 3 || Math.min(Math.max(...Z) - Math.min(...Z), Math.max(...K) - Math.min(...K)) < 12) {
