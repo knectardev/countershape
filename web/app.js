@@ -538,7 +538,7 @@ function buildFills() {
 // The first tap picks what the machine shows. Every tap after that has it invent another.
 function machineTile() {
   const picture = el('img', { src: wear('made'), alt: '', width: 56, height: 56 });
-  const button = pressable([picture, el('b', { textContent: 'â†»', ariaHidden: true }), el('span', { textContent: 'Machine' }), el('span', { textContent: 'Another' })], game.fill.tissue === 'made', () => {
+  const button = pressable([picture, shuffleIcon(), el('span', { textContent: 'Machine' }), el('span', { textContent: 'Another' })], game.fill.tissue === 'made', () => {
     if (game.fill.tissue === 'made') invent();
     Object.assign(game.fill, { tissue: 'made', roll: 0 });
     game.picked.tissue = true;
@@ -549,8 +549,13 @@ function machineTile() {
   return button;
 }
 
+function shuffleIcon() {
+  const icon = el('b');
+  icon.innerHTML = '<svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-8-8h3m-3-3 3 3-3 3"/></svg>';
+  return icon;
+}
 function addShuffle() {
-  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: 'â†»', ariaHidden: true }), 'Shuffle');
+  const shuffle = el('button', { type: 'button', className: 'shuffle' }, shuffleIcon(), 'Shuffle');
   shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
   $('tissues').append(shuffle);
   paintFills();
