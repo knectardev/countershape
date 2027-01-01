@@ -11,6 +11,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
 // A stage without a page of its own puts a see-through canvas exactly over the drawing with `lay`. Otherwise the canvas fills whatever holds the drawing.
+export const volumeKey = (t, turns) => JSON.stringify([t.n,linesOf(turnAt(turns,t.by))[t.i]?.points,t.void])
 export function makeStage(parent, scope, lay) {
   const shown = new Map();
   const waiting = new Set();
@@ -30,8 +31,10 @@ export function makeStage(parent, scope, lay) {
         shown.set(t.n, entry = { mark, node: parent.lastElementChild });
       }
       if (last ? last.nextElementSibling !== entry.node : parent.firstElementChild !== entry.node) { if (last) last.after(entry.node); else parent.prepend(entry.node); }
+      if (scope==='game') { entry.volumeKey=volumeKey(t,turns); entry.territory=t }
       last = entry.node;
     }
+    if(scope==='game') parent.refreshVolume?.()
   }
 
   // Uncovers a piece from the start of its line to the tip.
@@ -89,5 +92,5 @@ export function makeStage(parent, scope, lay) {
   const svg = (turns, territories) => { show(turns, territories); return [...parent.children].map((node) => new XMLSerializer().serializeToString(node)).join(''); };
   // What the live smear needs to know of a drawing.
   const wetPaint = (turns, territories) => { const height = heightOf(territories[0].phi); return { svg: sheet(turns[0].box, svg(turns, territories).replaceAll(' xmlns="http://www.w3.org/2000/svg"', ''), lay ? 'none' : groundColor(turns[0]), height), territories, height, dark: BOXES[turns[0].box].dark, clear: Boolean(lay) }; };
-  return { show, play, hurry, svg, wetPaint, clear: () => { shown.clear(); parent.replaceChildren(); } };
+  return { shown, show, play, hurry, svg, wetPaint, clear: () => { shown.clear(); parent.replaceChildren(); } };
 }

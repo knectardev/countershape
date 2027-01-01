@@ -92,9 +92,23 @@ function startMotion(turns, { mode, params }) {
 }
 
 // `turns` and the `states` after each of them are the drawing, `show` is 'both', 'grow' or 'move', and `motion` is the kind of motion with its settings.
-export async function makeFilm({ turns: all, states, shape, show, motion, onProgress, signal }) {
+export async function makeFilm({ volume, mode, independent, seconds, turns: all, states, shape, show, motion, onProgress, signal }) {
   const codec = await canFilm(), size = SHAPES[shape], [W, H] = size, turns = drawnIn(all), height = pageOf(turns), ground = groundColor(turns[0]);
   if (!codec) throw new Error('No H.264');
+  if(volume){
+    const scene=await volume(size,mode,independent)
+    let recorder
+    try{
+      recorder=makeRecorder(codec,size,signal)
+      const frames=FPS*seconds
+      for(let j=0;j<frames;j++){
+        if(signal.aborted)throw stopped()
+        await recorder.add(scene.render(j/FPS,j/frames))
+        if(j%3===0){onProgress((j+1)/frames);await soon()}
+      }
+      return await recorder.finish()
+    }finally{recorder?.close();scene.dispose()}
+  }
   const wide = Math.min(W, Math.floor((H * 1000) / height)), high = Math.round((wide * height) / 1000), left = (W - wide) >> 1, top = (H - high) >> 1, scale = wide / 1000;
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H }), pen = canvas.getContext('2d', { alpha: false });
   const veil = Object.assign(document.createElement('canvas'), { width: wide, height: high }), brush = veil.getContext('2d');

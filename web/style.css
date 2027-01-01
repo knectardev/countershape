@@ -243,7 +243,7 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #edit-bar:not([hidden]) { display:flex; align-items:center; gap:.6rem; padding:.25rem .8rem; }
 #edit-name { margin-right:auto; }
 #edit-bar button { min-height: 2.6rem; padding:0 .7rem; }
-#game.editing :is(#tool,#menu,#undo,#wipe,#fold,#tabs [value=more],.top,#hint) { display:none !important; }
+#game.editing :is(#tool,#menu,#undo,#wipe,#fold,.top,#hint) { display:none !important; }
 
 #cutout-label { display:flex; align-items:center; gap:.6rem; min-height:2.6rem; margin-bottom:.35rem; }
 #cutouts { width:1.25rem; height:1.25rem; }
@@ -261,3 +261,30 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #game.solo:has(#undo:not([hidden])) .top { --tools:11.5rem; }
 
 #game.solo #tool.many button { width:clamp(2.4rem, (100vw - 5.5rem) / var(--n), 3rem); }
+#volume {font-weight:750; font-size:1rem}
+#volume[aria-pressed=true] {background:#d3ee87;color:#172316}
+#game:is(.moving,.editing) #volume, #game:has(#studio-host:not(.docked)) .low,#game:has(#studio-host) :is(#say,.tools button:not(#volume),#who){display:none!important}
+#studio-host {position:absolute; inset:0; background:var(--page)}
+#game:has(#studio-host) .sheet {visibility:hidden}
+#volume-print {pointer-events:none}
+#game:not(.moving) #layers .lifted {opacity:0}
+#game.moving #volume-print {display:none}
+
+#game.solo .dock:has(#tool #volume){display:flex;justify-content:center;align-items:center}
+#game.solo .dock:has(#tool #volume) .go:has(>button[hidden]+button[hidden]){display:none}
+#game.solo #tool:has(#volume) button{width:clamp(30px,calc((100vw - 94px)/var(--n,6)),50px);font-weight:600;font-size:12px}
+#game.solo #tool #volume[aria-pressed=true]{background:#d3ee87;color:#172316}
+#game.solo:has(#studio-host.docked) .low{display:grid!important}
+#game:has(#studio-host.docked) .low>:not(.dock),#game:has(#studio-host.docked) .dock>.go{display:none!important}
+#game:has(#studio-host.docked) #menu{visibility:hidden}
+@media(max-width:360px){#game.solo #tool:has(#volume) button{font-size:10px}}
+
+#shape-depth{display:none}
+#game.editing #shape-depth{display:flex;gap:1.5rem;padding:.3rem 1rem .65rem;align-items:center;font-weight:600}
+#shape-depth label{display:flex;align-items:center;gap:.6rem;min-height:36px}
+#shape-depth label:last-child{flex:1;min-width:0}
+#shape-depth input{accent-color:#d3ee87;margin:0}
+#lift-object{width:20px;height:20px}
+#object-depth{flex:1;min-width:0}
+#object-depth:disabled{opacity:.35}
+#tool #volume{color:#d3ee87}

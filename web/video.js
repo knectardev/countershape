@@ -12,12 +12,12 @@ let film = null, own = null, job = null, made = null; // `own` is the motion as 
 function show(part, problem = '') {
   for (const name of ['pick', 'wait', 'done']) $(`video-${name}`).hidden = name !== part;
   $('video-error').textContent = problem;
-  $('video-title').textContent = { pick: 'Save a video', wait: 'Making your video', done: 'Your video is ready' }[part];
+  $('video-title').textContent = { pick: drawing?.volume?'Save a 3D video':'Save a video', wait: 'Making your video', done: 'Your video is ready' }[part];
 }
 function label() {
   for (const name of Object.keys(picked)) for (const b of $(`video-${name}`).children) b.setAttribute('aria-pressed', b.value === picked[name]);
   $('video-about').textContent = ABOUT[picked.shape];
-  $('video-kind').hidden = picked.show === 'grow';
+  $('video-kind').hidden = !!drawing?.volume || picked.show === 'grow';
 }
 function forget() {
   job?.abort();
@@ -34,6 +34,20 @@ function forget() {
 let drawing = null;
 export async function openVideo(what) {
   drawing = what;
+  const three=!!what.volume
+  $('video-show').hidden=three
+  if(!$('video-3d')){
+    $('video-kind').insertAdjacentHTML('afterend',`<div id="video-3d">
+      <div class="choice" role="group" aria-label="3D motion"><button type="button" value="pulse" aria-pressed="true">Animate</button><button type="button" value="spin" aria-pressed="false">Rotate</button><button type="button" value="both" aria-pressed="false">Both</button></div>
+      <label hidden id="spin-row">Random direction per shape <input style="width:20px;height:20px;accent-color:#3861dd" type="checkbox" id="spin-each"></label>
+      <label>Duration <select id="clip-length"><option value="4">4 seconds</option><option selected value="8">8 seconds</option><option value="12">12 seconds</option></select></label>
+      <p class="fine">Starts from your last 3D viewing angle. Silent MP4 at 30 fps.</p></div>`)
+    $('video-3d').onclick=e=>{
+      if(e.target.tagName==='BUTTON')$('spin-row').hidden=e.target.value==='pulse'
+      if(e.target.tagName==='BUTTON')for(const b of $('video-3d').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===e.target))
+    }
+  }
+  $('video-3d').hidden=!three
   label();
   show('pick');
   $('video-make').disabled = true;
@@ -56,7 +70,7 @@ async function make() {
   const awake = await navigator.wakeLock?.request('screen').catch(() => null); // a phone that locks its screen would stop the work
   try {
     const motion = own.mode === kind ? own : { mode: kind, params: { ...KINDS[kind], ...FREE } };
-    const movie = await film.makeFilm({ turns, states, shape, show: what, motion, signal: mine.signal, onProgress: (part) => { bar.value = part; } });
+    const movie = await film.makeFilm({volume:drawing.volume,independent:$('spin-each').checked,mode:$('video-3d').querySelector('[aria-pressed=true]').value,seconds:+$('clip-length').value, turns, states, shape, show: what, motion, signal: mine.signal, onProgress: (part) => { bar.value = part; } });
     if (mine.signal.aborted) return;
     const file = new File([movie], `countershape-${id}.mp4`, { type: 'video/mp4' });
     made = { file, url: URL.createObjectURL(file) };

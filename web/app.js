@@ -174,6 +174,54 @@ function activeObject() {
   const { move, edit } = turn.line;
   return state().territories.find(t => move ? t.n === move : t.by === (edit ?? turn.n));
 }
+const relief=new Map()
+let videoAngle=[0,0]
+function translation(t){
+  const pos=[0,0]
+  for(const line of t?.drags??[])if(line.move){
+    const [a,b]=line.points
+    for(let k=0;k<2;k++)pos[k]+=b[k]-a[k]
+  }
+  return pos
+}
+async function updateDepth(session){
+  if(editing!==session)return
+  const up=$('lift-object').checked
+  $('object-depth').disabled=!up
+  const version=++session.version
+  if(!up){session.preview=null;$('layers').refreshVolume();return}
+  try{
+    const turn=editTurn()
+    const signature=JSON.stringify([turn.fill,turn.line])
+    if(session.signature!==signature){
+      session.renderer?.then(r=>r.dispose(),()=>{})
+      session.signature=signature
+      session.renderer=(async()=>{
+        await import('./volume.js')
+        const {volumeItems}=await import('./volume-items.js')
+        const turns=[...game.turns,turn]
+        const target=growAll(turns,state()).territories.find(t=>t.n===session.target.n)
+        const item=volumeItems(turns,{territories:[target]})[0]
+        return window.volume([item],pageOf(game.turns),undefined,0,false,true)
+      })()
+    }
+    const renderer=await session.renderer
+    if(editing!==session || version!==session.version)return
+    session.preview=renderer.render(+$('object-depth').value)
+    session.preview.origin=translation(session.target)
+    $('layers').refreshVolume()
+  }catch(error){
+    console.error(error)
+    if(editing===session){$('lift-object').checked=false;showError('Could not lift this shape.');return false}
+  }
+}
+function queueDepth(){
+  if(!editing)return
+  const session=editing
+  clearTimeout(session.timer)
+  session.timer=setTimeout(()=>updateDepth(session),55)
+}
+
 function drawer(on) {
   if (!on && editing) return finishEdit(false);
   if (!on) releaseInspector();
@@ -355,7 +403,7 @@ function showTool() {
   const active = game.tool === 'move' ? 'move' : pick, key = [now, movable, active].join();
   if (key === toolNow) return;
   toolNow = key;
-  $('tool').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', b.value === active); b.disabled = b.value === 'fill' ? !can : b.value === 'under' && two && !low; });
+  $('tool').querySelectorAll('button:not(#volume)').forEach((b) => { b.setAttribute('aria-pressed', b.value === active); b.disabled = b.value === 'fill' ? !can : b.value === 'under' && two && !low; });
   $('tool').classList.toggle('two', two);
   $('tool').querySelector('[value=over]').hidden = !two;
   $('tool').querySelector('[value=smear]').hidden = !soft;
@@ -490,7 +538,7 @@ function buildFills() {
 // The first tap picks what the machine shows. Every tap after that has it invent another.
 function machineTile() {
   const picture = el('img', { src: wear('made'), alt: '', width: 56, height: 56 });
-  const button = pressable([picture, el('b', { textContent: '↻', ariaHidden: true }), el('span', { textContent: 'Machine' }), el('span', { textContent: 'Another' })], game.fill.tissue === 'made', () => {
+  const button = pressable([picture, el('b', { textContent: 'â†»', ariaHidden: true }), el('span', { textContent: 'Machine' }), el('span', { textContent: 'Another' })], game.fill.tissue === 'made', () => {
     if (game.fill.tissue === 'made') invent();
     Object.assign(game.fill, { tissue: 'made', roll: 0 });
     game.picked.tissue = true;
@@ -502,7 +550,7 @@ function machineTile() {
 }
 
 function addShuffle() {
-  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: '↻', ariaHidden: true }), 'Shuffle');
+  const shuffle = el('button', { type: 'button', className: 'shuffle' }, el('b', { textContent: 'â†»', ariaHidden: true }), 'Shuffle');
   shuffle.addEventListener('click', () => { game.fill.roll = (game.fill.roll + 1 + Math.floor(Math.random() * 98)) % 100; redraw(); });
   $('tissues').append(shuffle);
   paintFills();
@@ -701,6 +749,7 @@ function drawDraft() {
   if (editing) {
     const turns = [...game.turns, editTurn()];
     stage.show(turns, growAll(turns, state()).territories);
+    queueDepth()
     return;
   }
   if (game.first || game.busy) return;
@@ -745,7 +794,7 @@ function drawDraft() {
   const met = now && call && answered(call, lines, ground());
   $('call-state').textContent = !call ? '' : met ? `Your ${now.void ? 'fill' : 'line'} answers this.` : now ? 'Not answered yet. You can still play it.' : '';
   $('chip').classList.toggle('met', Boolean(met));
-  if (solo() && now && !now.smear && shapesIn([...game.turns, turn]) >= ALONE) return whisper('The page can’t hold more strokes. This is the last one.');
+  if (solo() && now && !now.smear && shapesIn([...game.turns, turn]) >= ALONE) return whisper('The page canâ€™t hold more strokes. This is the last one.');
   if (solo() && now && !now.smear && !now.void && turn.n <= 3) return whisper('Tap a shape to edit. Hold and drag to move.');
   if (solo() && turn.n > 3 && !(now && !now.smear && forced())) { if (opened()) settle(); return whisper(''); } // the hints are for the first strokes
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
@@ -843,9 +892,26 @@ function showEditor() {
   $('game').classList.add('editing');
   $('edit-name').textContent = 'Edit stroke ' + editing.target.by;
   $('edit-bar').hidden = false;
+  editing.key=stage.shown.get(editing.target.n).volumeKey
+  editing.version=0
+  editing.preview=relief.get(editing.key)
+  $('lift-object').checked=!!editing.preview?.up
+  $('object-depth').value=editing.preview?.depth??30
+  $('object-depth').disabled=!$('lift-object').checked
+  $('lift-object').onchange=()=>updateDepth(editing)
+  $('object-depth').oninput=queueDepth
 }
 async function finishEdit(save) {
   if (!editing || game.busy) return;
+  const session=editing
+  if(session.finishing)return
+  clearTimeout(session.timer)
+  if(save){
+    session.finishing=true
+    const ok=await updateDepth(session)
+    session.finishing=false
+    if(ok===false || editing!==session)return
+  }
   const { previous, original, tab: oldTab } = editing;
   const turn = save ? editTurn() : null;
   if (turn && (turn.line.habit || JSON.stringify(turn.fill) !== JSON.stringify(original))) {
@@ -858,6 +924,11 @@ async function finishEdit(save) {
     } catch (error) { showError(error.message); return; }
     finally { game.busy = false; }
   }
+  if(save){
+    if(session.preview)relief.set(session.key,session.preview)
+    else relief.delete(session.key)
+  }
+  session.renderer?.then(r=>r.dispose(),()=>{})
   editing = null;
   Object.assign(game, previous);
   $('game').classList.remove('editing');
@@ -896,18 +967,18 @@ function bindCanvas() {
   function offerMove(e) {
     const list = stack(state().territories).reverse();
     const near = (e.pointerType === 'touch' ? 8 : 4) * SIZE / svg.getBoundingClientRect().width;
-    const target = list.find(t => sample(t.phi,...stroke[0]) <= 0) ??
+    const target = list.find(t => stage.shown.get(t.n)?.liftedImage && sample(t.phi,...stroke[0]) <= 0) ?? list.find(t => sample(t.phi,...stroke[0]) <= 0) ??
       list.find(t => !t.void && sample(t.phi,...stroke[0]) <= near);
     if (!target) return;
-    const node = svg.querySelector('[data-territory="' + target.n + '"]');
+    const node = stage.shown.get(target.n)?.liftedImage ?? svg.querySelector('[data-territory="' + target.n + '"]');
     if (!node) return;
     const grab = () => {
       if (target.void) return;
       hold = null;
       if (!stroke || !canDraw()) return;
-      moving = { node, target };
+      moving = { node:stage.shown.get(target.n)?.liftedImage ?? node, target };
       $('overlay').innerHTML = $('under').innerHTML = '';
-      node.style.filter = 'drop-shadow(0 0 8px #fff) drop-shadow(0 0 5px #145aff)';
+      moving.node.style.filter = 'drop-shadow(0 0 8px #fff) drop-shadow(0 0 5px #145aff)';
       svg.style.cursor = 'grabbing';
       whisper('Drag to move. Release to place.');
     };
@@ -1557,7 +1628,7 @@ function bindLeave() {
 
 // ---------- finishing early ----------
 function endText() {
-  const left = others(), unplayed = game.strokes.length || game.aside.length ? ' What you have not played is left out.' : '', stays = solo() ? 'It stays as it is now, and you can’t add to it after that.' : `It stays as it is now, with ${count(drawnIn(game.turns).length)}. Nobody can add to it after that.`;
+  const left = others(), unplayed = game.strokes.length || game.aside.length ? ' What you have not played is left out.' : '', stays = solo() ? 'It stays as it is now, and you canâ€™t add to it after that.' : `It stays as it is now, with ${count(drawnIn(game.turns).length)}. Nobody can add to it after that.`;
   $('end-title').textContent = left.length ? 'Ask to finish this drawing?' : here() && !solo() && !house().end ? 'Does everyone want to finish?' : 'Finish this drawing now?';
   $('end-text').textContent = left.length ? `${and(left)} can agree, or draw on to carry on with it.${unplayed}` : stays + unplayed;
   $('end-yes').textContent = left.length ? 'Ask to finish' : 'Finish drawing';
@@ -1629,6 +1700,7 @@ async function replay() {
 // The drawing's turns flow around each other. The turn under way waits, exactly as it is, until this is closed.
 let motion = null;
 async function animate() {
+  if ($('volume-print')?.childElementCount && $('volume').playScene) return $('volume').playScene(true)
   if (game.busy || game.first || !game.turns.length) return;
   game.busy = true;
   showAll();
@@ -1674,7 +1746,15 @@ async function film() {
   if (game.busy || game.first || !game.turns.length) return;
   try {
     const { openVideo } = await import('./video.js');
-    openVideo({ id: game.id, turns: [...game.turns], states: [...game.states] });
+    const lifted=state().territories.some(t=>relief.get(stage.shown.get(t.n)?.volumeKey)?.up)
+    const volume=lifted ? async (size,mode,independent)=>{
+      await import('./volume.js')
+      const {volumeItems}=await import('./volume-items.js')
+      const scene=volumeItems(game.turns,state())
+      for(const item of scene)item.saved=relief.get(item.key)
+      return window.volume(scene,pageOf(game.turns),groundColor(game.turns[0]),0,true,{size,mode,independent,angle:videoAngle})
+    } : null
+    openVideo({volume, id: game.id, turns: [...game.turns], states: [...game.states] });
   } catch { showError('The video maker did not load. Check your connection and try again.'); }
 }
 
@@ -1719,7 +1799,7 @@ async function open(turns, watch = false) {
     stage.hurry(false);
     game.busy = false;
   }
-  (game.first?.audit ?? checkChain)(turns).then((problem) => { if (problem) showError(`This drawing’s record does not check out: ${problem}.`); });
+  (game.first?.audit ?? checkChain)(turns).then((problem) => { if (problem) showError(`This drawingâ€™s record does not check out: ${problem}.`); });
 }
 
 async function play(params) {
@@ -1792,6 +1872,109 @@ async function play(params) {
   $('replay').addEventListener('click', all(replay));
   $('animate').addEventListener('click', all(animate));
   $('download').addEventListener('click', all(download));
+
+  let extras = [], selected = null
+  const prints = document.createElementNS('http://www.w3.org/2000/svg','g')
+  prints.id='volume-print'
+  $('layers').after(prints)
+  $('layers').refreshVolume = () => {
+    const pictures = []
+    function add(src) {
+      const img = document.createElementNS(prints.namespaceURI,'image')
+      img.setAttribute('href',src)
+      img.setAttribute('width','1000')
+      img.setAttribute('height',$('canvas').viewBox.baseVal.height)
+      pictures.push(img)
+      return img
+    }
+    const entries = [...stage.shown.values()].sort((a,b)=>a.node.compareDocumentPosition(b.node)&4?-1:1)
+    for (const entry of entries) {
+      const {node,volumeKey,territory}=entry
+      entry.liftedImage=null
+      const saved=editing?.key===volumeKey ? editing.preview : relief.get(volumeKey)
+      node.classList.toggle('lifted',Boolean(saved?.removed || saved?.print))
+      if(saved?.print){
+        const img=entry.liftedImage=add(saved.print)
+        const [x,y]=translation(territory),[ox,oy]=saved.origin??[0,0]
+        img.setAttribute('x',x-ox)
+        img.setAttribute('y',y-oy)
+      }
+    }
+    for(const extra of extras) add(extra.saved.print)
+    prints.replaceChildren(...pictures)
+  }
+  const button3d = $('volume')
+  if(solo()){
+    $('tool').append(button3d)
+    button3d.className=''
+    button3d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7Z M3 7l9 5 9-5M12 12v10"/></svg>3D'
+    $('tool').setAttribute('aria-label','Drawing and 3D tools')
+    toolNow=null
+    $('tool').addEventListener('click',event=>{
+      const target=event.target.closest('button')
+      if(!target || target===button3d || !$('studio-host'))return
+      if(button3d.disabled){event.stopImmediatePropagation();return}
+      button3d.click()
+      target.focus()
+    },true)
+  }
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && $('studio-host')) button3d.click()
+  })
+  button3d.addEventListener('click', () => button3d.playScene(false))
+  button3d.playScene = async (playing) => {
+    const active = $('studio-host')
+    if (active) return active.firstElementChild?.shadowRoot?.querySelector('#exit')?.click()
+    if (game.busy || game.drawing || editing || $('game').classList.contains('moving')) return
+    if (game.first) return showError('3D is available for newer drawings.')
+    if (opened()) drawer(false)
+    const host = document.createElement('div')
+    host.id = 'studio-host'
+    const docked=solo() && !playing && !$('tool').hidden
+    const previous=$('tool').querySelector('[aria-pressed=true]')
+    if(docked){
+      host.className='docked'
+      previous?.setAttribute('aria-pressed','false')
+    }
+    button3d.disabled = true
+    $('board').append(host)
+    const close = () => {
+      host.remove()
+      button3d.disabled = false
+      button3d.setAttribute('aria-pressed','false')
+      if(docked)previous?.setAttribute('aria-pressed','true')
+      button3d.focus()
+    }
+    try {
+      await import('./volume.js')
+      const { volumeItems } = await import('./volume-items.js')
+      const turns = game.turns.slice()
+      let territories = state()?.territories || []
+      if (game.strokes.length) {
+        const draft = steps()
+        turns.push(draftTurn(whoseTurn()))
+        territories = smearing() ? draft.at(-1)?.after?.territories ?? territories :
+          [...territories,...draft.map(step => step.grown).filter(Boolean)]
+      }
+      const items = turns.length ? volumeItems(turns,{territories}) : []
+      const keys = items.map((item,index) => {
+
+        item.saved = relief.get(item.key)
+        if (item.saved && !item.saved.removed) item.form = item.saved.form
+        return item.key
+      })
+      const scene = items.filter(item => !item.saved?.removed).concat(extras)
+
+      host.close=angle=>{if(!playing && angle)videoAngle=angle;close()}
+      await window.volume(scene, turns.length ? pageOf(turns) : game.tall ? 1600 : 1000, undefined, typeof selected==="number" ? selected : scene.findIndex(o=>o.key===selected), playing)
+      button3d.disabled=false
+      button3d.setAttribute('aria-pressed','true')
+    } catch(error) {
+      console.error(error)
+      close()
+      showError('Could not open 3D. Check that WebGL is available.')
+    }
+  }
   $('film').addEventListener('click', all(film));
   document.addEventListener('visibilitychange', () => { if (document.hidden && solo() && unsaved) keepAll(); }); // a phone may close the page at any time after this
   game.busy = false;
