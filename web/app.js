@@ -177,7 +177,9 @@ function activeObject() {
 const relief=new Map()
 // "All shapes 3D": a choice for this device. Shapes with no setting of their own are lifted at this depth.
 let allDepth = 0
-try { allDepth = Number(localStorage.getItem('all3d')) || 0 } catch { /* storage is off */ }
+// 49 sits three quarters of the way along the Depth slider. A saved 30 was the old default.
+const DEPTH = 49
+try { allDepth = Number(localStorage.getItem('all3d')) || 0; if (allDepth === 30 && !localStorage.getItem('depth75')) allDepth = DEPTH; localStorage.setItem('depth75', '1'); if (allDepth) localStorage.setItem('all3d', allDepth) } catch { /* storage is off */ }
 let lifting = null
 const failed = new Set()
 // What a shape looks like, so that its render is made again only when that changes.
@@ -229,7 +231,7 @@ function setAll(depth) {
     editing.preview = relief.get(editing.key)
     editing.touched = false
     $('lift-object').checked = Boolean(depth || editing.preview?.up)
-    $('object-depth').value = editing.preview?.depth ?? (depth || 30)
+    $('object-depth').value = editing.preview?.depth ?? (depth || DEPTH)
     $('object-depth').disabled = !$('lift-object').checked
     if ($('lift-object').checked && !editing.preview) updateDepth(editing)
   }
@@ -286,7 +288,7 @@ function bindAngled(host, turns, items) {
     busy = true
     try {
       const { points, pose } = host.studio.place(path)
-      const record = { turn: angledTurn(points), pose, depth: allDepth || 30 }
+      const record = { turn: angledTurn(points), pose, depth: allDepth || DEPTH }
       const item = await angledItem(record, turns)
       await host.studio.add(item)
       items.push(item)
@@ -1037,7 +1039,7 @@ function showEditor() {
   editing.version=0
   editing.preview=relief.get(editing.key)
   $('lift-object').checked=editing.preview?editing.preview.up:!!allDepth
-  $('object-depth').value=editing.preview?.depth??(allDepth||30)
+  $('object-depth').value=editing.preview?.depth??(allDepth||DEPTH)
   $('object-depth').disabled=!$('lift-object').checked
   $('lift-object').onchange=()=>{editing.touched=true;updateDepth(editing)}
   $('object-depth').oninput=()=>{editing.touched=true;queueDepth()}
