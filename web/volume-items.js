@@ -1,13 +1,14 @@
 import { volumeKey } from './stage.js'
-﻿import { layer,stack,fillingOf } from './lib/drawing.js'
+﻿import { layer,stack,fillingOf,rises } from './lib/drawing.js'
 import { sheet } from './lib/render.js'
 import { pageOf } from './lib/rules.js'
 import { BOXES } from './lib/color.js'
 export function volumeItems(turns,state){
  const box=turns[0].box
- return stack(state.territories).map((t,i)=>{
+ const list=stack(state.territories),rise=rises(list)
+ return list.map((t,i)=>{
   const points=t.line||[]
-  return {key:volumeKey(t,turns),points,phi:t.phi,color:BOXES[box].dark,
+  return {key:volumeKey(t,turns),rise:rise[i],points,phi:t.phi,color:BOXES[box].dark,
    form:t.pen&&points.length>1?window.volumeForm(points):'Blob',
    surface:()=>{
      const h=pageOf(turns)

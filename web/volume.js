@@ -12482,7 +12482,7 @@ void main() {
         Q.fabric.wrapS=Q.fabric.wrapT=zr
         Q.fabric.anisotropy=4
       }
-      Q.map = new Fi(Z), Q.map.colorSpace = xe, Q.group = new sn(), Q.group.position.z = 1 + N * 0.55, d.add(Q.group), o("#pick").add(new Option("", N)), D(Q);
+      Q.map = new Fi(Z), Q.map.colorSpace = xe, Q.group = new sn(), Q.group.position.z = 1 + (Q.rise ?? 0) + N * 0.55, d.add(Q.group), o("#pick").add(new Option("", N)), D(Q);
     }
     let Y = [];
     function X() {
@@ -12617,7 +12617,7 @@ void main() {
     if (n) {
       let Q = function(N) {
         o("#pick").replaceChildren(), i.forEach((I, Z) => {
-          I.group.position.z = 1 + Z * 0.55, o("#pick").add(new Option("Object " + (Z + 1) + " / " + (I.up ? "3D" : "2D"), Z));
+          I.group.position.z = 1 + (I.rise ?? 0) + Z * 0.55, o("#pick").add(new Option("Object " + (Z + 1) + " / " + (I.up ? "3D" : "2D"), Z));
         }), tt(N);
       };
       if(playing) startMotion()
