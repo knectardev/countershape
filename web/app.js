@@ -147,6 +147,15 @@ const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidde
 
 const opened = () => !$('drawer').hidden;
 let editing = null;
+// Resolve against current geometry after moves, undo and reload. A fresh
+// stroke already owns the controls until it is committed.
+function activeObject() {
+  if (!solo() || !canDraw() || game.drawing || game.strokes.length || smearing()) return;
+  const turn = game.turns.findLast(t => t.line && (!t.line.smear || t.line.move));
+  if (!turn) return;
+  const { move, edit } = turn.line;
+  return state().territories.find(t => move ? t.n === move : t.by === (edit ?? turn.n));
+}
 function drawer(on) {
   if (!on && editing) return finishEdit(false);
   $('drawer').hidden = !on;
@@ -194,9 +203,23 @@ function bindScreen() {
   const box = $('drawer');
   let from = null, swiped = false;
   $('chip').addEventListener('click', () => { if ($('say').classList.contains('on')) $('say').classList.remove('on'); else speak(); });
-  $('menu').addEventListener('click', () => drawer(!opened()));
+  $('menu').addEventListener('click', () => {
+    const target = !opened() && activeObject();
+    if (target) return startEdit(target);
+    drawer(!opened());
+  });
   $('fold').addEventListener('click', () => { if (!swiped) { drawer(false); $('menu').focus({ preventScroll: true }); } });
-  $('tabs').querySelectorAll('[value]').forEach((b) => b.addEventListener('click', () => { if (!swiped) tabs(b.value); }));
+  $('tabs').querySelectorAll('[value]').forEach((b) => b.addEventListener('click', async () => {
+    if (swiped) return;
+    if (editing && b.value === 'more') {
+      await finishEdit(true);
+      if (editing) return;
+      drawer(true);
+    }
+    const target = b.value !== 'more' && activeObject();
+    if (target) await startEdit(target);
+    tabs(b.value);
+  }));
   $('tabs').addEventListener('pointerdown', (e) => { from = e.clientY; swiped = false; });
   $('tabs').addEventListener('pointermove', (e) => { if (from !== null && e.clientY - from > 24) { from = null; swiped = true; drawer(false); } });
   for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { from = null; });
@@ -873,6 +896,8 @@ function bindCanvas() {
       setTurns([...game.turns,whole]);
     } catch (err) { showError(err.message); }
     finally { game.busy = false; refresh(true); keepSoon(); }
+    const active = opened() && activeObject();
+    if (active) await startEdit(active);
   }
   svg.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // no magnifier, and no swipe back from the edge
   svg.addEventListener('pointerdown', (e) => {
