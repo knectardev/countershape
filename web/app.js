@@ -159,9 +159,9 @@ let tab = 'pattern';
 function tabs(value) { // only those with something to do now
   const drawing = !$('controls').hidden, moving = $('game').classList.contains('moving');
   if (value) tab = value;
-  const flat = filling() && unpatterned(); // a filled space has no pattern of its own
+  const flat = editing ? !editing.pattern : filling() && unpatterned(); // a filled space has no pattern of its own
   const wet = drawing && smearing(); // a smear has nothing but a width
-  const thin = drawing && looping() && unpatterned(); // nor has a line that stays a line
+  const thin = !editing && drawing && looping() && unpatterned(); // nor has a line that stays a line
   const now = moving ? 'motion' : !drawing ? 'more' : wet && tab !== 'more' ? 'pattern' : flat && tab === 'pattern' ? 'fill' : tab;
   $('drawer').classList.toggle('wet', wet);
   $('drawer').classList.toggle('thin', thin);
@@ -630,7 +630,8 @@ const reel = () => LIMITS.drags - game.strokes.reduce((sum, s) => sum + s.points
 
 function drawDraft() {
   if (editing) {
-    stage.show([...game.turns, editTurn()], state().territories);
+    const turns = [...game.turns, editTurn()];
+    stage.show(turns, growAll(turns, state()).territories);
     return;
   }
   if (game.first || game.busy) return;
@@ -742,20 +743,27 @@ const addStroke = (stroke) => { if (!stroke.void && looping()) stroke.pen = 1; e
 
 // A style change is its own signed action. Earlier geometry and later seeds stay intact.
 function editTurn() {
-  return { ...draftTurn(whoseTurn()), line: { edit: editing.target.by } };
+  const line = { edit: editing.target.by };
+  if (editing.pattern && (game.habit !== editing.target.habit || game.reach !== editing.width)) {
+    Object.assign(line, { habit: game.habit, reach: game.reach });
+  }
+  return { ...draftTurn(whoseTurn()), line };
 }
 async function startEdit(target) {
   await catchUp();
   if (!canDraw() || !state().territories.includes(target)) return;
-  const { fill, picked, shadowChosen, made } = game;
+  const { fill, picked, shadowChosen, made, habit, reach } = game;
   const original = fillerOf(target, game.turns).fill;
-  editing = { target, original, tab, previous: { fill, picked, shadowChosen, made } };
+  const pattern = !target.pen && !target.void;
+  const width = target.patternReach ?? turnAt(game.turns, target.by).line.reach;
+  editing = { target, original, tab, pattern, width, previous: { fill, picked, shadowChosen, made, habit, reach } };
+  if (pattern) Object.assign(game, { habit: target.habit, reach: width });
   Object.assign(game, { fill: structuredClone(original), picked: {}, shadowChosen: true });
   $('game').classList.add('editing');
   $('edit-name').textContent = 'Edit stroke ' + target.by;
   $('edit-bar').hidden = false;
   buildControls(true);
-  tabs('color');
+  tabs(pattern ? 'pattern' : 'color');
   drawer(true);
   drawDraft();
 }
@@ -763,7 +771,7 @@ async function finishEdit(save) {
   if (!editing || game.busy) return;
   const { previous, original, tab: oldTab } = editing;
   const turn = save ? editTurn() : null;
-  if (turn && JSON.stringify(turn.fill) !== JSON.stringify(original)) {
+  if (turn && (turn.line.habit || JSON.stringify(turn.fill) !== JSON.stringify(original))) {
     game.busy = true;
     try {
       const sig = await sign(whoseTurn().player.keys, turn);

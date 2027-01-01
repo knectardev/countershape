@@ -163,5 +163,13 @@ test('a solo edit changes a moved shape without regrowing later strokes', async 
   assert.deepEqual(geometry(turns), geometry(before));
   assert.match(renderDrawing(turns), /data-territory="1" opacity="0.42"/);
   assert.doesNotMatch(renderDrawing(before), /opacity="0.42"/);
+  const input = await move(ana, 'editsoloaa', 'here', turns, { line: { edit: 1, habit: 'crag', reach: 67 }, fill: FILL });
+  const prior = growAll(turns).territories;
+  turns.push(await playerTurn(input, turns, new Date().toISOString()));
+  const changed = growAll(turns).territories;
+  assert.equal(changed[0].habit, 'crag');
+  assert.equal(changed[0].patternReach, 67);
+  assert.deepEqual(changed[0].line.map(p => p.map(Math.round)), prior[0].line.map(p => p.map(Math.round)));
+  assert.deepEqual(changed[1].phi, prior[1].phi);
   assert.equal(await auditGame(turns), null);
 });
