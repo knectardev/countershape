@@ -146,6 +146,24 @@ const act = (label, run) => { $('act').hidden = !label; $('act').textContent = l
 const hideTurn = () => { $('submit').hidden = $('undo').hidden = $('wipe').hidden = $('tool').hidden = true; glow(); dry(); };
 
 const opened = () => !$('drawer').hidden;
+const desktop = matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
+let inspecting = null;
+// Show the active object's values without entering a modal edit until
+// something changes. Drawing and moving remain available in the meantime.
+function releaseInspector() {
+  if (!inspecting) return;
+  Object.assign(game, inspecting.previous);
+  inspecting = null;
+  buildControls(true);
+}
+function inspectActive() {
+  if (!desktop.matches || !opened() || editing || inspecting || tab === 'more') return;
+  const target = activeObject();
+  if (!target) return;
+  inspecting = loadObject(target);
+  buildControls(true);
+  tabs();
+}
 let editing = null;
 // Resolve against current geometry after moves, undo and reload. A fresh
 // stroke already owns the controls until it is committed.
@@ -158,6 +176,7 @@ function activeObject() {
 }
 function drawer(on) {
   if (!on && editing) return finishEdit(false);
+  if (!on) releaseInspector();
   $('drawer').hidden = !on;
   $('game').classList.toggle('open', on);
   $('menu').setAttribute('aria-expanded', on);
@@ -168,9 +187,9 @@ let tab = 'pattern';
 function tabs(value) { // only those with something to do now
   const drawing = !$('controls').hidden, moving = $('game').classList.contains('moving');
   if (value) tab = value;
-  const flat = editing ? !editing.pattern : filling() && unpatterned(); // a filled space has no pattern of its own
+  const flat = editing || inspecting ? !(editing ?? inspecting).pattern : filling() && unpatterned();
   const wet = drawing && smearing(); // a smear has nothing but a width
-  const thin = !editing && drawing && looping() && unpatterned(); // nor has a line that stays a line
+  const thin = !editing && !inspecting && drawing && looping() && unpatterned();
   const now = moving ? 'motion' : !drawing ? 'more' : wet && tab !== 'more' ? 'pattern' : flat && tab === 'pattern' ? 'fill' : tab;
   $('drawer').classList.toggle('wet', wet);
   $('drawer').classList.toggle('thin', thin);
@@ -201,6 +220,12 @@ function settle() {
 
 function bindScreen() {
   const box = $('drawer');
+  desktop.addEventListener('change', () => {
+    if (editing || $('controls').hidden || $('game').classList.contains('moving')) return;
+    drawer(desktop.matches);
+    inspectActive();
+  });
+  $('canvas').addEventListener('pointerdown', releaseInspector, true);
   let from = null, swiped = false;
   $('chip').addEventListener('click', () => { if ($('say').classList.contains('on')) $('say').classList.remove('on'); else speak(); });
   $('menu').addEventListener('click', () => {
@@ -211,6 +236,12 @@ function bindScreen() {
   $('fold').addEventListener('click', () => { if (!swiped) { drawer(false); $('menu').focus({ preventScroll: true }); } });
   $('tabs').querySelectorAll('[value]').forEach((b) => b.addEventListener('click', async () => {
     if (swiped) return;
+    if (desktop.matches && !editing) {
+      if (b.value === 'more') releaseInspector();
+      tabs(b.value);
+      inspectActive();
+      return;
+    }
     if (editing && b.value === 'more') {
       await finishEdit(true);
       if (editing) return;
@@ -612,6 +643,11 @@ function draftTurn(who) {
 
 let queued = false;
 function redraw() { // at most one preview per frame, however fast a slider moves
+  if (inspecting) {
+    editing = inspecting;
+    inspecting = null;
+    showEditor();
+  }
   syncCutouts();
   if (smearing() && game.strokes.length && wet?.view) return preview();
   if (queued) return;
@@ -785,20 +821,28 @@ function editTurn() {
 async function startEdit(target) {
   await catchUp();
   if (!canDraw() || !state().territories.includes(target)) return;
+  releaseInspector();
+  editing = loadObject(target);
+  showEditor();
+  buildControls(true);
+  tabs(editing.pattern ? 'pattern' : 'color');
+  drawer(true);
+  drawDraft();
+}
+function loadObject(target) {
   const { fill, picked, shadowChosen, made, habit, reach } = game;
   const original = fillerOf(target, game.turns).fill;
   const pattern = !target.pen && !target.void;
   const width = target.patternReach ?? turnAt(game.turns, target.by).line.reach;
-  editing = { target, original, tab, pattern, width, previous: { fill, picked, shadowChosen, made, habit, reach } };
+  const selection = { target, original, tab, pattern, width, previous: { fill, picked, shadowChosen, made, habit, reach } };
   if (pattern) Object.assign(game, { habit: target.habit, reach: width });
   Object.assign(game, { fill: structuredClone(original), picked: {}, shadowChosen: true });
+  return selection;
+}
+function showEditor() {
   $('game').classList.add('editing');
-  $('edit-name').textContent = 'Edit stroke ' + target.by;
+  $('edit-name').textContent = 'Edit stroke ' + editing.target.by;
   $('edit-bar').hidden = false;
-  buildControls(true);
-  tabs(pattern ? 'pattern' : 'color');
-  drawer(true);
-  drawDraft();
 }
 async function finishEdit(save) {
   if (!editing || game.busy) return;
@@ -818,8 +862,10 @@ async function finishEdit(save) {
   Object.assign(game, previous);
   $('game').classList.remove('editing');
   $('edit-bar').hidden = true;
-  drawer(false);
-  tab = oldTab;
+  if (!desktop.matches) {
+    drawer(false);
+    tab = oldTab;
+  }
   refresh(true);
 }
 function bindCanvas() {
@@ -897,7 +943,7 @@ function bindCanvas() {
     } catch (err) { showError(err.message); }
     finally { game.busy = false; refresh(true); keepSoon(); }
     const active = opened() && activeObject();
-    if (active) await startEdit(active);
+    if (active && !desktop.matches) await startEdit(active);
   }
   svg.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false }); // no magnifier, and no swipe back from the edge
   svg.addEventListener('pointerdown', (e) => {
@@ -1199,6 +1245,7 @@ function bookmark() {
 
 // `keep` leaves the lines and choices of the turn under way as they are.
 function refresh(keep = false) {
+  releaseInspector();
   const turn = whoseTurn(), n = game.turns.length + 1, drawing = turn.state === 'draw', open = house().play === 'open';
   $('game').style.setProperty('--pen', penVar(turn.seat));
   $('game').dataset.state = turn.state;
@@ -1233,6 +1280,10 @@ function refresh(keep = false) {
   if (!can.length) $('end-ask').close();
   buildLedger();
   drawDraft();
+  if (desktop.matches && drawing) {
+    if (!opened()) drawer(true);
+    inspectActive();
+  }
   bookmark();
   const now = [turn.state, n, turn.seat, $('call').textContent, $('asked').textContent].join('|');
   if (now === spoken) return;
@@ -1715,7 +1766,12 @@ async function play(params) {
     }
   }
   bindCanvas();
-  $('tool').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!game.busy) setTool(b.value); }));
+  $('tool').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    if (game.busy) return;
+    releaseInspector();
+    setTool(b.value);
+    inspectActive();
+  }));
   bindMaker();
   $('controls').addEventListener('submit', submit);
   window.addEventListener('keydown', (e) => {
