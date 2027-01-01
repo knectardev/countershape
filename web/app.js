@@ -4,7 +4,7 @@ import { SIZE, TALLEST, clamp, curve, dist, length, loops, sample } from './lib/
 import { PATTERNS } from './lib/habits.js';
 import { SEEDS } from './lib/machine.js';
 import { checkChain, playerTurn, sign } from './lib/ledger.js';
-import { ALONE, CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
+import { CLASSIC, LIMITS, PLAYABLE, VERSION, add, answered, askers, blank, callFor, callText, cleanName, describe, drawers, drawnIn, finished, fillerOf, groundFor, groundOf, growAll, houseOf, islands, linesOf, nextSeat, pageOf, place as placeLine, roomFor, seatIn, shapesIn, smears, turnAt } from './lib/rules.js';
 import { caught, hollow, penWidth, trace } from './lib/pen.js';
 import { sheet } from './lib/render.js';
 import { moveBy, pushes, smear } from './lib/smear.js';
@@ -794,7 +794,7 @@ function drawDraft() {
   const met = now && call && answered(call, lines, ground());
   $('call-state').textContent = !call ? '' : met ? `Your ${now.void ? 'fill' : 'line'} answers this.` : now ? 'Not answered yet. You can still play it.' : '';
   $('chip').classList.toggle('met', Boolean(met));
-  if (solo() && now && !now.smear && shapesIn([...game.turns, turn]) >= ALONE) return whisper('The page canâ€™t hold more strokes. This is the last one.');
+  if (solo() && now && !now.smear && finished([...game.turns, turn])) return whisper('The page canâ€™t hold more strokes. This is the last one.');
   if (solo() && now && !now.smear && !now.void && turn.n <= 3) return whisper('Tap a shape to edit. Hold and drag to move.');
   if (solo() && turn.n > 3 && !(now && !now.smear && forced())) { if (opened()) settle(); return whisper(''); } // the hints are for the first strokes
   if (now && turn.n === 1 && $('say').classList.contains('on')) speak();
@@ -925,8 +925,10 @@ async function finishEdit(save) {
     finally { game.busy = false; }
   }
   if(save){
+    const changedDepth = session.preview !== relief.get(session.key);
     if(session.preview)relief.set(session.key,session.preview)
     else relief.delete(session.key)
+    if (changedDepth && game.turns[0]?.origin) keepSoon();
   }
   session.renderer?.then(r=>r.dispose(),()=>{})
   editing = null;
@@ -1249,7 +1251,32 @@ function buildLedger() {
   $('animate').hidden = $('film').hidden = Boolean(game.first);
 }
 
-const deeds = () => { $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = game.busy || !(game.turns.length || (solo() && game.strokes.length)); if (solo() && whoseTurn().state === 'draw') $('end').hidden = !(game.turns.length || game.strokes.length); };
+const deeds = () => { $('fork').disabled = $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = game.busy || !(game.turns.length || (solo() && game.strokes.length)); if (solo() && whoseTurn().state === 'draw') $('end').hidden = !(game.turns.length || game.strokes.length); };
+
+async function makeCopy() {
+  if (game.busy || game.drawing || editing) return;
+  if (!solo() && (game.strokes.length || game.aside.length)) return showError('Play or undo your pending strokes before copying.');
+  if (solo() && unsaved && !await keepAll()) return;
+  const source = game.strokes.length ? [...game.turns, draftTurn(whoseTurn())] : game.turns;
+  if (!source.length) return;
+  game.busy = true;
+  deeds();
+  $('fork').textContent = 'Copying…';
+  try {
+    const { forkTurns } = await import('./lib/fork.js');
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghijklmnopqrstuvwxyz234567'[b % 32]).join('');
+    const name = 'Copy', at = new Date().toISOString();
+    const turns = await forkTurns(game.first ? game.first.traceFirst(source) : source, id, await identity('here:' + id + ':0'), name, at);
+    const svg = renderDrawing(turns);
+    await saved.add({ id, relief: [...relief], people: [name], house: houseOf(turns), page: pageOf(turns) > SIZE ? 'tall' : 'square', turns, at, svg });
+    location.assign('/?here=' + id);
+  } catch (error) {
+    game.busy = false;
+    $('fork').textContent = 'Make editable copy';
+    deeds();
+    showError('Could not copy this drawing. ' + error.message);
+  }
+}
 
 let drawOn = 0; // the request to finish that someone here has put aside to draw on
 function buildWait(turn) {
@@ -1403,7 +1430,7 @@ async function receive(turns) {
 // Saves a drawing that stays on this device, with a picture of it for the front page.
 async function shelve(turns, picture = false) {
   if (picture) game.svg = sheet(game.turns[0].box, stage.svg(game.turns, state().territories), groundColor(game.turns[0]), high());
-  await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), turns, at: turns.at(-1).at, svg: game.svg });
+  await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), relief: [...relief], turns, at: turns.at(-1).at, svg: game.svg });
   $('publish').textContent = 'Saved on this device only.';
 }
 
@@ -1467,7 +1494,7 @@ async function keepAll() {
     const shapes = (!strokes.length ? state() : after(steps().at(-1))).territories, turns = strokes.length ? [...game.turns, await sealed().done] : game.turns;
     if (ticket !== keeping) return; // a newer one is on its way
     game.svg = !list.length ? undefined : sheet(list[0].box, stage.svg(list, shapes), groundColor(list[0]), high());
-    await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), page: game.tall ? 'tall' : 'square', turns, at: turns.at(-1)?.at ?? new Date().toISOString(), svg: game.svg });
+    await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), page: game.tall ? 'tall' : 'square', relief: [...relief], turns, at: turns.at(-1)?.at ?? new Date().toISOString(), svg: game.svg });
     if (turns.length === 1) navigator.storage?.persist?.().catch(() => {});
     $('publish').textContent = 'Saved on this device only.';
     if (ticket === keeping && mark === unsaved) unsaved = 0;
@@ -1591,6 +1618,7 @@ function bindLeave() {
     clearTimeout(keepTimer);
     unsaved = 0;
     drafted = false;
+    relief.clear();
     ready = locking = null;
     const box = boxNow(), ground = Math.max(0, papers(box).indexOf(game.turns[0]?.background ?? background()));
     Object.assign(game, { box, ground, house: house(), turns: [], strokes: [], aside: [], steps: [], brought: null, svg: undefined });
@@ -1823,6 +1851,7 @@ async function play(params) {
     if (!record) return sorry('This drawing is not on this device. Drawings made on one screen stay where they were made.');
     Object.assign(game, { id: record.id, mode: 'here', house: record.house, svg: record.svg, tall: record.page === 'tall' });
     game.people = await Promise.all(record.people.map(async (name, seat) => ({ ...(await identity(`here:${record.id}:${seat}`)), name })));
+    for (const [key, value] of record.relief ?? []) relief.set(key, value);
     if (record.turns.length) await open(record.turns);
     game.who = drawnIn(record.turns).at(-1)?.seat ?? 0;
   } else {
@@ -1872,6 +1901,7 @@ async function play(params) {
   $('replay').addEventListener('click', all(replay));
   $('animate').addEventListener('click', all(animate));
   $('download').addEventListener('click', all(download));
+  $('fork').onclick = makeCopy;
 
   let extras = [], selected = null
   const prints = document.createElementNS('http://www.w3.org/2000/svg','g')

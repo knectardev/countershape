@@ -47,6 +47,7 @@ export const saved = (() => {
     return new Promise((resolve, reject) => { work.oncomplete = () => resolve(req.result); work.onabort = work.onerror = () => reject(new Error('This device could not save the drawing. Its storage may be full.')); });
   };
   return {
+    add: (record) => act('readwrite', (s) => s.add(record)),
     get: (id) => act('readonly', (s) => s.get(id)), all: () => act('readonly', (s) => s.getAll()), put: (record) => act('readwrite', (s) => s.put(record)),
     drop: async ({ id, people }) => {
       await act('readwrite', (s) => s.delete(id));
