@@ -1972,11 +1972,12 @@ async function film() {
     const { openVideo } = await import('./video.js');
     if (waiting()) await liftAll();
     const lifted=state().territories.some(t=>relief.get(stage.shown.get(t.n)?.volumeKey)?.up)
-    const volume=lifted ? async (size,mode,independent)=>{
+    const volume=lifted || (solo() && angledList().length) ? async (size,mode,independent)=>{
       await import('./volume.js')
       const {volumeItems}=await import('./volume-items.js')
       const scene=volumeItems(game.turns,state())
       for(const item of scene){const saved=relief.get(item.key);if(saved?.up)item.saved=saved}
+      for(const record of solo() ? angledList() : [])scene.push(await angledItem(record,game.turns))
       return window.volume(scene,pageOf(game.turns),groundColor(game.turns[0]),0,true,{size,mode,independent,angle:videoAngle})
     } : null
     openVideo({volume, id: game.id, turns: [...game.turns], states: [...game.states] });

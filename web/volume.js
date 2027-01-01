@@ -12533,18 +12533,60 @@ void main() {
         if(!bounds)continue
         const center=bounds.getCenter(new B())
         const pivot=new sn()
-        pivot.position.copy(group.position).add(center)
+        const offset=center.clone().applyQuaternion(group.quaternion)
+        pivot.position.copy(group.position).add(offset)
         d.add(pivot)
         pivot.add(group)
-        group.position.copy(center).multiplyScalar(-1)
+        group.position.copy(offset).multiplyScalar(-1)
         const turn=Math.random()*2*Math.PI
         const axis=new B(Math.cos(turn),Math.sin(turn),Math.random()-.5).normalize()
         spins.push({pivot,axis})
       }
-      return {dispose,render(seconds,fraction){
-        clock.value=mode==='spin'?0:seconds
+      const turnTo=fraction=>{
         d.rotation.set(angle[0],angle[1]+(separate||mode==='pulse'?0:2*Math.PI*fraction),0)
         for(const {pivot,axis} of spins)pivot.setRotationFromAxisAngle(axis,2*Math.PI*fraction)
+      }
+      // Frame the shapes themselves, not the page they were drawn on.
+      d.updateMatrixWorld(true)
+      const parts=[]
+      for(const obj of i)for(const mesh of obj.group.children){
+        mesh.geometry.computeBoundingBox()
+        const box=mesh.geometry.boundingBox.clone()
+        if(!obj.up&&obj.phi){
+          // A flat shape is painted on a sheet as large as the page. Measure only its painted part.
+          let left=1/0,top=1/0,right=-1/0,bottom=-1/0
+          obj.phi.forEach((value,k)=>{
+            if(value>=0)return
+            const x=k%271*4-40,y=Math.floor(k/271)*4-40
+            left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+          })
+          if(left>right)continue
+          box.min.set(left-500,t/2-bottom,0);box.max.set(right-500,t/2-top,0)
+        }
+        parts.push({mesh,box})
+      }
+      if(parts.length){
+        const all=parts[0].box.clone().applyMatrix4(parts[0].mesh.matrixWorld)
+        for(const {mesh,box} of parts)all.union(box.clone().applyMatrix4(mesh.matrixWorld))
+        const hold=new sn()
+        for(const child of [...d.children])hold.add(child)
+        hold.position.copy(all.getCenter(new B())).multiplyScalar(-1)
+        d.add(hold)
+        let wide=0,tall=0
+        for(let step=0;step<48;step++){
+          turnTo(step/48);d.updateMatrixWorld(true)
+          for(const {mesh,box} of parts){
+            const seen=box.clone().applyMatrix4(mesh.matrixWorld)
+            wide=Math.max(wide,-seen.min.x,seen.max.x);tall=Math.max(tall,-seen.min.y,seen.max.y)
+          }
+        }
+        const reach=Math.max(100,wide,tall*width/height)*1.08
+        Object.assign(h,{left:-reach,right:reach,top:reach*height/width,bottom:-reach*height/width})
+        h.updateProjectionMatrix()
+      }
+      return {dispose,render(seconds,fraction){
+        clock.value=mode==='spin'?0:seconds
+        turnTo(fraction)
         i.forEach((obj,j)=>{
           if(!obj.up||obj.form==='Blob'||mode==='spin')return
           if(separate)return
