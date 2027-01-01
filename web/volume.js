@@ -12556,6 +12556,18 @@ void main() {
         return l.domElement
       }}
     }
+    if(preview?.all){
+      l.setPixelRatio(1)
+      l.setSize(1000,t,false)
+      Object.assign(h,{left:-500,right:500,top:t/2,bottom:-t/2})
+      h.updateProjectionMatrix()
+      const dispose=()=>{z(c);for(const obj of i){obj.map?.dispose();obj.fabric?.dispose();obj.shell?.dispose()}l.dispose();l.forceContextLoss()}
+      try{
+        for(const [index,obj] of i.entries())await V(obj,index)
+        x()
+        return {print:l.domElement.toDataURL(),dispose}
+      }catch(error){dispose();throw error}
+    }
     if(preview){
       const item=i[0]
       l.setPixelRatio(1)
@@ -12638,7 +12650,30 @@ void main() {
           const at=new B(cx-500,t/2-cy,count?sum/count:0).applyQuaternion(back)
           return {points:points.map(p=>[p[0]-cx+500,p[1]-cy+t/2]),pose:{q:back.toArray(),p:at.toArray()}}
         },
-        async add(item){i.push(item);await V(item,i.length-1);tt(i.length-1)},
+        async add(item,where){
+          // How near to the eye a group reaches, at the angle the drawing is turned to.
+          const depths=groups=>{
+            let low=1/0,high=-1/0
+            d.updateMatrixWorld(true)
+            for(const group of groups)for(const mesh of group.children){
+              if(!mesh.geometry)continue
+              mesh.geometry.computeBoundingBox()
+              const box=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld)
+              low=Math.min(low,box.min.z);high=Math.max(high,box.max.z)
+            }
+            return [low,high]
+          }
+          const others=i.map(o=>o.group)
+          i.push(item);await V(item,i.length-1)
+          const [low,high]=depths(others)
+          // Under goes behind everything and Over in front of it. A loop stays through the middle.
+          if(low<=high&&(where==="under"||where==="over")){
+            const [near,far]=depths([item.group])
+            item.group.position.add(new B(0,0,where==="under"?low-12-far:high+12-near).applyQuaternion(d.quaternion.clone().invert()))
+            item.pose={q:item.pose.q,p:item.group.position.toArray()}
+          }
+          tt(i.length-1)
+        },
         remove(item){
           const at=i.indexOf(item)
           if(at<0)return
@@ -12694,6 +12729,10 @@ void main() {
     },{passive:false});
     o("#zoom").onclick=()=>{h.position.x=h.position.y=0;zoomAt(1,0,0)};
     st.onpointerdown = (Q) => {
+      if (!Q.isPrimary && E && R === "loop") {
+        E.overlay?.remove(), E = { turning: true, x: E.cx ?? E.x, y: E.cy ?? E.y, a: d.rotation.x, b: d.rotation.y };
+        return;
+      }
       if (!Q.isPrimary || E) return;
       let [N, I] = lt(Q);
       if (!(R && R !== "loop" && (N < 0 || N > 1e3 || I < 0 || I > t)) && (st.setPointerCapture(Q.pointerId), E = { x: Q.clientX, y: Q.clientY, a: d.rotation.x, b: d.rotation.y, p: [lt(Q)] }, R)) {
@@ -12703,6 +12742,8 @@ void main() {
       }
     }, st.onpointermove = (Q) => {
       if (!E || !Q.isPrimary) return;
+      E.cx = Q.clientX, E.cy = Q.clientY;
+      if (E.turning) return d.rotation.set(E.a + (Q.clientY - E.y) * 9e-3, E.b + (Q.clientX - E.x) * 9e-3, 0), x();
       if (R) {
         let [Z, K] = lt(Q), J = R === "loop" ? [Z, K] : [Math.max(0, Math.min(1e3, Z)), Math.max(0, Math.min(t, K))];
         if (lo(J, E.p.at(-1)) < 3) return;
@@ -12717,7 +12758,8 @@ void main() {
     }, st.onpointerup = async (Q) => {
       if (!E || !Q.isPrimary) return;
       let N = E;
-      if (E = null, N.overlay?.remove(), R) {
+      if (E = null, N.overlay?.remove(), N.turning) return;
+      if (R) {
         if (N.p.length < 2) return;
         if (R === "loop") return void document.querySelector("#studio-host").studio.onStroke?.(N.p);
         if (R === "area") {

@@ -389,10 +389,10 @@ const when = (at) => new Date(at).toLocaleDateString('en', { day: 'numeric', mon
 const work = (href, src, height, title, ...lines) => el('a', { href }, el('img', { src, alt: '', loading: 'lazy', width: SIZE, height }), el('strong', { textContent: title }), ...lines.map((textContent) => el('span', { textContent })));
 const strokes = (turns) => { const n = shapesIn(turns), many = `${n} ${n === 1 ? 'stroke' : 'strokes'}`; return finished(turns) ? `Finished, ${many}` : many; }; // drawn alone, so there are no turns
 // Reuse the editor's transparent renders, including on devices without WebGL.
-function collectionPicture({ svg = '', relief, turns }) {
-  if (!relief?.length || !svg) return svg;
+function collectionPicture({ svg = '', relief, turns, angled }) {
+  if (!svg || !(relief?.length || angled?.under || angled?.over)) return svg;
   try {
-    const prints = new Map(relief);
+    const prints = new Map(relief ?? []);
     const territories = new Map(growAll(turns).territories.map(t => [String(t.n), t]));
     const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
     const root = doc.documentElement;
@@ -410,6 +410,16 @@ function collectionPicture({ svg = '', relief, turns }) {
       image.setAttribute('y', y - oy);
       node.remove();
       root.append(image);
+    }
+    // Shapes drawn in 3D: Under ones just above the paper, the others on top.
+    for (const side of ['under', 'over']) {
+      if (!angled?.[side]?.startsWith('data:image/png;base64,')) continue;
+      const image = doc.createElementNS(root.namespaceURI, 'image');
+      image.setAttribute('href', angled[side]);
+      image.setAttribute('width', SIZE);
+      image.setAttribute('height', pageOf(turns));
+      if (side === 'under') root.querySelector('rect').after(image);
+      else root.append(image);
     }
     return new XMLSerializer().serializeToString(root);
   } catch { return svg; }

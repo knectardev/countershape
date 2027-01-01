@@ -238,7 +238,7 @@ function setAll(depth) {
   $('layers').refreshVolume()
   keepSoon()
 }
-// Loops drawn on the screen while the drawing is turned. Each keeps the plane it was drawn in.
+// Shapes drawn on the screen while the drawing is turned. Each keeps the plane it was drawn in.
 let angled = null
 const angledKey = () => 'angled:' + game.id
 function angledList() {
@@ -253,11 +253,11 @@ async function angledItem({ turn, pose, depth }, turns) {
   const item = volumeItems(whole, { territories: [shape] })[0]
   return Object.assign(item, { form: 'Blob', rise: 0, pose, saved: { up: true, form: 'Blob', depth, skin: 'Original', pitch: 130 } })
 }
-function angledTurn(path) {
+function angledTurn(path, loop) {
   const points = fine(path)
-  if (!trace(points).closed) points.push(points[0])
+  if (loop && !trace(points).closed) points.push(points[0])
   const made = game.fill.tissue === 'made'
-  const turn = { ...draftTurn(whoseTurn()), line: { habit: game.habit, reach: game.reach, points, pen: 1 }, more: null }
+  const turn = { ...draftTurn(whoseTurn()), line: { habit: game.habit, reach: game.reach, points, ...(loop ? { pen: 1 } : {}) }, more: null }
   if (made) { turn.fill = { ...turn.fill, tissue: any(everyday) }; turn.texture = null }
   if (!game.turns.length) turn.box = game.box
   // Vary the new shape only: the choices on the page still belong to the stroke drawn last.
@@ -268,29 +268,78 @@ function angledTurn(path) {
   }
   return turn
 }
-// Adds the Loop and Undo controls to the turned view.
+// The flat view shows the shapes drawn in 3D as they look from the front: Under ones behind the drawing, the rest on top.
+let angledPrints = {}, painting = 0
+function showAngled() {
+  for (const side of ['under', 'over']) {
+    const group = $('angled-' + side)
+    group.replaceChildren()
+    if (!angledPrints[side]) continue
+    const image = document.createElementNS(group.namespaceURI, 'image')
+    for (const [key, value] of Object.entries({ href: angledPrints[side], width: SIZE, height: high() })) image.setAttribute(key, value)
+    group.append(image)
+  }
+}
+async function paintAngled() {
+  const ticket = ++painting, list = angledList(), prints = {}
+  try {
+    for (const side of list.length ? ['under', 'over'] : []) {
+      const records = list.filter(r => (r.where === 'under') === (side === 'under'))
+      if (!records.length) continue
+      await import('./volume.js')
+      const turns = game.turns.slice(), items = []
+      for (const record of records) items.push(await angledItem(record, turns))
+      const picture = await window.volume(items, high(), undefined, 0, false, { all: true })
+      prints[side] = picture.print
+      picture.dispose()
+    }
+  } catch (error) { console.error(error); return }
+  if (ticket !== painting) return
+  const changed = JSON.stringify(prints) !== JSON.stringify(angledPrints)
+  angledPrints = prints
+  showAngled()
+  if (changed && solo()) keepSoon()
+}
+// A picture of the drawing with the 3D shapes in it, for the Collection and the SVG file.
+function withAngled(svg) {
+  const image = side => angledPrints[side] ? `<image href="${angledPrints[side]}" width="${SIZE}" height="${high()}"/>\n` : ''
+  return svg.replace(/(<rect [^>]*\/>\n)/, (paper) => paper + image('under')).replace(/<\/svg>\s*$/, image('over') + '</svg>\n')
+}
+// Adds the drawing tools and the Rotate and Undo controls to the turned view.
 function bindAngled(host, turns, items) {
-  const loop = $('tool').querySelector('[value=loop]'), bar = document.createElement('div')
+  const names = ['under', 'over', 'loop'], buttons = names.map(name => $('tool').querySelector(`[value=${name}]`)), bar = document.createElement('div')
+  const before = buttons.map(b => ({ hidden: b.hidden, disabled: b.disabled }))
+  const name = $('under-name').textContent
+  $('under-name').textContent = 'Under'
   bar.id = 'angle-bar'
-  bar.innerHTML = '<span></span><button type="button" class="glass">Undo</button>'
-  const [note, undo] = bar.children
-  let on = false, busy = false
+  bar.innerHTML = '<span></span><div><button type="button" class="glass">Rotate</button><button type="button" class="glass">Undo</button></div>'
+  const note = bar.firstChild, [rotate, undo] = bar.lastChild.children
+  let tool = names.includes(game.tool) ? game.tool : 'under', turning = false, busy = false
   const say = text => { note.textContent = text }
+  const help = { under: 'Draw a line. It goes behind everything.', over: 'Draw a line. It goes in front of everything.', loop: 'Draw a loop. It sits through the middle.' }
   const show = () => {
     undo.hidden = !angledList().length
-    loop.setAttribute('aria-pressed', String(on))
-    say(on ? 'Draw a loop on the screen. Tap Loop again to rotate.' : 'Drag to rotate. Tap Loop to draw.')
+    rotate.setAttribute('aria-pressed', String(turning))
+    buttons.forEach((b, i) => { b.hidden = b.disabled = false; b.setAttribute('aria-pressed', String(!turning && names[i] === tool)) })
+    const shown = $('tool').querySelectorAll('button:not([hidden])').length
+    $('tool').style.setProperty('--n', shown)
+    $('tool').classList.toggle('many', shown > 3)
+    host.studio.draw(!turning)
+    say(turning ? 'Drag to rotate. Tap a drawing tool to draw.' : help[tool] + ' Two fingers rotate.')
   }
-  host.toggleLoop = () => { on = !on; host.studio.draw(on); show() }
+  host.choose = name => { tool = name; turning = false; show() }
+  host.restore = () => { $('under-name').textContent = name; buttons.forEach((b, i) => Object.assign(b, before[i])) }
+  rotate.onclick = () => { turning = !turning; show() }
   host.studio.onStroke = async path => {
     if (busy) return
-    if (path.length < 4 || length(path) < 60) return say('Draw a bigger loop.')
+    if (path.length < 4 || length(path) < 60) return say(tool === 'loop' ? 'Draw a bigger loop.' : 'Draw a longer line.')
     busy = true
     try {
       const { points, pose } = host.studio.place(path)
-      const record = { turn: angledTurn(points), pose, depth: allDepth || DEPTH }
+      const record = { turn: angledTurn(points.map(inside), tool === 'loop'), where: tool, pose, depth: allDepth || DEPTH }
       const item = await angledItem(record, turns)
-      await host.studio.add(item)
+      await host.studio.add(item, tool)
+      record.pose = item.pose
       items.push(item)
       angledList().push(record)
       keepAngled()
@@ -1412,7 +1461,8 @@ async function makeCopy() {
     const name = 'Copy', at = new Date().toISOString();
     const turns = await forkTurns(game.first ? game.first.traceFirst(source) : source, id, await identity('here:' + id + ':0'), name, at);
     const svg = renderDrawing(turns);
-    await saved.add({ id, relief: [...relief], people: [name], house: houseOf(turns), page: pageOf(turns) > SIZE ? 'tall' : 'square', turns, at, svg });
+    if (angledList().length) localStorage.setItem('angled:' + id, JSON.stringify(angledList()));
+    await saved.add({ id, relief: [...relief], angled: angledPrints, people: [name], house: houseOf(turns), page: pageOf(turns) > SIZE ? 'tall' : 'square', turns, at, svg });
     location.assign('/?here=' + id);
   } catch (error) {
     game.busy = false;
@@ -1574,7 +1624,7 @@ async function receive(turns) {
 // Saves a drawing that stays on this device, with a picture of it for the front page.
 async function shelve(turns, picture = false) {
   if (picture) game.svg = sheet(game.turns[0].box, stage.svg(game.turns, state().territories), groundColor(game.turns[0]), high());
-  await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), relief: [...relief], turns, at: turns.at(-1).at, svg: game.svg });
+  await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), relief: [...relief], angled: angledPrints, turns, at: turns.at(-1).at, svg: game.svg });
   $('publish').textContent = 'Saved on this device only.';
 }
 
@@ -1638,7 +1688,7 @@ async function keepAll() {
     const shapes = (!strokes.length ? state() : after(steps().at(-1))).territories, turns = strokes.length ? [...game.turns, await sealed().done] : game.turns;
     if (ticket !== keeping) return; // a newer one is on its way
     game.svg = !list.length ? undefined : sheet(list[0].box, stage.svg(list, shapes), groundColor(list[0]), high());
-    await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), page: game.tall ? 'tall' : 'square', relief: [...relief], turns, at: turns.at(-1)?.at ?? new Date().toISOString(), svg: game.svg });
+    await saved.put({ id: game.id, people: game.people.map((p) => p.name), house: house(), page: game.tall ? 'tall' : 'square', relief: [...relief], angled: angledPrints, turns, at: turns.at(-1)?.at ?? new Date().toISOString(), svg: game.svg });
     if (turns.length === 1) navigator.storage?.persist?.().catch(() => {});
     $('publish').textContent = 'Saved on this device only.';
     if (ticket === keeping && mark === unsaved) unsaved = 0;
@@ -1764,6 +1814,7 @@ function bindLeave() {
     drafted = false;
     relief.clear();
     angled = []; keepAngled();
+    painting++; angledPrints = {}; showAngled();
     ready = locking = null;
     const box = boxNow(), ground = Math.max(0, papers(box).indexOf(game.turns[0]?.background ?? background()));
     Object.assign(game, { box, ground, house: house(), turns: [], strokes: [], aside: [], steps: [], brought: null, svg: undefined });
@@ -1910,7 +1961,7 @@ async function animate() {
 
 function download() {
   const svg = game.first ? game.first.renderSvg(game.turns) : renderDrawing(game.turns, 'c', state());
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const url = URL.createObjectURL(new Blob([withAngled(svg)], { type: 'image/svg+xml' }));
   el('a', { href: url, download: `countershape-${game.id}.svg` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -1998,6 +2049,7 @@ async function play(params) {
     Object.assign(game, { id: record.id, mode: 'here', house: record.house, svg: record.svg, tall: record.page === 'tall' });
     game.people = await Promise.all(record.people.map(async (name, seat) => ({ ...(await identity(`here:${record.id}:${seat}`)), name })));
     for (const [key, value] of record.relief ?? []) relief.set(key, value);
+    angledPrints = record.angled ?? {};
     if (record.turns.length) await open(record.turns);
     game.who = drawnIn(record.turns).at(-1)?.seat ?? 0;
   } else {
@@ -2053,6 +2105,9 @@ async function play(params) {
   const prints = document.createElementNS('http://www.w3.org/2000/svg','g')
   prints.id='volume-print'
   $('layers').after(prints)
+  const front = document.createElementNS('http://www.w3.org/2000/svg','g')
+  front.id='angled-over'
+  prints.after(front)
   $('layers').refreshVolume = () => {
     const pictures = []
     function add(src) {
@@ -2090,7 +2145,8 @@ async function play(params) {
     $('tool').addEventListener('click',event=>{
       const target=event.target.closest('button')
       if(!target || target===button3d || !$('studio-host'))return
-      if(target.value==='loop' && $('studio-host').toggleLoop){event.stopImmediatePropagation();$('studio-host').toggleLoop();return}
+      const choose=$('studio-host').choose
+      if(choose && ['under','over','loop'].includes(target.value)){event.stopImmediatePropagation();choose(target.value);return}
       if(button3d.disabled){event.stopImmediatePropagation();return}
       button3d.click()
       target.focus()
@@ -2118,11 +2174,13 @@ async function play(params) {
     button3d.disabled = true
     $('board').append(host)
     const close = () => {
+      host.restore?.()
       host.remove()
       button3d.disabled = false
       button3d.setAttribute('aria-pressed','false')
       if(docked)previous?.setAttribute('aria-pressed','true')
       button3d.focus()
+      if(docked) paintAngled()
     }
     try {
       await import('./volume.js')
@@ -2171,6 +2229,7 @@ async function play(params) {
   }
   fit();
   refresh(Boolean(line));
+  if (solo()) { showAngled(); paintAngled(); }
   if (here()) return;
   for (let round = 0; ; round++) {
     await sleep(4000);
