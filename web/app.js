@@ -176,14 +176,7 @@ function activeObject() {
 }
 const relief=new Map()
 let videoAngle=[0,0]
-function translation(t){
-  const pos=[0,0]
-  for(const line of t?.drags??[])if(line.move){
-    const [a,b]=line.points
-    for(let k=0;k<2;k++)pos[k]+=b[k]-a[k]
-  }
-  return pos
-}
+import { translation } from './stage.js';
 async function updateDepth(session){
   if(editing!==session)return
   const up=$('lift-object').checked
@@ -933,7 +926,7 @@ async function finishEdit(save) {
     const changedDepth = session.preview !== relief.get(session.key);
     if(session.preview)relief.set(session.key,session.preview)
     else relief.delete(session.key)
-    if (changedDepth && game.turns[0]?.origin) keepSoon();
+    if (changedDepth && solo()) keepSoon();
   }
   session.renderer?.then(r=>r.dispose(),()=>{})
   editing = null;

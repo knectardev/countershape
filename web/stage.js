@@ -94,3 +94,12 @@ export function makeStage(parent, scope, lay) {
   const wetPaint = (turns, territories) => { const height = heightOf(territories[0].phi); return { svg: sheet(turns[0].box, svg(turns, territories).replaceAll(' xmlns="http://www.w3.org/2000/svg"', ''), lay ? 'none' : groundColor(turns[0]), height), territories, height, dark: BOXES[turns[0].box].dark, clear: Boolean(lay) }; };
   return { shown, show, play, hurry, svg, wetPaint, clear: () => { shown.clear(); parent.replaceChildren(); } };
 }
+
+export function translation(t){
+  const pos=[0,0]
+  for(const line of t?.drags??[])if(line.move){
+    const [a,b]=line.points
+    for(let k=0;k<2;k++)pos[k]+=b[k]-a[k]
+  }
+  return pos
+}

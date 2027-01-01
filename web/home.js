@@ -7,7 +7,7 @@ import { everyday } from './lib/tissue.js';
 import { makeContours } from './contours.js';
 import { asPoints, bringLine } from './line.js';
 import { $, and, count, el, houseCode, names, penVar, pressOnly, pressable, progress, readHouse, saved, stored } from './shared.js';
-import { makeStage, sleep, still } from './stage.js';
+import { makeStage, sleep, still, translation, volumeKey } from './stage.js';
 
 const beside = matchMedia('(min-aspect-ratio: 1/1)'); // the same as in the style sheet: words at the left, drawing at the right
 const any = (list) => list[Math.floor(Math.random() * list.length)];
@@ -388,6 +388,33 @@ async function start(kind, list) {
 const when = (at) => new Date(at).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
 const work = (href, src, height, title, ...lines) => el('a', { href }, el('img', { src, alt: '', loading: 'lazy', width: SIZE, height }), el('strong', { textContent: title }), ...lines.map((textContent) => el('span', { textContent })));
 const strokes = (turns) => { const n = shapesIn(turns), many = `${n} ${n === 1 ? 'stroke' : 'strokes'}`; return finished(turns) ? `Finished, ${many}` : many; }; // drawn alone, so there are no turns
+// Reuse the editor's transparent renders, including on devices without WebGL.
+function collectionPicture({ svg = '', relief, turns }) {
+  if (!relief?.length || !svg) return svg;
+  try {
+    const prints = new Map(relief);
+    const territories = new Map(growAll(turns).territories.map(t => [String(t.n), t]));
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (root.localName !== 'svg') return svg;
+    for (const node of root.querySelectorAll('[data-territory]')) {
+      const t = territories.get(node.getAttribute('data-territory'));
+      const item = t && prints.get(volumeKey(t, turns));
+      if (!item?.print?.startsWith('data:image/png;base64,')) continue;
+      const image = doc.createElementNS(root.namespaceURI, 'image');
+      const [x, y] = translation(t), [ox, oy] = item.origin ?? [0, 0];
+      image.setAttribute('href', item.print);
+      image.setAttribute('width', SIZE);
+      image.setAttribute('height', pageOf(turns));
+      image.setAttribute('x', x - ox);
+      image.setAttribute('y', y - oy);
+      node.remove();
+      root.append(image);
+    }
+    return new XMLSerializer().serializeToString(root);
+  } catch { return svg; }
+}
+
 // The drawings on this device, newest first.
 async function shelf() {
   const list = (await saved.all().catch(() => [])).sort((a, b) => b.at.localeCompare(a.at));
@@ -395,7 +422,7 @@ async function shelf() {
   const kept = list.filter((r) => r.turns.length);
   $('mine').hidden = !kept.length;
   $('mine-thumbs').replaceChildren(...kept.map((r) => {
-    const link = work(`/?here=${r.id}`, `data:image/svg+xml,${encodeURIComponent(r.svg ?? '')}`, pageOf(r.turns), and(r.people), when(r.at), r.house.players === 1 ? strokes(r.turns) : progress(drawnIn(r.turns).length, r.house.end, finished(r.turns)));
+    const link = work(`/?here=${r.id}`, `data:image/svg+xml,${encodeURIComponent(collectionPicture(r))}`, pageOf(r.turns), and(r.people), when(r.at), r.house.players === 1 ? strokes(r.turns) : progress(drawnIn(r.turns).length, r.house.end, finished(r.turns)));
     const drop = el('button', { type: 'button', className: 'quiet', textContent: 'Delete', ariaLabel: `Delete the drawing by ${and(r.people)}` });
     drop.addEventListener('blur', () => { drop.textContent = 'Delete'; delete drop.dataset.sure; });
     drop.addEventListener('click', async () => {
