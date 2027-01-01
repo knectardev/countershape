@@ -1,7 +1,7 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { renderTerritory, sheet } from '../lib/render.js';
-import { drawnIn, finished, growTurn, houseOf, pageOf } from '../lib/rules.js';
-import { HABITS } from '../lib/habits.js';
+import { drawnIn, finished, growTurn, houseOf, linesOf, pageOf } from '../lib/rules.js';
+import { HABITS, PATTERNS } from '../lib/habits.js';
 import { readGamesFolder } from '../server/local.js';
 
 process.env.VERIFY_DEEP ??= 24;
@@ -31,7 +31,12 @@ await Promise.all([
 
 const games = Object.values(await readGamesFolder(root)).filter((g) => g[0].v > 1).sort((a, b) => b.at(-1).at.localeCompare(a.at(-1).at));
 const shown = games.slice(0, 48);
-const shows = games.filter((g) => drawnIn(g).length >= 4).slice(0, 24); // the front page plays these in turn
+// Feature only drawings made with current picker patterns. Keep archival replays intact.
+const shows = games.filter((g) => {
+  const turns = drawnIn(g);
+  return turns.length >= 4 && turns.every((turn) =>
+    linesOf(turn).every(({ habit }) => !habit || Object.hasOwn(PATTERNS, habit)));
+}).slice(0, 24);
 await Promise.all([
   ...shown.map((g) => cp(`${root}/games/${g[0].game}/drawing.svg`, `dist/drawings/${g[0].game}.svg`)),
   writeFile('dist/data/games.json', JSON.stringify(shown.map((g) => ({ game: g[0].game, v: g[0].v, turns: drawnIn(g).length, of: houseOf(g).end, done: finished(g), page: pageOf(g), at: g.at(-1).at, names: [...new Set(drawnIn(g).map((t) => t.author.name))] })))),
