@@ -259,6 +259,12 @@ const smearable = () => Boolean(state().flat && (state().body || (solo() && game
 const smearing = () => game.tool === 'smear' && smearable();
 const asks = (n, call) => (n === 1 && game.brought && game.strokes[0] === game.brought ? `Your line is down. Change its pattern, texture or color, or ${solo() ? 'draw the next one' : 'press Play'}.` : n > 1 && !call ? '' : n === 1 && filling() ? (game.strokes.length ? 'Tap an empty space to fill it.' : 'Tap the page to fill all of it.') : n === 1 && looping() ? 'Draw a line anywhere. Close it into a loop to fill it.' : callText(call, n, ground()));
 function setTool(tool) {
+  if (game.drawing) return;
+  if (tool === 'move' && solo()) {
+    if (game.strokes.length) lock();
+    game.tool = 'move';
+    return void catchUp().then(() => whisper('Drag a shape to move it. Tap to edit.'));
+  }
   if (solo() && game.strokes.length && (tool === 'smear') !== (game.tool === 'smear')) { // what is there stays, and the other tool goes on from it
     lock();
     game.tool = tool;
@@ -287,11 +293,15 @@ function setTool(tool) {
 // The switch between a line and a filled space, and the options that go with it.
 let toolNow = '';
 function showTool() {
+  const movable = solo() && !!(state().territories.length || game.strokes.length);
+  if (!movable && game.tool === 'move') game.tool = 'under';
+  $('tool').querySelector('[value=move]').hidden = !movable;
   const can = fillable(), two = sides(), low = two && roomy(), line = held(), soft = smearable(), pick = smearing() ? 'smear' : can && game.tool === 'fill' ? 'fill' : looping() ? 'loop' : two && (line ? line.over : onTop()) ? 'over' : 'under', now = [pick, can, two, low, unpatterned(), soft].join();
   $('tool').hidden = false;
-  if (now === toolNow) return;
-  toolNow = now;
-  $('tool').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', b.value === pick); b.disabled = b.value === 'fill' ? !can : b.value === 'under' && two && !low; });
+  const active = game.tool === 'move' ? 'move' : pick, key = [now, movable, active].join();
+  if (key === toolNow) return;
+  toolNow = key;
+  $('tool').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', b.value === active); b.disabled = b.value === 'fill' ? !can : b.value === 'under' && two && !low; });
   $('tool').classList.toggle('two', two);
   $('tool').querySelector('[value=over]').hidden = !two;
   $('tool').querySelector('[value=smear]').hidden = !soft;
@@ -815,11 +825,14 @@ function bindCanvas() {
   let hold, moving;
   svg.addEventListener('contextmenu', e => { if (solo()) e.preventDefault(); });
   function offerMove(e) {
-    const target = stack(state().territories).reverse().find(t => sample(t.phi,...stroke[0]) <= 0);
+    const list = stack(state().territories).reverse();
+    const near = (e.pointerType === 'touch' ? 8 : 4) * SIZE / svg.getBoundingClientRect().width;
+    const target = list.find(t => sample(t.phi,...stroke[0]) <= 0) ??
+      list.find(t => !t.void && sample(t.phi,...stroke[0]) <= near);
     if (!target) return;
     const node = svg.querySelector('[data-territory="' + target.n + '"]');
     if (!node) return;
-    hold = { target, x:e.clientX, y:e.clientY, timer:setTimeout(() => {
+    const grab = () => {
       if (target.void) return;
       hold = null;
       if (!stroke || !canDraw()) return;
@@ -828,7 +841,10 @@ function bindCanvas() {
       node.style.filter = 'drop-shadow(0 0 8px #fff) drop-shadow(0 0 5px #145aff)';
       svg.style.cursor = 'grabbing';
       whisper('Drag to move. Release to place.');
-    }, 450) };
+    };
+    hold = { target, x:e.clientX, y:e.clientY, radius:e.pointerType === 'touch' ? 16 : 11, grab, start:e.timeStamp };
+    if (game.tool === 'move') grab();
+    else hold.timer = setTimeout(grab, 280);
   }
   function cancelHold() {
     clearTimeout(hold?.timer);
@@ -879,8 +895,9 @@ function bindCanvas() {
     game.strokes = game.strokes.slice(0, most() - 1);
     drawDraft();
     [on, met] = [base(), new Set()];
-    ghost();
     if (solo()) offerMove(e);
+    if (game.tool === 'move' || hold) return;
+    ghost();
   });
   const begin = () => {
     $('game').classList.add('drawing');
@@ -897,8 +914,16 @@ function bindCanvas() {
     if (!stroke && e.pointerType === 'mouse' && canDraw() && smearing()) return void ringAt(point(e));
     if (!stroke && e.pointerType === 'mouse' && canDraw() && filling()) return void glow(point(e));
     if (!stroke || e.pointerId !== pointer) return;
+    if (hold && !hold.target.void && e.timeStamp - hold.start >= 200) {
+      clearTimeout(hold.timer);
+      hold.grab();
+    }
     if (moving) return moving.node.setAttribute('transform', 'translate(' + offset(e).join(' ') + ')');
-    if (hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) > 7) cancelHold();
+    if (game.tool === 'move') return;
+    if (hold) {
+      if (Math.hypot(e.clientX-hold.x,e.clientY-hold.y) <= hold.radius) return;
+      cancelHold();
+    }
     const p = point(e);
     if (tap) return void glow(p);
     if (spent || dist(p, stroke.at(-1)) < (wiped ? 2 : 5)) return;
@@ -927,7 +952,7 @@ function bindCanvas() {
   };
   const finish = async (e) => {
     if (!stroke || e.pointerId !== pointer) return;
-    const tapped = hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) <= 7 && hold.target;
+    const tapped = hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) <= hold.radius && hold.target;
     cancelHold();
     if (tapped && e.type === 'pointerup' && canDraw()) {
       stroke = null;
@@ -937,6 +962,13 @@ function bindCanvas() {
       return startEdit(tapped);
     }
     if (moving) return drop(e);
+    if (game.tool === 'move' || (solo() && !wiped && e.type !== 'pointerup')) {
+      stroke = null;
+      game.drawing = false;
+      $('under').innerHTML = $('overlay').innerHTML = '';
+      $('game').classList.remove('drawing');
+      return catchUp();
+    }
     if (wiped) return end(e);
     let missed = false, short = false;
     if (canDraw() && !tap && looping()) { if ((short = length(stroke) < 24)) game.strokes = kept; else addStroke({ points: fine(stroke) }); }
@@ -958,7 +990,7 @@ function bindCanvas() {
 
   let spot = 0, begun = null; // the line Enter just put down, which another Enter moves elsewhere
   svg.addEventListener('keydown', (e) => {
-    if (!canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (game.tool === 'move' || !canDraw() || e.ctrlKey || e.metaKey || e.altKey) return;
     const by = e.shiftKey ? 80 : 40, move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key];
     const start = () => {
       const { body } = footing(), free = body && islands(edition()) && spot % 2 ? clear() : [];

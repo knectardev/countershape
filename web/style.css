@@ -259,3 +259,5 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #restart { display:none; }
 #game.solo:not(.editing,.moving) .tools:has(#undo:not([hidden])) #restart { display:block; padding:0 .95rem; border-radius:2rem; min-height:2.75rem; font-weight:600; }
 #game.solo:has(#undo:not([hidden])) .top { --tools:11.5rem; }
+
+#game.solo #tool.many button { width:clamp(2.4rem, (100vw - 5.5rem) / var(--n), 3rem); }
