@@ -157,7 +157,7 @@ function releaseInspector() {
   buildControls(true);
 }
 function inspectActive() {
-  if (!desktop.matches || !opened() || editing || inspecting || tab === 'more') return;
+  if (!desktop.matches || !opened() || editing || inspecting || tab === 'more' || $('studio-host')) return;
   const target = activeObject();
   if (!target) return;
   inspecting = loadObject(target);
@@ -248,7 +248,9 @@ function angledList() {
 const keepAngled = () => { try { localStorage.setItem(angledKey(), JSON.stringify(angled)) } catch { showError('This device has no room to keep the new shape.') } }
 async function angledItem({ turn, pose, depth }, turns) {
   const { volumeItems } = await import('./volume-items.js')
-  const n = turns.length + 1, whole = [...turns, { ...turn, n }], height = pageOf(whole)
+  const n = turns.length + 1, height = pageOf(turns.length ? turns : [turn])
+  // A drawn texture is named after its turn, and that number moves on as the drawing grows.
+  const whole = [...turns, { ...turn, n, ...(turn.texture ? { fill: { ...turn.fill, tissue: textureId(n) } } : {}) }]
   const shape = { ...growTurn(blank(height), turn.line, turn.n, turn.prev, 0), by: n }
   const item = volumeItems(whole, { territories: [shape] })[0]
   return Object.assign(item, { form: 'Blob', rise: 0, pose, saved: { up: true, form: 'Blob', depth, skin: 'Original', pitch: 130 } })
@@ -281,7 +283,7 @@ function showAngled() {
   }
 }
 async function paintAngled() {
-  const ticket = ++painting, list = angledList(), prints = {}
+  const ticket = ++painting, list = shownAngled(), prints = {}
   try {
     for (const side of list.length ? ['under', 'over'] : []) {
       const records = list.filter(r => (r.where === 'under') === (side === 'under'))
@@ -299,6 +301,41 @@ async function paintAngled() {
   angledPrints = prints
   showAngled()
   if (changed && solo()) keepSoon()
+}
+// The 3D shapes as they look now, with the one being edited showing its new settings.
+const shownAngled = () => editing?.target.record ? angledList().map(r => r === editing.target.record ? editedRecord() : r) : angledList()
+function editedRecord() {
+  const { record } = editing.target, draft = draftTurn(whoseTurn())
+  const line = editing.pattern ? { ...record.turn.line, habit: game.habit, reach: game.reach } : record.turn.line
+  return { ...record, depth: Number($('object-depth').value), turn: { ...record.turn, line, fill: draft.fill, texture: draft.texture } }
+}
+const angledTarget = record => ({ record, habit: record.turn.line.habit, pen: record.turn.line.pen, by: 0, n: 0 })
+let repaintTimer = 0
+const repaintSoon = () => { clearTimeout(repaintTimer); repaintTimer = setTimeout(paintAngled, 120) }
+// Which 3D shape is under a tap on the flat page: each is pictured alone, the topmost first.
+const masks = new Map()
+async function angledAt([x, y], overOnly = false) {
+  const list = angledList()
+  const order = [...list.filter(r => r.where === 'under'), ...list.filter(r => r.where !== 'under')].reverse()
+  for (const record of order) {
+    if (overOnly && record.where === 'under') continue
+    const key = JSON.stringify(record)
+    let mask = masks.get(key)
+    if (!mask) {
+      await import('./volume.js')
+      const picture = await window.volume([await angledItem(record, game.turns)], high(), undefined, 0, false, { all: true })
+      const image = new Image()
+      image.src = picture.print
+      picture.dispose()
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: SIZE / 4, height: Math.round(high() / 4) })
+      mask = canvas.getContext('2d', { willReadFrequently: true })
+      mask.drawImage(image, 0, 0, canvas.width, canvas.height)
+      masks.set(key, mask)
+    }
+    const data = mask.getImageData(Math.max(0, Math.round(x / 4) - 2), Math.max(0, Math.round(y / 4) - 2), 5, 5).data
+    if (data.some((value, i) => i % 4 === 3 && value > 40)) return record
+  }
 }
 // A picture of the drawing with the 3D shapes in it, for the Collection and the SVG file.
 function withAngled(svg) {
@@ -320,6 +357,7 @@ function bindAngled(host, turns, items) {
   const help = { under: 'Draw a line. It goes behind everything.', over: 'Draw a line. It goes in front of everything.', loop: 'Draw a loop. It sits through the middle.' }
   const show = () => {
     picked = null
+    $('game').classList.remove('picked')
     erase.hidden = true
     host.studio.mark()
     undo.hidden = !angledList().length
@@ -329,19 +367,79 @@ function bindAngled(host, turns, items) {
     $('tool').style.setProperty('--n', shown)
     $('tool').classList.toggle('many', shown > 3)
     host.studio.draw(!turning)
-    say(turning ? 'Drag to rotate. Pinch to zoom.' : help[tool] + ' Two fingers zoom and rotate. Tap a shape to delete it.')
+    say(turning ? 'Drag to rotate. Pinch to zoom.' : help[tool] + ' Two fingers zoom and rotate. Tap a shape to change it.')
   }
   host.choose = name => { tool = name; turning = false; show() }
-  host.restore = () => { $('under-name').textContent = name; buttons.forEach((b, i) => Object.assign(b, before[i])) }
+  host.restore = () => { $('game').classList.remove('picked'); $('under-name').textContent = name; buttons.forEach((b, i) => Object.assign(b, before[i])) }
   rotate.onclick = () => { turning = !turning; show() }
+  // Two fingers turn the view on a touch screen, so the button is only for a mouse.
+  const touch = matchMedia('(pointer: coarse)').matches
+  rotate.hidden = touch
   host.studio.onPick = item => {
     if (busy) return
     if (!item || !solo() || !canDraw()) { if (picked) show(); return }
     picked = item
+    $('game').classList.add('picked')
     host.studio.mark(item)
     erase.hidden = false
     undo.hidden = true
     say('Shape selected.')
+  }
+  // The options of the chosen shape, the same ones the flat page has. The shape in view follows them.
+  host.edit = async () => {
+    if (!picked || busy || editing) return
+    // The newest flat stroke is still a draft until it is locked in.
+    if (game.strokes.length) { next(); await catchUp() }
+    let shown = picked
+    const at = items.indexOf(shown), record = at >= 0 ? angledList()[at] : null
+    const target = record ? angledTarget(record) : state().territories.find(t => t.n === shown.n)
+    if (!target) return
+    const mark = () => { if (host.isConnected) { host.studio.mark(shown); settle() } }
+    const build = async (session) => {
+      if (record) {
+        if (!angledList().includes(record)) return null
+        return angledItem(session ? editedRecord() : record, game.turns)
+      }
+      const turns = session ? [...game.turns, editTurn()] : game.turns.slice()
+      const { territories } = session ? growAll(turns, state()) : state()
+      const { volumeItems } = await import('./volume-items.js')
+      const item = volumeItems(turns, { territories }).find(o => o.n === target.n)
+      if (!item) return null
+      const saved = session?.touched ? ($('lift-object').checked ? { up: true, form: 'Blob', depth: Number($('object-depth').value), skin: 'Original', pitch: 130 } : undefined) : relief.get(session ? session.key : item.key)
+      item.saved = saved?.up ? saved : undefined
+      if (item.saved) item.form = item.saved.form ?? 'Blob'
+      return item
+    }
+    // One change at a time, so that a shape taken away is not put back by a render still on its way.
+    let chain = Promise.resolve(), timer = 0, gone = false
+    const drop = () => { if (gone) return; gone = true; host.studio.remove(shown); if (record) items.splice(items.indexOf(shown), 1); show() }
+    const step = async () => {
+      if (gone || !host.isConnected) return
+      try {
+        const next = await build(editing?.view === view ? editing : null)
+        if (!host.isConnected) return
+        if (!next) return drop()
+        await host.studio.replace(shown, next)
+        if (record) items[items.indexOf(shown)] = next
+        shown = picked = next
+        if (!editing) { erase.hidden = false; $('game').classList.add('picked') }
+        mark()
+      } catch (error) { console.error(error) }
+    }
+    const refresh3d = () => { chain = chain.then(step) }
+    const view = {
+      refresh() { clearTimeout(timer); timer = setTimeout(refresh3d, 120) },
+      done(removed) {
+        clearTimeout(timer)
+        if (removed) chain = chain.then(drop)
+        else { host.studio.draw(!turning); bar.hidden = false; undo.hidden = true; refresh3d() }
+      },
+    }
+    await startEdit(target, view)
+    if (editing?.view !== view) return
+    host.studio.draw(false)
+    bar.hidden = true
+    mark()
   }
   erase.onclick = async () => {
     const item = picked
@@ -465,6 +563,12 @@ function tabs(value) { // only those with something to do now
 function settle() {
   const board = $('board'), page = $('sheet'), box = $('drawer');
   if (!opened()) { board.style.transform = ''; return; }
+  const frame = document.querySelector('#studio-host .mark-frame');
+  if (frame && !wide.matches) { // lift the chosen 3D shape above the drawer
+    const middle = $('studio-host').offsetTop + frame.offsetTop + frame.offsetHeight / 2;
+    board.style.transform = `translateY(${clamp((board.clientHeight - box.offsetHeight) / 2 - middle, -box.offsetHeight, 0)}px)`;
+    return;
+  }
   if (wide.matches) {
     const over = page.offsetLeft + page.offsetWidth - (board.clientWidth - box.offsetWidth - 24);
     board.style.transform = `translateX(${-clamp(over, 0, page.offsetLeft)}px)`;
@@ -491,6 +595,7 @@ function bindScreen() {
   let from = null, swiped = false;
   $('chip').addEventListener('click', () => { if ($('say').classList.contains('on')) $('say').classList.remove('on'); else speak(); });
   $('menu').addEventListener('click', () => {
+    if ($('studio-host')) return void $('studio-host').edit?.();
     const target = !opened() && activeObject();
     if (target) return startEdit(target);
     drawer(!opened());
@@ -505,8 +610,10 @@ function bindScreen() {
       return;
     }
     if (editing && b.value === 'more') {
+      const in3d = editing.view;
       await finishEdit(true);
       if (editing) return;
+      if (in3d) $('volume').click(); // what More does belongs to the flat page
       drawer(true);
     }
     const target = b.value !== 'more' && activeObject();
@@ -966,6 +1073,8 @@ const reel = () => LIMITS.drags - game.strokes.reduce((sum, s) => sum + s.points
 
 function drawDraft() {
   if (editing) {
+    if (editing.target.record) return void (editing.view ? editing.view.refresh() : repaintSoon());
+    editing.view?.refresh();
     const turns = [...game.turns, editTurn()];
     stage.show(turns, growAll(turns, state()).territories);
     queueDepth()
@@ -1086,11 +1195,12 @@ function editTurn() {
   }
   return { ...draftTurn(whoseTurn()), line };
 }
-async function startEdit(target) {
+async function startEdit(target, view) {
   await catchUp();
-  if (!canDraw() || !state().territories.includes(target)) return;
+  if (!canDraw() || !(target.record ? angledList().includes(target.record) : state().territories.includes(target))) return;
   releaseInspector();
   editing = loadObject(target);
+  editing.view = view;
   showEditor();
   buildControls(true);
   tabs(editing.pattern ? 'pattern' : 'color');
@@ -1099,9 +1209,9 @@ async function startEdit(target) {
 }
 function loadObject(target) {
   const { fill, picked, shadowChosen, made, habit, reach } = game;
-  const original = fillerOf(target, game.turns).fill;
+  const original = target.record ? target.record.turn.fill : fillerOf(target, game.turns).fill;
   const pattern = !target.pen && !target.void;
-  const width = target.patternReach ?? turnAt(game.turns, target.by).line.reach;
+  const width = target.record ? target.record.turn.line.reach : target.patternReach ?? turnAt(game.turns, target.by).line.reach;
   const selection = { target, original, tab, pattern, width, previous: { fill, picked, shadowChosen, made, habit, reach } };
   if (pattern) Object.assign(game, { habit: target.habit, reach: width });
   Object.assign(game, { fill: structuredClone(original), picked: {}, shadowChosen: true });
@@ -1109,30 +1219,41 @@ function loadObject(target) {
 }
 function showEditor() {
   $('game').classList.add('editing');
-  $('edit-name').textContent = 'Edit stroke ' + editing.target.by;
+  $('edit-name').textContent = editing.target.record ? 'Edit 3D shape' : 'Edit stroke ' + editing.target.by;
   $('edit-bar').hidden = false;
+  $('lift-object').disabled = Boolean(editing.target.record)
+  if (editing.target.record) {
+    editing.version = 0
+    $('lift-object').checked = true
+    $('object-depth').value = editing.target.record.depth
+    $('object-depth').disabled = false
+    $('object-depth').oninput = () => drawDraft()
+    return
+  }
   editing.key=stage.shown.get(editing.target.n).volumeKey
   editing.version=0
   editing.preview=relief.get(editing.key)
   $('lift-object').checked=editing.preview?editing.preview.up:!!allDepth
   $('object-depth').value=editing.preview?.depth??(allDepth||DEPTH)
   $('object-depth').disabled=!$('lift-object').checked
-  $('lift-object').onchange=()=>{editing.touched=true;updateDepth(editing)}
-  $('object-depth').oninput=()=>{editing.touched=true;queueDepth()}
+  $('lift-object').onchange=()=>{editing.touched=true;updateDepth(editing);editing.view?.refresh()}
+  $('object-depth').oninput=()=>{editing.touched=true;queueDepth();editing.view?.refresh()}
 }
 async function finishEdit(save) {
   if (!editing || game.busy) return;
   const session=editing
   if(session.finishing)return
   clearTimeout(session.timer)
-  if(save){
+  if(save && !session.target.record){
     session.finishing=true
     const ok=await updateDepth(session)
     session.finishing=false
     if(ok===false || editing!==session)return
   }
   const { previous, original, tab: oldTab } = editing;
-  const turn = save ? editTurn() : null;
+  const record = editing.target.record;
+  if (record && save) { Object.assign(record, editedRecord()); keepAngled(); }
+  const turn = save && !record ? editTurn() : null;
   if (turn && (turn.line.habit || JSON.stringify(turn.fill) !== JSON.stringify(original))) {
     game.busy = true;
     try {
@@ -1144,7 +1265,7 @@ async function finishEdit(save) {
     finally { game.busy = false; }
   }
   // Left alone while everything is 3D, a shape keeps following that choice.
-  if(save && (session.touched || !allDepth)){
+  if(save && !record && (session.touched || !allDepth)){
     const changedDepth = session.preview !== relief.get(session.key);
     if(session.preview)relief.set(session.key,session.preview)
     else relief.delete(session.key)
@@ -1155,11 +1276,15 @@ async function finishEdit(save) {
   Object.assign(game, previous);
   $('game').classList.remove('editing');
   $('edit-bar').hidden = true;
-  if (!desktop.matches) {
+  $('lift-object').disabled = false;
+  if (record) { paintAngled(); if (save) keepSoon(); }
+  if (!desktop.matches || session.view) {
     drawer(false);
     tab = oldTab;
   }
   refresh(true);
+  if (session.view && $('studio-host')) drawer(false);
+  session.view?.done();
 }
 // Takes one shape out of a solo drawing. It is on the record like a move, so Undo brings the shape back.
 async function removeShape(n) {
@@ -1181,9 +1306,15 @@ async function removeShape(n) {
 function bindCanvas() {
   $('delete-shape').onclick = async () => {
     if (!editing) return
-    const n = editing.target.n
+    const { target: { n, record }, view } = editing
     await finishEdit(false)
-    await removeShape(n)
+    if (record) {
+      const at = angledList().indexOf(record)
+      if (at >= 0) angledList().splice(at, 1)
+      keepAngled()
+      paintAngled()
+      view?.done(true)
+    } else if (await removeShape(n)) view?.done(true)
   }
   $('apply-edit').onclick = () => finishEdit(true);
   $('cancel-edit').onclick = () => finishEdit(false);
@@ -1342,11 +1473,27 @@ function bindCanvas() {
     const tapped = hold && Math.hypot(e.clientX-hold.x,e.clientY-hold.y) <= hold.radius && hold.target;
     cancelHold();
     if (tapped && e.type === 'pointerup' && canDraw()) {
+      const at = stroke[0];
       stroke = null;
       game.drawing = false;
       $('under').innerHTML = $('overlay').innerHTML = '';
       $('game').classList.remove('drawing');
-      return startEdit(tapped);
+      const above = solo() && await angledAt(at, true); // a 3D shape lying on top takes the tap
+      return startEdit(above ? angledTarget(above) : tapped);
+    }
+    // A tap on a shape that was drawn in 3D.
+    if (solo() && !moving && !wiped && e.type === 'pointerup' && canDraw() && angledList().length && (tap ? !glow(point(e)) : length(stroke) < 24)) {
+      const at = stroke[0], before = kept;
+      const found = await angledAt(at);
+      if (found && stroke?.[0] === at) {
+        stroke = null;
+        game.drawing = false;
+        if (before && !tap) game.strokes = before;
+        $('under').innerHTML = $('overlay').innerHTML = '';
+        $('game').classList.remove('drawing');
+        return startEdit(angledTarget(found));
+      }
+      if (!stroke) return;
     }
     if (moving) return drop(e);
     if (game.tool === 'move' || (solo() && !wiped && e.type !== 'pointerup')) {

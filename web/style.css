@@ -278,6 +278,8 @@ button.glass:hover:not(:disabled), .round:hover:not(:disabled) { background: #26
 #game.solo:has(#studio-host.docked) .low{display:grid!important}
 #game:has(#studio-host.docked) .low>:not(.dock),#game:has(#studio-host.docked) .dock>.go{display:none!important}
 #game:has(#studio-host.docked) #menu{visibility:hidden}
+#game.picked:has(#studio-host.docked) #menu{visibility:visible}
+#game.solo.open:has(#studio-host.docked) .low>#drawer:not([hidden]){display:flex!important}
 @media(max-width:360px){#game.solo #tool:has(#volume) button{font-size:10px}}
 
 #shape-depth{display:none}

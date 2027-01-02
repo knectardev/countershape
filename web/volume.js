@@ -12748,6 +12748,14 @@ void main() {
           }
           tt(i.length-1)
         },
+        async replace(old,item){
+          const at=i.indexOf(old)
+          if(at<0)return
+          item.pose=old.pose;item.rise=old.rise
+          i[at]=item;await V(item,at)
+          d.remove(old.group);z(old.group);old.map?.dispose();old.fabric?.dispose();old.shell?.dispose()
+          tt(at)
+        },
         remove(item){
           const at=i.indexOf(item)
           if(at<0)return
