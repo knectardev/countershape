@@ -12178,7 +12178,7 @@ void main() {
  @media(max-width:850px){header{top:64px}nav{top:112px}button,select{padding:7px 8px;font-size:12px}footer{bottom:8px}span{display:none}}
  @media(max-width:370px){header,nav{flex-wrap:nowrap;overflow:auto;justify-content:start;white-space:nowrap}}
  </style><header>
- <button id="grid" aria-pressed="false">Show grid</button><button id="zoom" title="Scroll to zoom ? Click to reset">100%</button><button id="front">Front</button><button id="angle">Tilt</button>
+ <button id="grid" aria-pressed="false">Show grid</button><button id="axes">Hide axes</button><button id="zoom" title="Scroll to zoom ? Click to reset">100%</button><button id="front">Front</button><button id="angle">Tilt</button>
  ${n ? '<button id="save">Save PNG</button><button id="exit">Draw</button>' : '<button id="exit">Draw</button>'}</header>
  ${n ? '<nav><button id="draw">Line</button><button id="area">Area</button><input type="color" id="ink" value="#f35a3b" aria-label="Drawing color"><button id="orbit">Orbit</button><button id="remove">Remove</button><button id="restore" disabled>Restore</button><button hidden id="examples">Examples</button></nav>' : ""}
  <main></main><footer><select aria-label="Object" id="pick"></select><select aria-label="Form" id="form"><option>Blob</option><option>Tube</option><option>Ring</option><option>Double ring</option></select><button id="change">Lift into 3D</button>
@@ -12201,6 +12201,32 @@ void main() {
     for(let u=-Math.floor(t/100)*50;u<=t/2;u+=50) guideLine(1000,1.1,0,u);
     guide.visible=false;
     d.add(guide);
+    // Faint axes through the middle of the page, and the page's edges at depth zero. They turn with the drawing.
+    const axes=new sn(), axisInk=new Bi({color:0x8291a3,transparent:true,opacity:.34,depthWrite:false,side:2})
+    function axisBar(w,h,x=0,y=0,z=0,turn=0){
+      const bar=new me(new Bn(w,h),axisInk)
+      bar.position.set(x,y,z);bar.rotation.y=turn;axes.add(bar)
+    }
+    if(!preview&&!playing){
+      // The page's edges.
+      for(const y of [-t/2+2,t/2-2])axisBar(1000,2.5,0,y)
+      for(const x of [-498,498])axisBar(2.5,t,x,0)
+      // X and Y lie on the page.
+      axisBar(1000,2.5);axisBar(2.5,t)
+      // Z comes out of it, as two crossed strips: solid in front of the page, dashed behind it.
+      const strip=(length,z)=>{axisBar(length,2.5,0,0,z,Math.PI/2);axes.add(axes.children.at(-1).clone());const flat=axes.children.at(-1);flat.rotation.set(Math.PI/2,0,0);flat.geometry=new Bn(2.5,length)}
+      strip(400,200)
+      for(let z=-390;z<0;z+=40)strip(22,z+9)
+    }
+    try{axes.visible=localStorage.getItem('guides')!=='off'}catch{}
+    d.add(axes);
+    const showAxes=on=>{
+      axes.visible=on;try{localStorage.setItem('guides',on?'on':'off')}catch{}
+      const button=o("#axes");if(button){button.textContent=on?"Hide axes":"Show axes";button.setAttribute("aria-pressed",String(on))}
+      x();
+    };
+    o("#axes").onclick=()=>showAxes(!axes.visible);
+    o("#axes").textContent=axes.visible?"Hide axes":"Show axes";o("#axes").setAttribute("aria-pressed",String(axes.visible));
     o("#grid").onclick=()=>{
       guide.visible=!guide.visible;
       o("#grid").textContent=guide.visible?"Hide grid":"Show grid";
@@ -12666,7 +12692,7 @@ void main() {
       document.querySelector("#studio-host").close([d.rotation.x,d.rotation.y])
     };
     const clean=document.createElement('style')
-    clean.textContent=playing?'#grid,#save,#zoom,#angle,#front{display:none} header{top:12px}':'header,nav,footer{display:none!important}'
+    clean.textContent=playing?'#grid,#axes,#save,#zoom,#angle,#front{display:none} header{top:12px}':'header,nav,footer{display:none!important}'
     r.shadowRoot.append(clean)
     if (n) {
       let Q = function(N) {
@@ -12677,6 +12703,7 @@ void main() {
       // Drawing on the screen's plane, through the middle of what is there.
       const scene=document.querySelector("#studio-host")
       if(scene) scene.studio={
+        axes(on){if(on!==undefined)showAxes(on);return axes.visible},
         draw(on){R=on?"loop":"";l.domElement.style.cursor=on?"crosshair":"grab"},
         // A dashed frame round the chosen shape.
         mark(item){
@@ -12714,7 +12741,7 @@ void main() {
           d.updateMatrixWorld(true)
           let sum=0,count=0
           for(const group of d.children)for(const mesh of group.children??[]){
-            if(!mesh.geometry||group===guide)continue
+            if(!mesh.geometry||group===guide||group===axes)continue
             mesh.geometry.computeBoundingBox()
             sum+=mesh.localToWorld(mesh.geometry.boundingBox.getCenter(new B())).z;count++
           }
@@ -12780,11 +12807,11 @@ void main() {
         let { o: N, index: I } = Y.pop();
         i.splice(I, 0, N), d.add(N.group), D(N), Q(I);
       }, o("#save").onclick = () => {
-        const shown=guide.visible; guide.visible=false; try {
+        const shown=guide.visible, axed=axes.visible; guide.visible=axes.visible=false; try {
         x();
         let N = document.createElement("a");
         N.download = "Countershape.png", N.href = l.domElement.toDataURL(), N.click();
-        } finally {guide.visible=shown; x();}
+        } finally {guide.visible=shown; axes.visible=axed; x();}
       };
     }
     let it = new Vs(), st = l.domElement;

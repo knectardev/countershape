@@ -349,8 +349,8 @@ function bindAngled(host, turns, items) {
   const name = $('under-name').textContent
   $('under-name').textContent = 'Under'
   bar.id = 'angle-bar'
-  bar.innerHTML = '<span></span><div><button type="button" class="glass">Rotate</button><button type="button" class="glass">Undo</button><button type="button" class="glass" hidden>Delete shape</button></div>'
-  const note = bar.firstChild, [rotate, undo, erase] = bar.lastChild.children
+  bar.innerHTML = '<span></span><div><button type="button" class="glass">Rotate</button><button type="button" class="glass">Axes</button><button type="button" class="glass">Undo</button><button type="button" class="glass" hidden>Delete shape</button></div>'
+  const note = bar.firstChild, [rotate, axes, undo, erase] = bar.lastChild.children
   let picked = null
   let tool = names.includes(game.tool) ? game.tool : 'under', turning = false, busy = false
   const say = text => { note.textContent = text }
@@ -369,6 +369,9 @@ function bindAngled(host, turns, items) {
     host.studio.draw(!turning)
     say(turning ? 'Drag to rotate. Pinch to zoom.' : help[tool] + ' Two fingers zoom and rotate. Tap a shape to change it.')
   }
+  const pressed = on => axes.setAttribute('aria-pressed', String(on))
+  pressed(host.studio.axes())
+  axes.onclick = () => pressed(host.studio.axes(!host.studio.axes()))
   host.choose = name => { tool = name; turning = false; show() }
   host.restore = () => { $('game').classList.remove('picked'); $('under-name').textContent = name; buttons.forEach((b, i) => Object.assign(b, before[i])) }
   rotate.onclick = () => { turning = !turning; show() }
