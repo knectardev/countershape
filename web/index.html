@@ -110,7 +110,7 @@
     </div>
     <aside id="drawer" aria-label="Options" hidden>
       <div id="tabs" class="tabs"><button type="button" value="pattern">Pattern</button><button type="button" value="fill">Texture</button><button type="button" value="color">Color</button><button type="button" value="more">More</button><button type="button" id="fold" aria-label="Close options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
-      <div id="edit-bar" hidden><strong id="edit-name"></strong><button type="button" id="cancel-edit">Cancel</button><button type="button" class="primary" id="apply-edit">Done</button></div>
+      <div id="edit-bar" hidden><strong id="edit-name"></strong><button type="button" id="delete-shape">Delete</button><button type="button" id="cancel-edit">Cancel</button><button type="button" class="primary" id="apply-edit">Done</button></div>
       <div id="all-depth" hidden><label><input type="checkbox" id="lift-all"> All shapes 3D</label><label id="all-depth-slide" hidden>Depth <input type="range" min="5" max="64" value="49" id="all-object-depth"></label></div>
       <div id="shape-depth"><label><input type="checkbox" id="lift-object"> 3D</label><label>Depth <input type="range" min="5" max="64" value="49" id="object-depth"></label></div>
       <form id="controls" hidden>
@@ -147,7 +147,7 @@
       </form>
       <section class="more">
         <div id="after"></div>
-        <div class="deeds"><button type="button" id="fork" disabled>Make editable copy</button><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="invite" hidden>Invite</button><button type="button" id="replay" disabled>Replay</button><button type="button" id="animate" disabled>Animate</button><button type="button" id="download" disabled>Save SVG</button><button type="button" id="film" disabled>Save video</button><button type="button" id="full" hidden>Full screen</button></div>
+        <div class="deeds"><button type="button" id="fork" disabled>Make editable copy</button><button type="button" id="end" hidden>Finish drawing</button><button type="button" id="invite" hidden>Invite</button><button type="button" id="replay" disabled>Replay</button><button type="button" id="animate" disabled>Animate</button><button type="button" id="download" disabled>Save SVG</button><button type="button" id="film" disabled>Save video</button><button type="button" id="full" hidden>Full screen</button><button type="button" id="discard" hidden>Delete drawing</button></div>
         <h2 id="score-title">Who drew what</h2>
         <div id="hands" class="hands"></div>
         <ol id="ledger" aria-labelledby="score-title"></ol>
@@ -185,6 +185,12 @@
   <p>This clears all strokes and the saved copy of this drawing on this device. This cannot be undone.</p>
   <p id="restart-error" role="alert" hidden></p>
   <div class="pair"><button type="button" id="restart-no" autofocus>Keep drawing</button><button type="button" class="primary" id="restart-yes">Clear canvas</button></div>
+</dialog>
+<dialog id="discard-ask" class="ask" aria-labelledby="discard-title">
+  <h2 id="discard-title">Delete this drawing?</h2>
+  <p>This removes the whole drawing from this device. This cannot be undone.</p>
+  <p class="error" id="discard-error" role="alert" hidden></p>
+  <div class="pair"><button type="button" id="discard-no" autofocus>Keep it</button><button type="button" class="primary" id="discard-yes">Delete drawing</button></div>
 </dialog>
 <dialog id="leave-ask" class="ask" aria-labelledby="leave-title">
   <h2 id="leave-title">Leave this drawing?</h2>

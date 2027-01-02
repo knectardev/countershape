@@ -12678,6 +12678,38 @@ void main() {
       const scene=document.querySelector("#studio-host")
       if(scene) scene.studio={
         draw(on){R=on?"loop":"";l.domElement.style.cursor=on?"crosshair":"grab"},
+        // A dashed frame round the chosen shape.
+        mark(item){
+          a.querySelector(".mark-frame")?.remove()
+          if(!item)return
+          d.updateMatrixWorld(true);h.updateMatrixWorld(true)
+          let x0=1,y0=1,x1=-1,y1=-1
+          for(const mesh of item.group.children){
+            if(!mesh.geometry)continue
+            mesh.geometry.computeBoundingBox()
+            let {min,max}=mesh.geometry.boundingBox
+            // A flat shape is painted on a sheet as large as the page. Frame only its painted part.
+            if(!item.up&&item.phi){
+              let left=1/0,top=1/0,right=-1/0,bottom=-1/0
+              item.phi.forEach((value,k)=>{
+                if(value>=0)return
+                const x=k%271*4-40,y=Math.floor(k/271)*4-40
+                left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+              })
+              if(left<=right)min={x:left-500,y:t/2-bottom,z:0},max={x:right-500,y:t/2-top,z:0}
+            }
+            for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+              const p=new B(x,y,z).applyMatrix4(mesh.matrixWorld).project(h)
+              x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)
+            }
+          }
+          const frame=document.createElement("div"),w=st.clientWidth,tall=st.clientHeight
+          frame.className="mark-frame"
+          frame.style.cssText="position:absolute;pointer-events:none;border:2px dashed #d3ee87;border-radius:10px;box-sizing:border-box"
+          frame.style.left=st.offsetLeft+(x0+1)*w/2+"px";frame.style.top=st.offsetTop+(1-y1)*tall/2+"px"
+          frame.style.width=(x1-x0)*w/2+"px";frame.style.height=(y1-y0)*tall/2+"px"
+          a.append(frame)
+        },
         place(points){
           d.updateMatrixWorld(true)
           let sum=0,count=0
@@ -12761,7 +12793,25 @@ void main() {
       o("#zoom").textContent=Math.round(next*100)+"%";
       x();
     }
+    // Two fingers: spread or pinch to zoom, move them together to turn.
+    const fingers=new Map();
+    let pinch=null;
+    const between=()=>{const [p,q]=[...fingers.values()];return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,far:Math.max(1,Math.hypot(p.x-q.x,p.y-q.y))}};
+    const letGo=event=>{fingers.delete(event.pointerId);if(fingers.size<2)pinch=null};
+    function pick(Q){
+      lt(Q);
+      for (let I of it.intersectObjects(i.map((Z) => Z.group), true)) {
+        let Z = i.findIndex((J) => J.group === I.object.parent), K = i[Z];
+        if (K && (K.up || K.map.image.getContext("2d").getImageData(Math.floor(I.uv.x * 1e3), Math.floor((1 - I.uv.y) * t), 1, 1).data[3])) {
+          tt(Z);
+          return K;
+        }
+      }
+      return null;
+    }
+    const picked=item=>document.querySelector("#studio-host")?.studio?.onPick?.(item);
     st.addEventListener("wheel",event=>{
+      picked(null);
       event.preventDefault();
       if(E||!event.deltaY)return;
       const rect=st.getBoundingClientRect();
@@ -12771,11 +12821,17 @@ void main() {
     },{passive:false});
     o("#zoom").onclick=()=>{h.position.x=h.position.y=0;zoomAt(1,0,0)};
     st.onpointerdown = (Q) => {
-      if (!Q.isPrimary && E && R === "loop") {
-        E.overlay?.remove(), E = { turning: true, x: E.cx ?? E.x, y: E.cy ?? E.y, a: d.rotation.x, b: d.rotation.y };
+      if (Q.isPrimary) fingers.clear(), pinch = null;
+      if (fingers.size < 2) fingers.set(Q.pointerId, { x: Q.clientX, y: Q.clientY });
+      if (!Q.isPrimary) {
+        if (fingers.size === 2 && !pinch) {
+          E?.overlay?.remove(), E = null, picked(null);
+          st.setPointerCapture(Q.pointerId);
+          pinch = { ...between(), zoom: h.zoom, a: d.rotation.x, b: d.rotation.y };
+        }
         return;
       }
-      if (!Q.isPrimary || E) return;
+      if (E) E.overlay?.remove(), E = null;
       let [N, I] = lt(Q);
       if (!(R && R !== "loop" && (N < 0 || N > 1e3 || I < 0 || I > t)) && (st.setPointerCapture(Q.pointerId), E = { x: Q.clientX, y: Q.clientY, a: d.rotation.x, b: d.rotation.y, p: [lt(Q)] }, R)) {
         E.overlay = document.createElement("canvas"), E.overlay.width = st.clientWidth, E.overlay.height = st.clientHeight, E.overlay.style.pointerEvents = "none", a.append(E.overlay);
@@ -12783,9 +12839,14 @@ void main() {
         Z.strokeStyle = R === "loop" ? "#d3ee87" : o("#ink").value, Z.lineWidth = 13 * h.zoom * st.clientWidth / (2 * h.right), Z.lineCap = Z.lineJoin = "round", Z.moveTo(Q.offsetX, Q.offsetY);
       }
     }, st.onpointermove = (Q) => {
+      if (fingers.has(Q.pointerId)) fingers.set(Q.pointerId, { x: Q.clientX, y: Q.clientY });
+      if (pinch) {
+        if (fingers.size < 2) return;
+        const now = between(), rect = st.getBoundingClientRect();
+        d.rotation.set(pinch.a + (now.y - pinch.y) * 9e-3, pinch.b + (now.x - pinch.x) * 9e-3, 0);
+        return zoomAt(Math.min(8, Math.max(.25, pinch.zoom * now.far / pinch.far)), 2 * (now.x - rect.left) / rect.width - 1, 1 - 2 * (now.y - rect.top) / rect.height);
+      }
       if (!E || !Q.isPrimary) return;
-      E.cx = Q.clientX, E.cy = Q.clientY;
-      if (E.turning) return d.rotation.set(E.a + (Q.clientY - E.y) * 9e-3, E.b + (Q.clientX - E.x) * 9e-3, 0), x();
       if (R) {
         let [Z, K] = lt(Q), J = R === "loop" ? [Z, K] : [Math.max(0, Math.min(1e3, Z)), Math.max(0, Math.min(t, K))];
         if (lo(J, E.p.at(-1)) < 3) return;
@@ -12795,15 +12856,18 @@ void main() {
       }
       let N = Q.clientX - E.x, I = Q.clientY - E.y;
       Math.hypot(N, I) > 4 && (E.moved = true, H(E.a + I * 9e-3, E.b + N * 9e-3));
-    }, st.onpointercancel = () => {
-      E?.overlay?.remove(), E = null;
+    }, st.onpointercancel = (Q) => {
+      letGo(Q), E?.overlay?.remove(), E = null;
     }, st.onpointerup = async (Q) => {
+      letGo(Q);
       if (!E || !Q.isPrimary) return;
       let N = E;
-      if (E = null, N.overlay?.remove(), N.turning) return;
+      E = null, N.overlay?.remove();
       if (R) {
+        // A tap chooses the shape under it.
+        if (R === "loop" && N.p.every((p) => lo(p, N.p[0]) < 12)) return void picked(pick(Q));
         if (N.p.length < 2) return;
-        if (R === "loop") return void document.querySelector("#studio-host").studio.onStroke?.(N.p);
+        if (R === "loop") return void (picked(null), document.querySelector("#studio-host").studio.onStroke?.(N.p));
         if (R === "area") {
           let Z = N.p.map((J) => J[0]), K = N.p.map((J) => J[1]);
           if (N.p.length < 3 || Math.min(Math.max(...Z) - Math.min(...Z), Math.max(...K) - Math.min(...K)) < 12) {
@@ -12815,16 +12879,7 @@ void main() {
         i.push(I), await V(I, i.length - 1), tt(i.length - 1), o("#ink").value = u[i.length % u.length], o("span").textContent = "New " + I.form.toLowerCase() + " ? Lift into 3D or keep drawing";
         return;
       }
-      if (!N.moved) {
-        lt(Q);
-        for (let I of it.intersectObjects(i.map((Z) => Z.group), true)) {
-          let Z = i.findIndex((J) => J.group === I.object.parent), K = i[Z];
-          if (K.up || K.map.image.getContext("2d").getImageData(Math.floor(I.uv.x * 1e3), Math.floor((1 - I.uv.y) * t), 1, 1).data[3]) {
-            tt(Z);
-            break;
-          }
-        }
-      }
+      picked(N.moved ? null : pick(Q));
     }, v();
   };
   function ql(i) {

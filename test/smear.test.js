@@ -173,3 +173,25 @@ test('a solo edit changes a moved shape without regrowing later strokes', async 
   assert.deepEqual(changed[1].phi, prior[1].phi);
   assert.equal(await auditGame(turns), null);
 });
+
+test('a solo shape can be deleted, the last one too, and drawing goes on', async () => {
+  const { SOLO } = await import('../lib/rules.js');
+  const ana = await player('Ana');
+  let turns = [];
+  const { playerTurn } = await import('../lib/ledger.js');
+  const play = async (change) => { turns = [...turns, await playerTurn(await move(ana, 'deletesolo', 'here', turns, change), turns, new Date().toISOString())]; };
+  await play({ house: SOLO });
+  await play(smeared({ smear: 1, move: 1, gone: 1, reach: 45, points: [[0, 0], [0, 0]] }));
+  assert.equal(describe(turns[1]), 'deleted a shape');
+  assert.equal(growAll(turns).territories.length, 0);
+  assert.equal(await auditGame(turns), null);
+  await play({});
+  assert.equal(growAll(turns).territories.length, 1);
+  // The shapes keep distinct numbers when one from the middle goes.
+  await play({ line: { habit: 'swell', reach: 45, apart: 1, points: [[40, 40], [90, 50]] }, fill: FILL });
+  await play(smeared({ smear: 1, move: 1, gone: 1, reach: 45, points: [[0, 0], [0, 0]] }));
+  await play({ line: { habit: 'swell', reach: 45, apart: 1, points: [[960, 40], [910, 50]] }, fill: FILL });
+  const numbers = growAll(turns).territories.map(t => t.n);
+  assert.equal(new Set(numbers).size, numbers.length);
+  await assert.rejects(play(smeared({ smear: 1, move: 50, gone: 1, reach: 45, points: [[0, 0], [0, 0]] })), /misses/);
+});

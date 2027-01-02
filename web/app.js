@@ -169,7 +169,7 @@ let editing = null;
 // stroke already owns the controls until it is committed.
 function activeObject() {
   if (!solo() || !canDraw() || game.drawing || game.strokes.length || smearing()) return;
-  const turn = game.turns.findLast(t => t.line && (!t.line.smear || t.line.move));
+  const turn = game.turns.findLast(t => t.line && !t.line.gone && (!t.line.smear || t.line.move));
   if (!turn) return;
   const { move, edit } = turn.line;
   return state().territories.find(t => move ? t.n === move : t.by === (edit ?? turn.n));
@@ -312,12 +312,16 @@ function bindAngled(host, turns, items) {
   const name = $('under-name').textContent
   $('under-name').textContent = 'Under'
   bar.id = 'angle-bar'
-  bar.innerHTML = '<span></span><div><button type="button" class="glass">Rotate</button><button type="button" class="glass">Undo</button></div>'
-  const note = bar.firstChild, [rotate, undo] = bar.lastChild.children
+  bar.innerHTML = '<span></span><div><button type="button" class="glass">Rotate</button><button type="button" class="glass">Undo</button><button type="button" class="glass" hidden>Delete shape</button></div>'
+  const note = bar.firstChild, [rotate, undo, erase] = bar.lastChild.children
+  let picked = null
   let tool = names.includes(game.tool) ? game.tool : 'under', turning = false, busy = false
   const say = text => { note.textContent = text }
   const help = { under: 'Draw a line. It goes behind everything.', over: 'Draw a line. It goes in front of everything.', loop: 'Draw a loop. It sits through the middle.' }
   const show = () => {
+    picked = null
+    erase.hidden = true
+    host.studio.mark()
     undo.hidden = !angledList().length
     rotate.setAttribute('aria-pressed', String(turning))
     buttons.forEach((b, i) => { b.hidden = b.disabled = false; b.setAttribute('aria-pressed', String(!turning && names[i] === tool)) })
@@ -325,11 +329,34 @@ function bindAngled(host, turns, items) {
     $('tool').style.setProperty('--n', shown)
     $('tool').classList.toggle('many', shown > 3)
     host.studio.draw(!turning)
-    say(turning ? 'Drag to rotate. Tap a drawing tool to draw.' : help[tool] + ' Two fingers rotate.')
+    say(turning ? 'Drag to rotate. Pinch to zoom.' : help[tool] + ' Two fingers zoom and rotate. Tap a shape to delete it.')
   }
   host.choose = name => { tool = name; turning = false; show() }
   host.restore = () => { $('under-name').textContent = name; buttons.forEach((b, i) => Object.assign(b, before[i])) }
   rotate.onclick = () => { turning = !turning; show() }
+  host.studio.onPick = item => {
+    if (busy) return
+    if (!item || !solo() || !canDraw()) { if (picked) show(); return }
+    picked = item
+    host.studio.mark(item)
+    erase.hidden = false
+    undo.hidden = true
+    say('Shape selected.')
+  }
+  erase.onclick = async () => {
+    const item = picked
+    if (busy || !item) return
+    busy = true
+    try {
+      const at = items.indexOf(item)
+      if (at >= 0) {
+        items.splice(at, 1)
+        angledList().splice(at, 1)
+        keepAngled()
+        host.studio.remove(item)
+      } else if (await removeShape(item.n)) host.studio.remove(item)
+    } finally { busy = false; show() }
+  }
   host.studio.onStroke = async path => {
     if (busy) return
     if (path.length < 4 || length(path) < 60) return say(tool === 'loop' ? 'Draw a bigger loop.' : 'Draw a longer line.')
@@ -1134,7 +1161,30 @@ async function finishEdit(save) {
   }
   refresh(true);
 }
+// Takes one shape out of a solo drawing. It is on the record like a move, so Undo brings the shape back.
+async function removeShape(n) {
+  if (!solo() || !canDraw() || game.busy) return false
+  if (game.strokes.length) next()
+  await catchUp()
+  if (!state().territories.some(t => t.n === n)) return false
+  game.busy = true
+  try {
+    const who = whoseTurn(), line = { smear: 1, move: n, gone: 1, reach: 45, points: [[0, 0], [0, 0]] }
+    const turn = { ...draftTurn(who), line, texture: null, fill: null }
+    const sig = await sign(who.player.keys, turn)
+    const whole = await playerTurn({ ...turn, sig }, game.turns, new Date().toISOString(), state())
+    setTurns([...game.turns, whole])
+    return true
+  } catch (error) { showError(error.message); return false }
+  finally { game.busy = false; refresh(true); keepSoon() }
+}
 function bindCanvas() {
+  $('delete-shape').onclick = async () => {
+    if (!editing) return
+    const n = editing.target.n
+    await finishEdit(false)
+    await removeShape(n)
+  }
   $('apply-edit').onclick = () => finishEdit(true);
   $('cancel-edit').onclick = () => finishEdit(false);
   const svg = $('canvas');
@@ -1308,8 +1358,8 @@ function bindCanvas() {
     }
     if (wiped) return end(e);
     let missed = false, short = false;
-    if (canDraw() && !tap && looping()) { if ((short = length(stroke) < 24)) game.strokes = kept; else addStroke({ points: fine(stroke) }); }
-    else if (canDraw() && !tap) addStroke({ points: place(stroke) });
+    // A stray touch is not a line: it would grow into a dot.
+    if (canDraw() && !tap) { if ((short = length(stroke) < 24)) game.strokes = kept; else addStroke({ points: looping() ? fine(stroke) : place(stroke) }); }
     else if (canDraw() && e.type === 'pointerup') {
       const spot = glow(point(e));
       if (spot) addStroke({ void: 1, points: [spot] }); else missed = true;
@@ -1444,7 +1494,7 @@ function buildLedger() {
   $('animate').hidden = $('film').hidden = Boolean(game.first);
 }
 
-const deeds = () => { $('fork').disabled = $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = game.busy || !(game.turns.length || (solo() && game.strokes.length)); if (solo() && whoseTurn().state === 'draw') $('end').hidden = !(game.turns.length || game.strokes.length); };
+const deeds = () => { $('discard').hidden = !here(); $('fork').disabled = $('replay').disabled = $('download').disabled = $('film').disabled = $('animate').disabled = game.busy || !(game.turns.length || (solo() && game.strokes.length)); if (solo() && whoseTurn().state === 'draw') $('end').hidden = !(game.turns.length || game.strokes.length); };
 
 async function makeCopy() {
   if (game.busy || game.drawing || editing) return;
@@ -1783,6 +1833,30 @@ async function submit(event) {
 // ---------- the way home ----------
 // Turns that are played stay where they are. Only what is drawn and not played yet would be lost, so then it asks first.
 function bindLeave() {
+  const discard = $('discard-ask')
+  $('discard').onclick = () => { $('discard-error').hidden = true; discard.showModal() }
+  $('discard-no').onclick = () => discard.close()
+  $('discard-yes').onclick = async () => {
+    $('discard-yes').disabled = true
+    // Stop any save on its way from putting the drawing back.
+    clearTimeout(keepTimer)
+    keeping++
+    unsaved = 0
+    game.busy = true
+    try { await saved.drop({ id: game.id, people: game.people.map(p => p.name) }) }
+    catch (error) {
+      $('discard-error').textContent = error.message
+      $('discard-error').hidden = false
+      $('discard-yes').disabled = game.busy = false
+      return
+    }
+    clearTimeout(keepTimer)
+    try {
+      sessionStorage.removeItem('line')
+      if (stored('last', {}).href === '/?here=' + game.id) localStorage.removeItem('last')
+    } catch { /* storage may be restricted */ }
+    location.replace('/#gallery')
+  }
   const restart = $('restart-ask'), confirm = $('restart-yes'), cancel = $('restart-no');
   $('restart').onclick = () => {
     if (!solo() || !canDraw() || game.drawing || stale) return;

@@ -51,6 +51,7 @@ export const saved = (() => {
     get: (id) => act('readonly', (s) => s.get(id)), all: () => act('readonly', (s) => s.getAll()), put: (record) => act('readwrite', (s) => s.put(record)),
     drop: async ({ id, people }) => {
       await act('readwrite', (s) => s.delete(id));
+      localStorage.removeItem('angled:' + id);
       for (const seat of people.keys()) { await request('readwrite', (s) => s.delete(`here:${id}:${seat}`)); localStorage.removeItem(`texture:${id}:here:${id}:${seat}`); }
     },
   };

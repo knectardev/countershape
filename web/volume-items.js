@@ -8,7 +8,7 @@ export function volumeItems(turns,state){
  const list=stack(state.territories),rise=rises(list)
  return list.map((t,i)=>{
   const points=t.line||[]
-  return {key:volumeKey(t,turns),rise:rise[i],points,phi:t.phi,color:BOXES[box].dark,
+  return {n:t.n,key:volumeKey(t,turns),rise:rise[i],points,phi:t.phi,color:BOXES[box].dark,
    form:t.pen&&points.length>1?window.volumeForm(points):'Blob',
    surface:()=>{
      const h=pageOf(turns)
